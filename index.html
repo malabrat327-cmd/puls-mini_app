@@ -30,7 +30,7 @@
             aspect-ratio: 9 / 19.5;
             min-height: 100vh;
             margin: 0 auto;
-            background-image: url('./bg.png');
+            background-image: url('./bg.jpg');
             background-size: 100% 100%;
             background-position: center;
             background-repeat: no-repeat;
@@ -46,7 +46,6 @@
             z-index: 2;
         }
 
-        /* Верхняя строка: профиль игрока слева, RU | EN справа */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -124,7 +123,6 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Пульсирующий пульс ТОЛЬКО над надписью PULS в круге */
         .puls-circle-ecg {
             position: absolute;
             top: 12.2%;
@@ -160,7 +158,6 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Подпись над таймером */
         .timer-top-label {
             position: absolute;
             top: 29.5%;
@@ -177,7 +174,6 @@
             pointer-events: none;
         }
 
-        /* Цифры таймера в трёх ячейках рамки */
         .timer-values-row {
             position: absolute;
             top: 32.2%;
@@ -209,7 +205,6 @@
             filter: drop-shadow(0 0 9px rgba(255, 22, 62, 0.8));
         }
 
-        /* Подписи под ячейками таймера */
         .timer-units-row {
             position: absolute;
             top: 37.6%;
@@ -232,7 +227,6 @@
             color: #e4e4e7;
         }
 
-        /* Нижняя надпись статуса майнера под таймером */
         .miner-below-timer {
             position: absolute;
             top: 43.3%;
@@ -254,7 +248,6 @@
             text-shadow: 0 0 12px rgba(70, 245, 112, 0.85);
         }
 
-        /* Бегущая строка в неоновом свете прямо под таймером / нижней надписью */
         .neon-ticker-under-timer {
             position: absolute;
             top: 45.8%;
@@ -312,7 +305,6 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Счётчик участников в панели JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
             top: 68.5%;
@@ -336,7 +328,6 @@
             filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
         }
 
-        /* Кликабельная нижняя кнопка JOIN PULS >> */
         .bottom-join-btn {
             position: absolute;
             top: 81.2%;
@@ -383,7 +374,6 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <img id="tg-avatar" src="" alt="" style="display:none;">
@@ -397,14 +387,12 @@
             </div>
         </div>
 
-        <!-- Пульс ТОЛЬКО над надписью PULS внутри круга -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 160 54" preserveAspectRatio="none">
                 <path class="ecg-pulse-stroke" d="M 8 42 L 42 42 L 54 24 L 66 46 L 80 6 L 94 45 L 106 22 L 118 42 L 152 42" />
             </svg>
         </div>
 
-        <!-- Таймер обратного отсчёта до 1 декабря 2026 года -->
         <div id="timer-heading" class="timer-top-label">MINER LAUNCHES IN</div>
 
         <div class="timer-values-row">
@@ -419,20 +407,16 @@
             <span id="unit-mins" class="timer-unit-text">MINUTES</span>
         </div>
 
-        <!-- Нижняя надпись статуса майнера -->
         <div id="miner-sub-status" class="miner-below-timer">MINER IS STARTING SOON</div>
 
-        <!-- Бегущая строка в неоновом свете прямо под таймером / нижней надписью -->
         <div class="neon-ticker-under-timer">
             <div id="neon-ticker-track" class="neon-ticker-track"></div>
         </div>
 
-        <!-- Счётчик присоединившихся -->
         <div class="joined-count-box">
             <span id="joined-count-val" class="joined-count-num">245,728</span>
         </div>
 
-        <!-- Нижняя кнопка присоединения -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-state-badge">IN PULS LIST ✓</span>
         </button>
@@ -484,7 +468,6 @@
             document.getElementById('joined-badge-text').textContent = t.joined;
         }
 
-        // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
 
@@ -511,7 +494,6 @@
             }
         }
 
-        // Таймер обратного отсчёта до 1 декабря 2026 года
         const targetTime = new Date('2026-12-01T00:00:00').getTime();
 
         function updateTimer() {
@@ -543,7 +525,6 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
-        // Кнопка, счётчик и бегущая строка
         const baseJoined = 245728;
         let userJoined = localStorage.getItem('puls_joined') === 'true';
         const joinBtn = document.getElementById('join-action');
@@ -584,7 +565,6 @@
         switchLang(currentLang);
         refreshUI();
 
-        // Еле заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         const stage = document.getElementById('stage');

@@ -163,31 +163,31 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Цифры таймера сразу над подписями DAYS / HOURS / MINUTES и чуть крупнее */
+        /* Цифры таймера стоят вплотную над словами DAYS / HOURS / MINUTES */
         .timer-values-row {
             position: absolute;
-            top: 34.6%;
+            top: 36.1%;
             left: 10.5%;
             right: 10.5%;
             height: 3.6%;
             z-index: 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            align-items: center;
+            align-items: flex-end;
             pointer-events: none;
         }
 
         .timer-digit-cell {
             display: flex;
-            align-items: center;
+            align-items: flex-end;
             justify-content: center;
         }
 
         .timer-digit-val {
             font-family: 'Chakra Petch', 'Arial Black', Impact, sans-serif;
-            font-size: clamp(21px, 5.8vw, 29px);
+            font-size: clamp(22px, 6vw, 30px);
             font-weight: 700;
-            line-height: 1;
+            line-height: 0.92;
             font-variant-numeric: tabular-nums;
             letter-spacing: 2px;
             background: linear-gradient(180deg, #ff3355 0%, #e1062c 52%, #8a0018 100%);
@@ -342,7 +342,7 @@
             </div>
         </div>
 
-        <!-- Пульс ТОЛЬКО над надписью PULS в круге -->
+        <!-- Пульс ТОЛЬКО над надписью PULS внутри круга -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 160 54" preserveAspectRatio="none">
                 <path class="ecg-pulse-stroke" d="M 8 42 L 42 42 L 54 24 L 66 46 L 80 6 L 94 45 L 106 22 L 118 42 L 152 42" />

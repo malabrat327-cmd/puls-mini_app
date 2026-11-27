@@ -175,7 +175,42 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Цифры таймера — жирные, крупнее, стоят прямо над DAYS / HOURS / MINUTES */
+        /* Переливающийся стиль цифр для таймера и счётчика */
+        .shimmer-num {
+            font-family: 'Russo One', 'Arial Black', Impact, sans-serif;
+            font-weight: 400;
+            line-height: 0.92;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(
+                115deg,
+                #8f0019 0%,
+                #ff1e42 25%,
+                #ff7b93 48%,
+                #ff1e42 72%,
+                #7a0014 100%
+            );
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerShift 2.8s ease-in-out infinite, glowPulse 2.8s ease-in-out infinite;
+        }
+
+        @keyframes shimmerShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes glowPulse {
+            0%, 100% {
+                filter: drop-shadow(0 0 6px rgba(255, 18, 52, 0.75)) drop-shadow(0 0 12px rgba(200, 0, 35, 0.45));
+            }
+            50% {
+                filter: drop-shadow(0 0 10px rgba(255, 56, 88, 0.98)) drop-shadow(0 0 18px rgba(255, 16, 52, 0.72));
+            }
+        }
+
+        /* Цифры таймера стоят прямо над словами DAYS / HOURS / MINUTES */
         .timer-values-row {
             position: absolute;
             top: 36.1%;
@@ -196,16 +231,8 @@
         }
 
         .timer-digit-val {
-            font-family: 'Russo One', 'Arial Black', Impact, sans-serif;
             font-size: clamp(25px, 6.8vw, 34px);
-            font-weight: 400;
-            line-height: 0.9;
-            font-variant-numeric: tabular-nums;
             letter-spacing: 2px;
-            background: linear-gradient(180deg, #ff3b5c 0%, #e1062c 52%, #8a0018 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 7px rgba(255, 18, 52, 0.88)) drop-shadow(0 0 13px rgba(200, 0, 35, 0.55));
         }
 
         /* Бегущая строка в неоновом свете под TOGETHER WE GROW */
@@ -281,16 +308,8 @@
         }
 
         .joined-count-num {
-            font-family: 'Russo One', 'Arial Black', Impact, sans-serif;
             font-size: clamp(21px, 5.8vw, 29px);
-            font-weight: 400;
-            line-height: 1;
-            font-variant-numeric: tabular-nums;
             letter-spacing: 1.5px;
-            background: linear-gradient(180deg, #ff3b5c 0%, #e1062c 52%, #8a0018 100%);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 7px rgba(255, 18, 52, 0.88)) drop-shadow(0 0 13px rgba(200, 0, 35, 0.55));
         }
 
         /* Кликабельная нижняя кнопка поверх JOIN PULS >> */
@@ -310,8 +329,12 @@
             transition: transform 0.12s ease;
         }
 
-        .bottom-join-btn:active {
+        .bottom-join-btn:active:not(.maxed) {
             transform: scale(0.98);
+        }
+
+        .bottom-join-btn.maxed {
+            cursor: default;
         }
 
         .bottom-join-btn .btn-flash-badge {
@@ -325,14 +348,22 @@
             border: 2px solid #29e857;
             box-shadow: 0 0 20px rgba(41, 232, 87, 0.65);
             color: #48f572;
-            font-size: clamp(12px, 3.2vw, 15px);
+            font-size: clamp(11px, 3vw, 14px);
             font-weight: 900;
-            letter-spacing: 1px;
+            letter-spacing: 0.8px;
             text-transform: uppercase;
         }
 
-        .bottom-join-btn.flashing .btn-flash-badge {
+        .bottom-join-btn.flashing .btn-flash-badge,
+        .bottom-join-btn.maxed .btn-flash-badge {
             display: flex;
+        }
+
+        .bottom-join-btn.maxed .btn-flash-badge {
+            background: linear-gradient(180deg, rgba(64, 10, 22, 0.95), rgba(22, 4, 9, 0.99));
+            border-color: #ff2b52;
+            box-shadow: 0 0 18px rgba(255, 43, 82, 0.55);
+            color: #ff9eb0;
         }
     </style>
 </head>
@@ -364,9 +395,9 @@
 
         <!-- Цифры таймера обратного отсчёта до 1 декабря 2026 года -->
         <div class="timer-values-row">
-            <div class="timer-digit-cell"><span id="val-days" class="timer-digit-val">00</span></div>
-            <div class="timer-digit-cell"><span id="val-hours" class="timer-digit-val">00</span></div>
-            <div class="timer-digit-cell"><span id="val-mins" class="timer-digit-val">00</span></div>
+            <div class="timer-digit-cell"><span id="val-days" class="shimmer-num timer-digit-val">00</span></div>
+            <div class="timer-digit-cell"><span id="val-hours" class="shimmer-num timer-digit-val">00</span></div>
+            <div class="timer-digit-cell"><span id="val-mins" class="shimmer-num timer-digit-val">00</span></div>
         </div>
 
         <!-- Бегущая строка в неоновом свете -->
@@ -374,42 +405,37 @@
             <div id="neon-ticker-track" class="neon-ticker-track"></div>
         </div>
 
-        <!-- Счётчик игроков (начинается с 0 и растёт с каждым присоединившимся) -->
+        <!-- Счётчик игроков (начинается с 0 и растёт при присоединении) -->
         <div class="joined-count-box">
-            <span id="joined-count-val" class="joined-count-num">0</span>
+            <span id="joined-count-val" class="shimmer-num joined-count-num">0</span>
         </div>
 
-        <!-- Нижняя кнопка присоединения -->
+        <!-- Нижняя кнопка присоединения (максимум 3 нажатия на один юзернейм) -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
     </div>
 
     <script>
+        const MAX_CLICKS_PER_USER = 3;
+
         const texts = {
             en: {
-                joined: 'IN PULS LIST ✓'
+                joined: (clicks) => `IN PULS LIST ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
+                maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`
             },
             ru: {
-                joined: 'ВЫ В СПИСКЕ ✓'
+                joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
+                maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
 
-        function switchLang(lang) {
-            currentLang = texts[lang] ? lang : 'en';
-            localStorage.setItem('puls_lang', currentLang);
-            document.documentElement.lang = currentLang;
-
-            document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
-            document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
-            document.getElementById('joined-badge-text').textContent = texts[currentLang].joined;
-        }
-
         // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
+        let userKey = 'guest';
 
         if (tg) {
             tg.ready();
@@ -421,6 +447,7 @@
             const u = tg.initDataUnsafe?.user;
             if (u) {
                 userNick = u.username ? `@${u.username}` : u.first_name;
+                userKey = (u.username ? `@${u.username.toLowerCase()}` : String(u.id || u.first_name)).trim();
                 document.getElementById('tg-handle').textContent = userNick;
 
                 const avatarImg = document.getElementById('tg-avatar');
@@ -433,6 +460,42 @@
                     avatarLetter.textContent = (u.first_name || 'P')[0].toUpperCase();
                 }
             }
+        }
+
+        function getUserClicks() {
+            const val = Number(localStorage.getItem(`puls_clicks_${userKey}`) || '0');
+            return Number.isFinite(val) ? Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER) : 0;
+        }
+
+        function setUserClicks(val) {
+            localStorage.setItem(`puls_clicks_${userKey}`, String(Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER)));
+        }
+
+        let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
+        let userClicks = getUserClicks();
+        let flashTimeout = null;
+
+        const joinBtn = document.getElementById('join-action');
+        const badgeTextEl = document.getElementById('joined-badge-text');
+        const countEl = document.getElementById('joined-count-val');
+        const tickerTrack = document.getElementById('neon-ticker-track');
+
+        function updateBadgeLabel() {
+            if (userClicks >= MAX_CLICKS_PER_USER) {
+                badgeTextEl.textContent = texts[currentLang].maxed;
+            } else {
+                badgeTextEl.textContent = texts[currentLang].joined(userClicks);
+            }
+        }
+
+        function switchLang(lang) {
+            currentLang = texts[lang] ? lang : 'en';
+            localStorage.setItem('puls_lang', currentLang);
+            document.documentElement.lang = currentLang;
+
+            document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
+            document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
+            updateBadgeLabel();
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года
@@ -460,13 +523,6 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
-        // Счётчик от 0, который увеличивается при каждом новом присоединении
-        let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
-        let flashTimeout = null;
-        const joinBtn = document.getElementById('join-action');
-        const countEl = document.getElementById('joined-count-val');
-        const tickerTrack = document.getElementById('neon-ticker-track');
-
         const onlineList = [
             '@alex_ton', '@crypto_whale', '@sol_master', '@marina_v',
             '@ivan_1985', '@elena_k', '@tomas_r', '@crypto_hunter',
@@ -475,19 +531,30 @@
 
         function refreshUI(highlightSelf = false) {
             countEl.textContent = playersCount.toLocaleString('en-US');
+            joinBtn.classList.toggle('maxed', userClicks >= MAX_CLICKS_PER_USER);
+            updateBadgeLabel();
 
             const names = [...onlineList];
-            if (highlightSelf && !names.includes(userNick)) {
+            if ((highlightSelf || userClicks > 0) && !names.includes(userNick)) {
                 names.unshift(userNick);
             }
             const doubled = [...names, ...names];
             tickerTrack.innerHTML = doubled.map(nick => {
-                const isSelf = highlightSelf && nick === userNick;
+                const isSelf = (highlightSelf || userClicks > 0) && nick === userNick;
                 return `<div class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${nick}</span></div>`;
             }).join('');
         }
 
         joinBtn.addEventListener('click', () => {
+            if (userClicks >= MAX_CLICKS_PER_USER) {
+                joinBtn.classList.add('maxed');
+                updateBadgeLabel();
+                return;
+            }
+
+            userClicks += 1;
+            setUserClicks(userClicks);
+
             playersCount += 1;
             localStorage.setItem('puls_players_count', String(playersCount));
             refreshUI(true);
@@ -504,9 +571,9 @@
         });
 
         switchLang(currentLang);
-        refreshUI(false);
+        refreshUI(userClicks > 0);
 
-        // Еле заметные снежинки поверх фона
+        // Красные крупные заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         const stage = document.getElementById('stage');
@@ -518,32 +585,38 @@
         resizeSnowCanvas();
         window.addEventListener('resize', resizeSnowCanvas);
 
-        const flakes = Array.from({ length: 34 }, () => ({
-            x: Math.random() * 450,
-            y: Math.random() * 900,
-            r: Math.random() * 1.4 + 0.5,
-            vy: Math.random() * 0.45 + 0.18,
-            vx: (Math.random() - 0.5) * 0.25,
-            a: Math.random() * 0.22 + 0.06
+        const flakes = Array.from({ length: 52 }, () => ({
+            x: Math.random() * 480,
+            y: Math.random() * 960,
+            r: Math.random() * 2.8 + 1.8,
+            vy: Math.random() * 0.75 + 0.35,
+            vx: (Math.random() - 0.5) * 0.45,
+            a: Math.random() * 0.45 + 0.45
         }));
 
         function renderSnow() {
             snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+            snowCtx.save();
+            snowCtx.shadowColor = 'rgba(255, 20, 56, 0.9)';
+            snowCtx.shadowBlur = 8;
+
             for (const f of flakes) {
                 snowCtx.beginPath();
                 snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255, 255, 255, ${f.a})`;
+                snowCtx.fillStyle = `rgba(255, 36, 72, ${f.a})`;
                 snowCtx.fill();
 
                 f.y += f.vy;
                 f.x += f.vx;
-                if (f.y > snowCanvas.height) {
-                    f.y = -4;
+                if (f.y > snowCanvas.height + 6) {
+                    f.y = -6;
                     f.x = Math.random() * snowCanvas.width;
                 }
-                if (f.x > snowCanvas.width) f.x = 0;
-                if (f.x < 0) f.x = snowCanvas.width;
+                if (f.x > snowCanvas.width + 6) f.x = -6;
+                if (f.x < -6) f.x = snowCanvas.width + 6;
             }
+
+            snowCtx.restore();
             requestAnimationFrame(renderSnow);
         }
         renderSnow();

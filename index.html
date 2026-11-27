@@ -448,6 +448,13 @@
             box-shadow: 0 0 7px #3df76a;
         }
 
+        .lang-column {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+        }
+
         .lang-switcher {
             display: inline-flex;
             align-items: center;
@@ -474,6 +481,42 @@
             background: linear-gradient(180deg, #ff264f, #a80020);
             color: #ffffff;
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
+        }
+
+        /* Зелёная кнопка LIVE CHAT под переключателем языка с бегающим пульсаром по кругу */
+        .live-chat-btn {
+            position: relative;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            width: 100%;
+            padding: 3.5px 8px;
+            border-radius: 999px;
+            border: 1px solid rgba(41, 232, 87, 0.92);
+            background: linear-gradient(180deg, rgba(13, 56, 25, 0.95), rgba(5, 22, 10, 0.97));
+            color: #8aff9e;
+            font-size: 8.8px;
+            font-weight: 900;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.6);
+            text-shadow: 0 0 6px rgba(41, 232, 87, 0.75);
+            transition: transform 0.14s ease;
+            white-space: nowrap;
+        }
+
+        .live-chat-btn:active {
+            transform: scale(0.95);
+        }
+
+        .live-chat-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #48f572;
+            box-shadow: 0 0 7px #48f572;
+            flex-shrink: 0;
         }
 
         /* Пульсирующая линия точно по контуру и цвету линии на bg.jpg */
@@ -1173,6 +1216,207 @@
             border-color: #5cf580;
             box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
         }
+
+        /* Вкладка / модальное окно LIVE CHAT */
+        .chat-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 55;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(5px);
+        }
+
+        .chat-modal.open {
+            display: flex;
+        }
+
+        .chat-card {
+            position: relative;
+            width: 100%;
+            max-width: 390px;
+            height: 78dvh;
+            max-height: 620px;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #072411, #031108);
+            border: 1px solid rgba(41, 232, 87, 0.88);
+            box-shadow: 0 0 28px rgba(41, 232, 87, 0.55);
+            overflow: visible;
+        }
+
+        .chat-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(41, 232, 87, 0.45) 300deg,
+                #29e857 332deg,
+                #8aff9e 348deg,
+                #ffffff 356deg,
+                #29e857 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(41, 232, 87, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .chat-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: 100%;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(41, 232, 87, 0.35);
+            background: rgba(9, 41, 18, 0.9);
+        }
+
+        .chat-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .chat-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13.5px;
+            color: #48f572;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 8px rgba(41, 232, 87, 0.6);
+        }
+
+        .chat-sub {
+            font-size: 10px;
+            color: #9effb5;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .chat-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(41, 232, 87, 0.8);
+            background: rgba(5, 22, 10, 0.92);
+            color: #8aff9e;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 10px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .chat-msg-item {
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(11, 44, 20, 0.78);
+            border: 1px solid rgba(41, 232, 87, 0.28);
+            user-select: text;
+        }
+
+        .chat-msg-item.is-self {
+            background: rgba(20, 74, 34, 0.88);
+            border-color: rgba(107, 255, 142, 0.68);
+        }
+
+        .chat-msg-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 3px;
+            font-size: 10px;
+        }
+
+        .chat-msg-author {
+            font-weight: 800;
+            color: #7dff9e;
+        }
+
+        .chat-msg-time {
+            color: #86c996;
+            font-weight: 600;
+        }
+
+        .chat-msg-text {
+            font-size: 12px;
+            line-height: 1.4;
+            color: #ebfff0;
+            word-break: break-word;
+        }
+
+        .chat-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 9px 11px;
+            border-top: 1px solid rgba(41, 232, 87, 0.35);
+            background: rgba(6, 28, 12, 0.94);
+        }
+
+        .chat-input {
+            flex: 1;
+            min-width: 0;
+            padding: 8px 11px;
+            border-radius: 11px;
+            border: 1px solid rgba(41, 232, 87, 0.65);
+            background: rgba(3, 15, 7, 0.95);
+            color: #ffffff;
+            font-size: 12px;
+            outline: none;
+            user-select: text;
+        }
+
+        .chat-input::placeholder {
+            color: #77b586;
+        }
+
+        .chat-send-btn {
+            padding: 8px 13px;
+            border-radius: 11px;
+            border: 1px solid #6bff8e;
+            background: linear-gradient(180deg, #29e857, #11822d);
+            color: #031508;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10.5px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.6);
+            flex-shrink: 0;
+        }
     </style>
 </head>
 <body>
@@ -1200,7 +1444,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify и RU | EN -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify и RU | EN + LIVE CHAT -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -1222,14 +1466,21 @@
                     <span id="verify-btn-label">Verify</span>
                 </button>
 
-                <div class="lang-switcher">
-                    <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
-                    <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
+                <div class="lang-column">
+                    <div class="lang-switcher">
+                        <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
+                        <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
+                    </div>
+                    <button type="button" id="live-chat-btn" class="live-chat-btn" onclick="openLiveChatModal()">
+                        <span class="border-runner-green" aria-hidden="true"></span>
+                        <span class="live-chat-dot"></span>
+                        <span>LIVE CHAT</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Пульсирующая линия точно по линии на картинке над PULS -->
+        <!-- Пульсирующая линия точно по контуру и цвету линии на bg.jpg -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 200 60" preserveAspectRatio="none">
                 <path class="ecg-pulse-glow" d="M 4 49 L 48 49 L 65 25 L 77 49 L 100 5 L 122 49 L 136 22 L 151 49 L 196 49" />
@@ -1308,6 +1559,30 @@
         </div>
     </div>
 
+    <!-- Вкладка LIVE CHAT: чат участников -->
+    <div id="live-chat-modal" class="chat-modal" role="dialog" aria-modal="true" onclick="handleLiveChatBackdropClick(event)">
+        <div class="chat-card">
+            <span class="chat-border-runner" aria-hidden="true"></span>
+            <div class="chat-inner">
+                <div class="chat-header">
+                    <div class="chat-title-wrap">
+                        <span class="live-chat-dot"></span>
+                        <div>
+                            <div class="chat-title">LIVE CHAT</div>
+                            <div id="chat-sub" class="chat-sub">PULS Community Room</div>
+                        </div>
+                    </div>
+                    <button type="button" class="chat-close-btn" onclick="closeLiveChatModal()" aria-label="Close">✕</button>
+                </div>
+                <div id="chat-messages" class="chat-messages"></div>
+                <form id="chat-form" class="chat-form" onsubmit="sendLiveChatMessage(event)">
+                    <input id="chat-input" class="chat-input" type="text" maxlength="300" placeholder="Write a message..." autocomplete="off" />
+                    <button id="chat-send-btn" class="chat-send-btn" type="submit">SEND</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
     <script>
         const MAX_CLICKS_PER_USER = 3;
         const LEADERBOARD_SIZE = 50;
@@ -1337,7 +1612,10 @@
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
-                lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`
+                lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
+                chatSub: 'PULS Community Room',
+                chatPlaceholder: 'Write a message...',
+                chatSend: 'SEND'
             },
             ru: {
                 loadingCore: 'Загрузка ядра PULS...',
@@ -1360,7 +1638,10 @@
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
-                lbInvitesUnit: (n) => `${n} др.`
+                lbInvitesUnit: (n) => `${n} др.`,
+                chatSub: 'Комната участников PULS',
+                chatPlaceholder: 'Напишите сообщение...',
+                chatSend: 'ОТПРАВИТЬ'
             }
         };
 
@@ -1802,6 +2083,141 @@
             }
         }
 
+        // LIVE CHAT логика
+        const CHAT_STORAGE_KEY = 'puls_live_chat_messages_v1';
+        const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_chat_channel') : null;
+
+        function escapeHtmlText(str) {
+            return String(str || '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function formatChatTime(ts) {
+            try {
+                return new Date(ts).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            } catch (_) {
+                return '';
+            }
+        }
+
+        function loadChatMessages() {
+            try {
+                const raw = localStorage.getItem(CHAT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveChatMessages(msgs) {
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-80)));
+        }
+
+        function renderChatMessages() {
+            const listEl = document.getElementById('chat-messages');
+            if (!listEl) return;
+            const msgs = loadChatMessages();
+            listEl.innerHTML = msgs.map((m) => {
+                const isSelf = m.authorKey === userKey || m.author === userNick;
+                return `
+                    <div class="chat-msg-item ${isSelf ? 'is-self' : ''}">
+                        <div class="chat-msg-meta">
+                            <span class="chat-msg-author">${escapeHtmlText(m.author || '@guest')}</span>
+                            <span class="chat-msg-time">${escapeHtmlText(formatChatTime(m.ts))}</span>
+                        </div>
+                        <div class="chat-msg-text">${escapeHtmlText(m.text)}</div>
+                    </div>
+                `;
+            }).join('');
+            listEl.scrollTop = listEl.scrollHeight;
+        }
+
+        function updateChatUI() {
+            const t = texts[currentLang] || texts.en;
+            const subEl = document.getElementById('chat-sub');
+            const inputEl = document.getElementById('chat-input');
+            const sendBtn = document.getElementById('chat-send-btn');
+            if (subEl) subEl.textContent = t.chatSub;
+            if (inputEl) inputEl.placeholder = t.chatPlaceholder;
+            if (sendBtn) sendBtn.textContent = t.chatSend;
+        }
+
+        function openLiveChatModal() {
+            updateChatUI();
+            renderChatMessages();
+            document.getElementById('live-chat-modal').classList.add('open');
+            setTimeout(() => {
+                document.getElementById('chat-input')?.focus();
+            }, 60);
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function closeLiveChatModal() {
+            document.getElementById('live-chat-modal').classList.remove('open');
+        }
+
+        function handleLiveChatBackdropClick(event) {
+            if (event.target.id === 'live-chat-modal') {
+                closeLiveChatModal();
+            }
+        }
+
+        function sendLiveChatMessage(event) {
+            event.preventDefault();
+            const inputEl = document.getElementById('chat-input');
+            if (!inputEl) return;
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            const msg = {
+                id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+                author: userNick,
+                authorKey: userKey,
+                text,
+                ts: Date.now()
+            };
+
+            const msgs = loadChatMessages();
+            msgs.push(msg);
+            saveChatMessages(msgs);
+            inputEl.value = '';
+            renderChatMessages();
+
+            if (chatChannel) {
+                try { chatChannel.postMessage({ type: 'new_msg', msg }); } catch (_) {}
+            }
+
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred('light');
+            }
+        }
+
+        if (chatChannel) {
+            chatChannel.onmessage = (ev) => {
+                if (ev.data?.type === 'new_msg' && ev.data?.msg) {
+                    const msgs = loadChatMessages();
+                    if (!msgs.some((item) => item.id === ev.data.msg.id)) {
+                        msgs.push(ev.data.msg);
+                        saveChatMessages(msgs);
+                        renderChatMessages();
+                    }
+                }
+            };
+        }
+
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === CHAT_STORAGE_KEY) {
+                renderChatMessages();
+            }
+        });
+
         function triggerTransferLink(url) {
             try {
                 if (tg?.openLink) {
@@ -1951,6 +2367,7 @@
             updateBadgeLabel();
             updateVerifyUI();
             updateReferralUI();
+            updateChatUI();
             if (!appFullyLoaded) {
                 setPreloaderProgress(
                     Number((document.getElementById('preloader-percent')?.textContent || '20').replace('%', '')) || 20,
@@ -2044,6 +2461,8 @@
         refreshUI(userClicks > 0);
         updateVerifyUI();
         updateReferralUI();
+        updateChatUI();
+        renderChatMessages();
         runInitialPreloader();
 
         // Красные крупные заметные снежинки поверх фона

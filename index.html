@@ -253,7 +253,7 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD: юзернейм, кубок, звук, Verify, RU | EN на одной линии и LIVE CHAT чуть больше ниже */
+        /* Верхний HUD: верхний ряд и нижний ряд с кубком под юзернеймом напротив LIVE CHAT */
         .top-hud {
             position: absolute;
             top: 2.3%;
@@ -267,10 +267,10 @@
         }
 
         .left-hud-group {
+            position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            max-width: 42%;
+            max-width: 44%;
             min-width: 0;
             height: 25px;
         }
@@ -318,18 +318,22 @@
             white-space: nowrap;
         }
 
-        /* Переливающаяся кнопка кубка возле юзернейма */
+        /* Увеличенная переливающаяся кнопка кубка под юзернеймом напротив чата */
         .trophy-btn {
+            position: absolute;
+            top: calc(100% + 19px);
+            left: 50%;
+            transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            width: 25px;
-            height: 25px;
-            border-radius: 999px;
-            border: 1px solid rgba(255, 84, 118, 0.92);
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(255, 102, 132, 0.96);
             background: linear-gradient(125deg, #420412 0%, #8f0828 30%, #ff2b55 52%, #ffd166 72%, #5c0519 100%);
             background-size: 240% 240%;
-            font-size: 11.5px;
+            font-size: 20px;
             line-height: 1;
             cursor: pointer;
             flex-shrink: 0;
@@ -338,7 +342,7 @@
         }
 
         .trophy-btn:active {
-            transform: scale(0.92);
+            transform: translateX(-50%) scale(0.92);
         }
 
         @keyframes trophyShimmer {
@@ -349,10 +353,10 @@
 
         @keyframes trophyGlow {
             0%, 100% {
-                box-shadow: 0 0 9px rgba(255, 36, 77, 0.65), 0 0 14px rgba(255, 209, 102, 0.25);
+                box-shadow: 0 0 12px rgba(255, 36, 77, 0.75), 0 0 18px rgba(255, 209, 102, 0.35);
             }
             50% {
-                box-shadow: 0 0 14px rgba(255, 58, 96, 0.95), 0 0 20px rgba(255, 215, 115, 0.55);
+                box-shadow: 0 0 18px rgba(255, 58, 96, 1), 0 0 24px rgba(255, 215, 115, 0.65);
             }
         }
 
@@ -1464,7 +1468,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN на одной линии и увеличенная LIVE CHAT ниже -->
+        <!-- Верхний HUD: юзернейм, звук, Verify, RU | EN на одной линии; увеличенный кубок под юзернеймом напротив LIVE CHAT -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">

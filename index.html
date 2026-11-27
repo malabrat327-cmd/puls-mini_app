@@ -50,6 +50,41 @@
             z-index: 2;
         }
 
+        @property --ref-angle {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes refOrbitPulse {
+            0% { --ref-angle: 0deg; }
+            100% { --ref-angle: 360deg; }
+        }
+
+        .border-runner {
+            position: absolute;
+            inset: -1.5px;
+            border-radius: 999px;
+            padding: 2px;
+            pointer-events: none;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.45) 300deg,
+                #ff2b52 332deg,
+                #ffb3c1 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 6px rgba(255, 30, 68, 0.9));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
         /* Верхний HUD: профиль, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
@@ -64,6 +99,7 @@
         }
 
         .player-badge {
+            position: relative;
             display: inline-flex;
             align-items: center;
             gap: 5px;
@@ -78,6 +114,8 @@
 
         .player-badge img,
         .player-badge .avatar-fallback {
+            position: relative;
+            z-index: 1;
             width: 19px;
             height: 19px;
             border-radius: 50%;
@@ -93,6 +131,8 @@
         }
 
         .player-badge .handle {
+            position: relative;
+            z-index: 1;
             font-size: 10px;
             font-weight: 700;
             color: #ffe2e8;
@@ -294,7 +334,7 @@
             left: 8.5%;
             right: 8.5%;
             z-index: 10;
-            overflow: hidden;
+            overflow: visible;
             border-radius: 999px;
             background: rgba(16, 2, 7, 0.85);
             border: 1px solid rgba(255, 42, 82, 0.9);
@@ -303,6 +343,14 @@
                 inset 0 0 10px rgba(255, 36, 77, 0.35);
             padding: 3px 0;
             pointer-events: none;
+        }
+
+        .neon-ticker-clip {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            overflow: hidden;
+            border-radius: 999px;
         }
 
         .neon-ticker-track {
@@ -439,41 +487,6 @@
                 inset 0 0 10px rgba(255, 24, 62, 0.25);
         }
 
-        .ref-border-runner {
-            position: absolute;
-            inset: -1.5px;
-            border-radius: 999px;
-            padding: 2px;
-            pointer-events: none;
-            background: conic-gradient(
-                from var(--ref-angle, 0deg),
-                transparent 0deg 275deg,
-                rgba(255, 22, 60, 0.45) 300deg,
-                #ff2b52 332deg,
-                #ffb3c1 348deg,
-                #ffffff 356deg,
-                #ff2b52 360deg
-            );
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            filter: drop-shadow(0 0 6px rgba(255, 30, 68, 0.9));
-            animation: refOrbitPulse 2.4s linear infinite;
-        }
-
-        @property --ref-angle {
-            syntax: '<angle>';
-            inherits: false;
-            initial-value: 0deg;
-        }
-
-        @keyframes refOrbitPulse {
-            0% { --ref-angle: 0deg; }
-            100% { --ref-angle: 360deg; }
-        }
-
         .referral-link-text {
             position: relative;
             z-index: 1;
@@ -598,6 +611,7 @@
         <!-- Профиль игрока, TON кошелёк и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
+                <span class="border-runner" aria-hidden="true"></span>
                 <img id="tg-avatar" src="" alt="" style="display:none;">
                 <span id="tg-avatar-letter" class="avatar-fallback">P</span>
                 <span id="tg-handle" class="handle">@guest</span>
@@ -633,7 +647,10 @@
 
         <!-- Бегущая строка в неоновом свете -->
         <div class="neon-ticker-under-timer">
-            <div id="neon-ticker-track" class="neon-ticker-track"></div>
+            <span class="border-runner" aria-hidden="true"></span>
+            <div class="neon-ticker-clip">
+                <div id="neon-ticker-track" class="neon-ticker-track"></div>
+            </div>
         </div>
 
         <!-- Счётчик игроков (начинается с 0 и растёт при присоединении) -->
@@ -648,7 +665,7 @@
 
         <!-- Пригласительная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке -->
         <div class="referral-footer-bar">
-            <span class="ref-border-runner" aria-hidden="true"></span>
+            <span class="border-runner" aria-hidden="true"></span>
             <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls?startapp=guest</span>
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
         </div>

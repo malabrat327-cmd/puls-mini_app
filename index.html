@@ -85,7 +85,7 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Верхний HUD: профиль, TON кошелёк и RU | EN */
+        /* Верхний HUD: профиль, звук биения сердца, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -95,7 +95,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 5px;
         }
 
         .player-badge {
@@ -108,7 +108,7 @@
             background: rgba(10, 2, 6, 0.88);
             border: 1px solid rgba(255, 36, 77, 0.78);
             box-shadow: 0 0 12px rgba(255, 18, 60, 0.45);
-            max-width: 32%;
+            max-width: 30%;
             min-width: 0;
         }
 
@@ -144,15 +144,50 @@
         .right-controls {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             flex-shrink: 0;
+        }
+
+        .sound-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 42, 82, 0.88);
+            background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
+            color: #ffe2e8;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 18, 60, 0.45);
+            transition: transform 0.14s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .sound-toggle-btn:active {
+            transform: scale(0.94);
+        }
+
+        .sound-toggle-btn.active {
+            border-color: #ff5777;
+            color: #ff859d;
+            box-shadow: 0 0 12px rgba(255, 38, 79, 0.75);
+        }
+
+        .sound-toggle-btn.muted {
+            border-color: rgba(160, 160, 175, 0.45);
+            background: rgba(14, 6, 10, 0.88);
+            color: #8c8c9e;
+            box-shadow: none;
         }
 
         .ton-wallet-btn {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 9px;
+            padding: 4px 8px;
             border-radius: 999px;
             border: 1px solid rgba(255, 42, 82, 0.9);
             background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
@@ -207,7 +242,7 @@
             color: #b8b8c2;
             font-size: 9.5px;
             font-weight: 800;
-            padding: 3px 6px;
+            padding: 3px 5.5px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -608,7 +643,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, TON кошелёк и RU | EN -->
+        <!-- Профиль игрока, кнопка звука биения сердца, TON кошелёк и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <span class="border-runner" aria-hidden="true"></span>
@@ -618,6 +653,8 @@
             </div>
 
             <div class="right-controls">
+                <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="toggleHeartbeatSound()" aria-label="Toggle heartbeat sound">♥</button>
+
                 <button type="button" id="ton-connect-btn" class="ton-wallet-btn" onclick="handleTonButtonClick()">
                     <span class="ton-dot"></span>
                     <span id="ton-btn-label">◆ TON</span>
@@ -718,6 +755,108 @@
         let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
         let refCopiedTimer = null;
         let isRefCopied = false;
+
+        // Чёткий двойной звук биения сердца ("lub-dub") в такт бегущему пульсу (2.4s)
+        const PULSE_CYCLE_MS = 2400;
+        let heartbeatEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
+        let heartbeatAudioCtx = null;
+
+        function ensureHeartbeatAudioCtx() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!heartbeatAudioCtx) {
+                heartbeatAudioCtx = new AudioContextClass();
+            }
+            if (heartbeatAudioCtx.state === 'suspended') {
+                heartbeatAudioCtx.resume().catch(() => {});
+            }
+            return heartbeatAudioCtx;
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById('sound-toggle-btn');
+            if (!btn) return;
+            btn.classList.toggle('active', heartbeatEnabled);
+            btn.classList.toggle('muted', !heartbeatEnabled);
+            btn.textContent = heartbeatEnabled ? '♥' : '✕';
+        }
+
+        function triggerSingleThump(ctx, offsetSec, startFreq, endFreq, peakGain, durationSec) {
+            const t0 = ctx.currentTime + offsetSec;
+            const osc = ctx.createOscillator();
+            const sub = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(startFreq, t0);
+            osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + durationSec);
+
+            sub.type = 'triangle';
+            sub.frequency.setValueAtTime(startFreq * 0.72, t0);
+            sub.frequency.exponentialRampToValueAtTime(Math.max(26, endFreq * 0.65), t0 + durationSec);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(startFreq * 3.2, t0);
+            filter.frequency.exponentialRampToValueAtTime(75, t0 + durationSec);
+
+            gain.gain.setValueAtTime(0.0001, t0);
+            gain.gain.linearRampToValueAtTime(peakGain, t0 + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, t0 + durationSec);
+
+            osc.connect(filter);
+            sub.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(t0);
+            sub.start(t0);
+            osc.stop(t0 + durationSec + 0.02);
+            sub.stop(t0 + durationSec + 0.02);
+        }
+
+        function playHeartbeatLubDub() {
+            if (!heartbeatEnabled) return;
+            const ctx = ensureHeartbeatAudioCtx();
+            if (!ctx || ctx.state !== 'running') return;
+
+            // Первый чёткий удар ("lub") + второй короткий удар ("dub") через ~190 мс
+            triggerSingleThump(ctx, 0, 118, 42, 0.34, 0.16);
+            triggerSingleThump(ctx, 0.19, 138, 48, 0.25, 0.14);
+        }
+
+        function toggleHeartbeatSound() {
+            heartbeatEnabled = !heartbeatEnabled;
+            localStorage.setItem('puls_sound_enabled', heartbeatEnabled ? '1' : '0');
+            updateSoundButtonUI();
+
+            if (heartbeatEnabled) {
+                ensureHeartbeatAudioCtx();
+                playHeartbeatLubDub();
+            }
+        }
+
+        window.addEventListener('pointerdown', () => {
+            if (heartbeatEnabled) {
+                ensureHeartbeatAudioCtx();
+            }
+        }, { passive: true });
+
+        const heartbeatAnchorTime = performance.now();
+        let lastHeartbeatCycle = 0;
+
+        function tickHeartbeatAudio(now) {
+            const elapsed = now - heartbeatAnchorTime;
+            const cycle = Math.floor(elapsed / PULSE_CYCLE_MS);
+            if (cycle > lastHeartbeatCycle) {
+                lastHeartbeatCycle = cycle;
+                playHeartbeatLubDub();
+            }
+            requestAnimationFrame(tickHeartbeatAudio);
+        }
+
+        updateSoundButtonUI();
+        requestAnimationFrame(tickHeartbeatAudio);
 
         // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
         let fallbackSdkPromise = null;

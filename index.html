@@ -887,7 +887,7 @@
             border-radius: 12px;
             background: rgba(28, 4, 13, 0.88);
             border: 1px solid rgba(255, 42, 82, 0.45);
-            margin-bottom: 10px;
+            margin-bottom: 12px;
             font-size: 11.5px;
         }
 
@@ -900,41 +900,6 @@
             font-family: 'Russo One', sans-serif;
             font-size: 13px;
             color: #ffd166;
-        }
-
-        .verify-addr-box {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 6px;
-            padding: 8px 10px;
-            border-radius: 12px;
-            background: rgba(6, 2, 4, 0.95);
-            border: 1px solid rgba(255, 42, 82, 0.45);
-            margin-bottom: 12px;
-        }
-
-        .verify-addr-text {
-            font-size: 10px;
-            font-weight: 700;
-            color: #ffe5ea;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
-            flex: 1;
-            min-width: 0;
-        }
-
-        .verify-addr-copy {
-            border: 1px solid rgba(255, 68, 106, 0.85);
-            border-radius: 8px;
-            padding: 4px 8px;
-            background: rgba(42, 4, 14, 0.95);
-            color: #ffe2e8;
-            font-size: 9.5px;
-            font-weight: 800;
-            cursor: pointer;
-            flex-shrink: 0;
         }
 
         .verify-status-msg {
@@ -1065,21 +1030,17 @@
         </div>
     </div>
 
-    <!-- Вкладка верификации: оплата 0.09 GRAM на адрес UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne -->
+    <!-- Вкладка верификации: оплата 0.09 GRAM напрямую на адрес кошелька -->
     <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
         <div class="verify-card">
             <div class="verify-header">
                 <div id="verify-modal-title" class="verify-title">VERIFY ACCOUNT</div>
                 <button type="button" class="verify-close-btn" onclick="closeVerifyModal()" aria-label="Close">✕</button>
             </div>
-            <div id="verify-modal-desc" class="verify-desc">To pass verification, pay 0.09 GRAM to the verification address below:</div>
+            <div id="verify-modal-desc" class="verify-desc">To pass verification, pay 0.09 GRAM using the button below:</div>
             <div class="verify-fee-box">
                 <span id="verify-fee-label" class="verify-fee-label">Verification fee</span>
                 <span class="verify-fee-val">0.09 GRAM</span>
-            </div>
-            <div class="verify-addr-box">
-                <span id="verify-recipient-addr" class="verify-addr-text">UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne</span>
-                <button type="button" id="verify-addr-copy-btn" class="verify-addr-copy" onclick="copyVerifyAddress()">COPY</button>
             </div>
             <div id="verify-status-msg" class="verify-status-msg"></div>
             <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM</button>
@@ -1100,12 +1061,12 @@
                 verifyBtn: 'Verify',
                 verifiedBtn: 'Verified ✓',
                 verifyTitle: 'VERIFY ACCOUNT',
-                verifyDesc: 'To complete verification, pay 0.09 GRAM to the recipient wallet below:',
+                verifyDesc: 'To pass verification, pay 0.09 GRAM using the button below:',
                 verifyFeeLabel: 'Verification fee',
                 verifyPayBtn: 'PAY 0.09 GRAM',
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
-                verifyWalletPromptMsg: 'Wallet opened to pay 0.09 GRAM. Confirm payment to finish.',
+                verifyWalletPromptMsg: 'Transfer opened for 0.09 GRAM. Confirm in your TON wallet.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -1119,12 +1080,12 @@
                 verifyBtn: 'Verify',
                 verifiedBtn: 'Verified ✓',
                 verifyTitle: 'ВЕРИФИКАЦИЯ',
-                verifyDesc: 'Чтобы пройти верификацию, оплатите 0.09 GRAM на указанный ниже адрес кошелька:',
+                verifyDesc: 'Чтобы пройти верификацию, оплатите 0.09 GRAM по кнопке ниже:',
                 verifyFeeLabel: 'Стоимость верификации',
-                verifyPayBtn: 'ОПЛАТИТЬ 0.09 GRAM',
-                verifyPaidBtn: 'ВЕРИФИЦИРОВАНО ✓',
+                verifyPayBtn: 'PAY 0.09 GRAM',
+                verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
-                verifyWalletPromptMsg: 'Открыт кошелёк для оплаты 0.09 GRAM. Подтвердите перевод.',
+                verifyWalletPromptMsg: 'Открыт перевод на 0.09 GRAM. Подтвердите в TON-кошельке.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -1137,9 +1098,7 @@
         let currentLang = localStorage.getItem('puls_lang') || 'en';
         let isVerified = localStorage.getItem('puls_verified_009') === '1';
         let refCopiedTimer = null;
-        let verifyAddrCopiedTimer = null;
         let isRefCopied = false;
-        let isVerifyAddrCopied = false;
 
         // Чёткий двойной звук биения сердца ("lub-dub") в такт бегущему пульсу (2.4s)
         const PULSE_CYCLE_MS = 2400;
@@ -1467,8 +1426,6 @@
             document.getElementById('verify-modal-title').textContent = t.verifyTitle;
             document.getElementById('verify-modal-desc').textContent = t.verifyDesc;
             document.getElementById('verify-fee-label').textContent = t.verifyFeeLabel;
-            document.getElementById('verify-recipient-addr').textContent = VERIFY_RECIPIENT_ADDRESS;
-            document.getElementById('verify-addr-copy-btn').textContent = isVerifyAddrCopied ? t.copied : t.copy;
 
             payBtn.classList.toggle('done', isVerified);
             payBtn.textContent = isVerified ? t.verifyPaidBtn : t.verifyPayBtn;
@@ -1491,17 +1448,6 @@
             if (event.target.id === 'verify-modal') {
                 closeVerifyModal();
             }
-        }
-
-        async function copyVerifyAddress() {
-            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
-            isVerifyAddrCopied = true;
-            updateVerifyUI();
-            clearTimeout(verifyAddrCopiedTimer);
-            verifyAddrCopiedTimer = setTimeout(() => {
-                isVerifyAddrCopied = false;
-                updateVerifyUI();
-            }, 2000);
         }
 
         async function payForVerification() {
@@ -1531,11 +1477,11 @@
                 } catch (_) {}
             }
 
-            const transferUrl = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`)}`;
+            const tonTransferDeepLink = `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`)}`;
             if (tg?.openLink) {
-                tg.openLink(transferUrl);
+                tg.openLink(tonTransferDeepLink);
             } else {
-                window.open(transferUrl, '_blank', 'noopener,noreferrer');
+                window.location.href = tonTransferDeepLink;
             }
 
             isVerified = true;

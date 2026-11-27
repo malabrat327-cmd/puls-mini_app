@@ -483,18 +483,20 @@
                 joined: (clicks) => `IN PULS LIST ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`,
                 connectTon: 'TON',
-                disconnectConfirm: 'Disconnect connected TON wallet?'
+                disconnectConfirm: (addr) => `Connected: ${addr}\nDisconnect TON wallet?`,
+                sdkUnavailable: 'TON Connect UI is still loading or blocked by network. Please reload the page.'
             },
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`,
                 connectTon: 'TON',
-                disconnectConfirm: 'Отключить подключённый TON-кошелёк?'
+                disconnectConfirm: (addr) => `Подключён: ${addr}\nОтключить TON-кошелёк?`,
+                sdkUnavailable: 'TON Connect ещё загружается или недоступен в сети. Обновите страницу.'
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
-        let connectedTonAddress = '';
+        let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
 
         // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
@@ -526,14 +528,20 @@
             }
         }
 
-        function formatShortTonAddress(rawAddress) {
+        function toFriendlyAddress(rawAddress) {
             if (!rawAddress) return '';
-            let friendly = rawAddress;
             try {
-                if (window.TONCONNECT_UI?.toUserFriendlyAddress) {
-                    friendly = window.TONCONNECT_UI.toUserFriendlyAddress(rawAddress, true);
+                const sdk = window.TONCONNECT_UI || window.TonConnectUI;
+                if (sdk?.toUserFriendlyAddress) {
+                    return sdk.toUserFriendlyAddress(rawAddress, true);
                 }
             } catch (_) {}
+            return rawAddress;
+        }
+
+        function formatShortTonAddress(rawAddress) {
+            const friendly = toFriendlyAddress(rawAddress);
+            if (!friendly) return '';
             if (friendly.length <= 10) return friendly;
             return `${friendly.slice(0, 4)}...${friendly.slice(-3)}`;
         }
@@ -550,10 +558,14 @@
             }
         }
 
-        // Инициализация TON Connect UI
         let tonConnectUI = null;
-        if (window.TONCONNECT_UI?.TonConnectUI) {
-            tonConnectUI = new window.TONCONNECT_UI.TonConnectUI({
+
+        function initTonConnect() {
+            if (tonConnectUI) return tonConnectUI;
+            const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
+            if (!uiClass) return null;
+
+            tonConnectUI = new uiClass({
                 manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
                 uiPreferences: {
                     theme: 'DARK',
@@ -579,27 +591,50 @@
 
             if (tonConnectUI.wallet?.account?.address) {
                 connectedTonAddress = tonConnectUI.wallet.account.address;
+                localStorage.setItem('puls_ton_wallet', connectedTonAddress);
                 updateTonButtonUI();
             }
 
             tonConnectUI.onStatusChange((wallet) => {
                 connectedTonAddress = wallet?.account?.address || '';
+                if (connectedTonAddress) {
+                    localStorage.setItem('puls_ton_wallet', connectedTonAddress);
+                } else {
+                    localStorage.removeItem('puls_ton_wallet');
+                }
                 updateTonButtonUI();
                 if (connectedTonAddress && tg?.HapticFeedback) {
                     tg.HapticFeedback.notificationOccurred('success');
                 }
             });
+
+            return tonConnectUI;
         }
 
+        initTonConnect();
+
         async function handleTonButtonClick() {
-            if (!tonConnectUI) return;
-            if (connectedTonAddress) {
-                const shouldDisconnect = window.confirm(texts[currentLang].disconnectConfirm);
+            const client = initTonConnect();
+            if (!client) {
+                if (tg?.showAlert) {
+                    tg.showAlert(texts[currentLang].sdkUnavailable);
+                } else {
+                    alert(texts[currentLang].sdkUnavailable);
+                }
+                return;
+            }
+
+            if (connectedTonAddress || client.connected) {
+                const friendly = toFriendlyAddress(connectedTonAddress || client.wallet?.account?.address || '');
+                const shouldDisconnect = window.confirm(texts[currentLang].disconnectConfirm(friendly));
                 if (shouldDisconnect) {
-                    await tonConnectUI.disconnect();
+                    await client.disconnect();
+                    connectedTonAddress = '';
+                    localStorage.removeItem('puls_ton_wallet');
+                    updateTonButtonUI();
                 }
             } else {
-                await tonConnectUI.openModal();
+                await client.openModal();
             }
         }
 

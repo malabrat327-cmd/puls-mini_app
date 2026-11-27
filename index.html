@@ -15,23 +15,21 @@
         }
 
         html, body {
-            width: 100vw;
-            height: 100dvh;
+            width: 100%;
+            height: 100%;
+            min-height: 100dvh;
             max-height: 100dvh;
             overflow: hidden;
             overscroll-behavior: none;
             background-color: #030102;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            display: flex;
-            align-items: center;
-            justify-content: center;
         }
 
         .stage {
             position: relative;
-            width: min(100vw, 46.15dvh);
-            height: min(100dvh, 216.66vw);
+            width: 100vw;
+            height: 100dvh;
             background-image: url('./bg.jpg');
             background-size: 100% 100%;
             background-position: center;
@@ -162,19 +160,17 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Цифры таймера — чуть ниже в ячейках рамки */
+        /* Цифры таймера ровно по центру трёх окон рамки */
         .timer-values-row {
             position: absolute;
-            top: 34.4%;
-            left: 11.5%;
-            right: 11.5%;
-            height: 3.8%;
+            top: 34.8%;
+            left: 9.5%;
+            right: 9.5%;
+            height: 3.6%;
             z-index: 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             align-items: center;
-            background: rgba(9, 2, 5, 0.88);
-            border-radius: 4px;
             pointer-events: none;
         }
 
@@ -185,23 +181,23 @@
         }
 
         .timer-digit-val {
-            font-size: clamp(17px, 4.1vw, 23px);
+            font-size: clamp(19px, 5.4vw, 26px);
             font-weight: 950;
             line-height: 1;
             font-variant-numeric: tabular-nums;
             letter-spacing: 1px;
-            background: linear-gradient(180deg, #ffb3c1 0%, #ff264f 52%, #a80020 100%);
+            background: linear-gradient(180deg, #ffd1da 0%, #ff264f 52%, #a80020 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
+            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.85));
         }
 
-        /* Бегущая строка в неоновом свете — чуть ниже */
+        /* Бегущая строка в неоновом свете под TOGETHER WE GROW */
         .neon-ticker-under-timer {
             position: absolute;
             top: 46.8%;
-            left: 9%;
-            right: 9%;
+            left: 8.5%;
+            right: 8.5%;
             z-index: 10;
             overflow: hidden;
             border-radius: 999px;
@@ -225,7 +221,7 @@
             align-items: center;
             gap: 5px;
             margin-right: 16px;
-            font-size: clamp(9px, 2.1vw, 10.5px);
+            font-size: clamp(9.5px, 2.5vw, 11px);
             font-weight: 800;
             color: #ffe5ea;
             text-shadow: 0 0 7px rgba(255, 45, 85, 0.85);
@@ -254,7 +250,7 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Счётчик игроков — выше в панели JOINED PLAYERS */
+        /* Счётчик игроков в панели JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
             top: 67.2%;
@@ -265,22 +261,20 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(11, 2, 6, 0.9);
-            border-radius: 4px;
             pointer-events: none;
         }
 
         .joined-count-num {
-            font-size: clamp(15px, 3.6vw, 20px);
+            font-size: clamp(16px, 4.6vw, 22px);
             font-weight: 950;
             font-variant-numeric: tabular-nums;
-            background: linear-gradient(180deg, #ffb3c1 0%, #ff264f 52%, #a80020 100%);
+            background: linear-gradient(180deg, #ffd1da 0%, #ff264f 52%, #a80020 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
+            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.85));
         }
 
-        /* Кликабельная нижняя кнопка ровно поверх JOIN PULS >> */
+        /* Кликабельная нижняя кнопка поверх JOIN PULS >> */
         .bottom-join-btn {
             position: absolute;
             top: 81.4%;
@@ -301,7 +295,7 @@
             transform: scale(0.98);
         }
 
-        .bottom-join-btn .btn-state-badge {
+        .bottom-join-btn .btn-flash-badge {
             display: none;
             width: 100%;
             height: 100%;
@@ -312,13 +306,13 @@
             border: 2px solid #29e857;
             box-shadow: 0 0 20px rgba(41, 232, 87, 0.65);
             color: #48f572;
-            font-size: clamp(11px, 2.6vw, 14px);
+            font-size: clamp(12px, 3.2vw, 15px);
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
         }
 
-        .bottom-join-btn.joined .btn-state-badge {
+        .bottom-join-btn.flashing .btn-flash-badge {
             display: flex;
         }
     </style>
@@ -367,7 +361,7 @@
 
         <!-- Нижняя кнопка присоединения -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
-            <span id="joined-badge-text" class="btn-state-badge">IN PULS LIST ✓</span>
+            <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
     </div>
 
@@ -448,7 +442,7 @@
 
         // Счётчик от 0, который увеличивается при каждом новом присоединении
         let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
-        let userJoined = localStorage.getItem('puls_joined') === 'true';
+        let flashTimeout = null;
         const joinBtn = document.getElementById('join-action');
         const countEl = document.getElementById('joined-count-val');
         const tickerTrack = document.getElementById('neon-ticker-track');
@@ -459,34 +453,38 @@
             '@anastasia_x', '@vitalik_eth', '@max_miner', '@kate_moon'
         ];
 
-        function refreshUI() {
+        function refreshUI(highlightSelf = false) {
             countEl.textContent = playersCount.toLocaleString('en-US');
-            joinBtn.classList.toggle('joined', userJoined);
 
             const names = [...onlineList];
-            if (userJoined && !names.includes(userNick)) {
+            if (highlightSelf && !names.includes(userNick)) {
                 names.unshift(userNick);
             }
             const doubled = [...names, ...names];
             tickerTrack.innerHTML = doubled.map(nick => {
-                const isSelf = userJoined && nick === userNick;
+                const isSelf = highlightSelf && nick === userNick;
                 return `<div class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${nick}</span></div>`;
             }).join('');
         }
 
         joinBtn.addEventListener('click', () => {
             playersCount += 1;
-            userJoined = true;
             localStorage.setItem('puls_players_count', String(playersCount));
-            localStorage.setItem('puls_joined', 'true');
-            refreshUI();
+            refreshUI(true);
+
+            joinBtn.classList.add('flashing');
+            clearTimeout(flashTimeout);
+            flashTimeout = setTimeout(() => {
+                joinBtn.classList.remove('flashing');
+            }, 1800);
+
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred('success');
             }
         });
 
         switchLang(currentLang);
-        refreshUI();
+        refreshUI(false);
 
         // Еле заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');

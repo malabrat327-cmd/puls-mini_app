@@ -8,6 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -49,40 +50,41 @@
             z-index: 2;
         }
 
-        /* Профиль игрока и RU | EN */
+        /* Верхний HUD: профиль, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
-            left: 3.5%;
-            right: 3.5%;
+            left: 3%;
+            right: 3%;
             z-index: 12;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: 6px;
         }
 
         .player-badge {
             display: inline-flex;
             align-items: center;
-            gap: 6px;
-            padding: 3px 9px 3px 3px;
+            gap: 5px;
+            padding: 3px 7px 3px 3px;
             border-radius: 999px;
             background: rgba(10, 2, 6, 0.88);
             border: 1px solid rgba(255, 36, 77, 0.78);
             box-shadow: 0 0 12px rgba(255, 18, 60, 0.45);
-            max-width: 56%;
+            max-width: 32%;
+            min-width: 0;
         }
 
         .player-badge img,
         .player-badge .avatar-fallback {
-            width: 20px;
-            height: 20px;
+            width: 19px;
+            height: 19px;
             border-radius: 50%;
             object-fit: cover;
             background: #2a040c;
             color: #ff758f;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
@@ -91,12 +93,62 @@
         }
 
         .player-badge .handle {
-            font-size: 10.5px;
+            font-size: 10px;
             font-weight: 700;
             color: #ffe2e8;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        .right-controls {
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            flex-shrink: 0;
+        }
+
+        .ton-wallet-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 42, 82, 0.9);
+            background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
+            color: #ffe2e8;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(255, 18, 60, 0.5);
+            transition: all 0.18s ease;
+            white-space: nowrap;
+        }
+
+        .ton-wallet-btn:active {
+            transform: scale(0.96);
+        }
+
+        .ton-wallet-btn.connected {
+            border-color: #29e857;
+            background: rgba(8, 34, 15, 0.92);
+            color: #7dff9e;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.5);
+        }
+
+        .ton-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: #ff2a52;
+            box-shadow: 0 0 6px #ff2a52;
+            flex-shrink: 0;
+        }
+
+        .ton-wallet-btn.connected .ton-dot {
+            background: #3df76a;
+            box-shadow: 0 0 6px #3df76a;
         }
 
         .lang-switcher {
@@ -113,9 +165,9 @@
             border: none;
             background: transparent;
             color: #b8b8c2;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 800;
-            padding: 3px 7px;
+            padding: 3px 6px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -371,7 +423,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока и RU | EN -->
+        <!-- Профиль игрока, TON кошелёк и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <img id="tg-avatar" src="" alt="" style="display:none;">
@@ -379,9 +431,16 @@
                 <span id="tg-handle" class="handle">@guest</span>
             </div>
 
-            <div class="lang-switcher">
-                <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
-                <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
+            <div class="right-controls">
+                <button type="button" id="ton-connect-btn" class="ton-wallet-btn" onclick="handleTonButtonClick()">
+                    <span class="ton-dot"></span>
+                    <span id="ton-btn-label">◆ TON</span>
+                </button>
+
+                <div class="lang-switcher">
+                    <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
+                    <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
+                </div>
             </div>
         </div>
 
@@ -422,15 +481,20 @@
         const texts = {
             en: {
                 joined: (clicks) => `IN PULS LIST ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
-                maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`
+                maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`,
+                connectTon: 'TON',
+                disconnectConfirm: 'Disconnect connected TON wallet?'
             },
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
-                maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`
+                maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`,
+                connectTon: 'TON',
+                disconnectConfirm: 'Отключить подключённый TON-кошелёк?'
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
+        let connectedTonAddress = '';
 
         // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
@@ -459,6 +523,83 @@
                 } else {
                     avatarLetter.textContent = (u.first_name || 'P')[0].toUpperCase();
                 }
+            }
+        }
+
+        function formatShortTonAddress(rawAddress) {
+            if (!rawAddress) return '';
+            let friendly = rawAddress;
+            try {
+                if (window.TONCONNECT_UI?.toUserFriendlyAddress) {
+                    friendly = window.TONCONNECT_UI.toUserFriendlyAddress(rawAddress, true);
+                }
+            } catch (_) {}
+            if (friendly.length <= 10) return friendly;
+            return `${friendly.slice(0, 4)}...${friendly.slice(-3)}`;
+        }
+
+        function updateTonButtonUI() {
+            const btn = document.getElementById('ton-connect-btn');
+            const label = document.getElementById('ton-btn-label');
+            if (connectedTonAddress) {
+                btn.classList.add('connected');
+                label.textContent = formatShortTonAddress(connectedTonAddress);
+            } else {
+                btn.classList.remove('connected');
+                label.textContent = `◆ ${texts[currentLang].connectTon}`;
+            }
+        }
+
+        // Инициализация TON Connect UI
+        let tonConnectUI = null;
+        if (window.TONCONNECT_UI?.TonConnectUI) {
+            tonConnectUI = new window.TONCONNECT_UI.TonConnectUI({
+                manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
+                uiPreferences: {
+                    theme: 'DARK',
+                    colorsSet: {
+                        DARK: {
+                            accent: '#ff264f',
+                            background: {
+                                primary: '#0b0205',
+                                secondary: '#18040b',
+                                tertiary: '#260612'
+                            },
+                            text: {
+                                primary: '#ffffff',
+                                secondary: '#ffb3c1'
+                            }
+                        }
+                    }
+                },
+                actionsConfiguration: {
+                    twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
+                }
+            });
+
+            if (tonConnectUI.wallet?.account?.address) {
+                connectedTonAddress = tonConnectUI.wallet.account.address;
+                updateTonButtonUI();
+            }
+
+            tonConnectUI.onStatusChange((wallet) => {
+                connectedTonAddress = wallet?.account?.address || '';
+                updateTonButtonUI();
+                if (connectedTonAddress && tg?.HapticFeedback) {
+                    tg.HapticFeedback.notificationOccurred('success');
+                }
+            });
+        }
+
+        async function handleTonButtonClick() {
+            if (!tonConnectUI) return;
+            if (connectedTonAddress) {
+                const shouldDisconnect = window.confirm(texts[currentLang].disconnectConfirm);
+                if (shouldDisconnect) {
+                    await tonConnectUI.disconnect();
+                }
+            } else {
+                await tonConnectUI.openModal();
             }
         }
 
@@ -496,6 +637,7 @@
             document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
             document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
             updateBadgeLabel();
+            updateTonButtonUI();
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года
@@ -572,6 +714,7 @@
 
         switchLang(currentLang);
         refreshUI(userClicks > 0);
+        updateTonButtonUI();
 
         // Красные крупные заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');

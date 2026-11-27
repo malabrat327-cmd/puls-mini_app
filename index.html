@@ -85,7 +85,7 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Верхний HUD: профиль, звук биения сердца, TON кошелёк и RU | EN */
+        /* Верхний HUD: профиль, переливающийся кубок, звук, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -98,6 +98,14 @@
             gap: 5px;
         }
 
+        .left-hud-group {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            max-width: 44%;
+            min-width: 0;
+        }
+
         .player-badge {
             position: relative;
             display: inline-flex;
@@ -108,7 +116,6 @@
             background: rgba(10, 2, 6, 0.88);
             border: 1px solid rgba(255, 36, 77, 0.78);
             box-shadow: 0 0 12px rgba(255, 18, 60, 0.45);
-            max-width: 30%;
             min-width: 0;
         }
 
@@ -139,6 +146,44 @@
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
+        }
+
+        /* Переливающаяся кнопка кубка возле юзернейма */
+        .trophy-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 23px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 84, 118, 0.92);
+            background: linear-gradient(125deg, #420412 0%, #8f0828 30%, #ff2b55 52%, #ffd166 72%, #5c0519 100%);
+            background-size: 240% 240%;
+            font-size: 11.5px;
+            line-height: 1;
+            cursor: pointer;
+            flex-shrink: 0;
+            animation: trophyShimmer 2.6s ease-in-out infinite, trophyGlow 2.4s ease-in-out infinite;
+            transition: transform 0.14s ease;
+        }
+
+        .trophy-btn:active {
+            transform: scale(0.92);
+        }
+
+        @keyframes trophyShimmer {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        @keyframes trophyGlow {
+            0%, 100% {
+                box-shadow: 0 0 9px rgba(255, 36, 77, 0.65), 0 0 14px rgba(255, 209, 102, 0.25);
+            }
+            50% {
+                box-shadow: 0 0 14px rgba(255, 58, 96, 0.95), 0 0 20px rgba(255, 215, 115, 0.55);
+            }
         }
 
         .right-controls {
@@ -562,6 +607,154 @@
             box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
         }
 
+        /* Вкладка / модальное окно ТОП-50 по приглашённым друзьям */
+        .leaderboard-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 45;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(5px);
+        }
+
+        .leaderboard-modal.open {
+            display: flex;
+        }
+
+        .leaderboard-card {
+            width: 100%;
+            max-width: 390px;
+            max-height: 82dvh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1b040c, #080104);
+            border: 1px solid rgba(255, 45, 85, 0.88);
+            box-shadow: 0 0 28px rgba(255, 18, 60, 0.55);
+            overflow: hidden;
+        }
+
+        .leaderboard-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 12px 14px;
+            border-bottom: 1px solid rgba(255, 42, 82, 0.35);
+            background: rgba(28, 4, 13, 0.85);
+        }
+
+        .leaderboard-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 0;
+        }
+
+        .leaderboard-trophy-icon {
+            font-size: 16px;
+            line-height: 1;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13.5px;
+            letter-spacing: 0.4px;
+            background: linear-gradient(120deg, #ff335c, #ffd166, #ff4d70);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: trophyShimmer 2.8s ease-in-out infinite;
+        }
+
+        .leaderboard-sub {
+            font-size: 10px;
+            color: #ffb3c1;
+            font-weight: 700;
+            margin-top: 2px;
+        }
+
+        .leaderboard-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
+            color: #ffe2e8;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .leaderboard-list {
+            flex: 1;
+            overflow-y: auto;
+            overscroll-behavior: contain;
+            padding: 8px 12px 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .leaderboard-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(22, 4, 11, 0.72);
+            border: 1px solid rgba(255, 42, 82, 0.24);
+            font-size: 11px;
+        }
+
+        .leaderboard-row.is-self {
+            background: rgba(12, 48, 22, 0.85);
+            border-color: rgba(61, 247, 106, 0.75);
+            box-shadow: 0 0 10px rgba(41, 232, 87, 0.25);
+        }
+
+        .leaderboard-rank {
+            min-width: 28px;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10.5px;
+            color: #ff7b93;
+        }
+
+        .leaderboard-row.top-1 .leaderboard-rank { color: #ffd166; }
+        .leaderboard-row.top-2 .leaderboard-rank { color: #e2e8f0; }
+        .leaderboard-row.top-3 .leaderboard-rank { color: #f59e0b; }
+
+        .leaderboard-nick {
+            flex: 1;
+            min-width: 0;
+            font-weight: 700;
+            color: #ffe5ea;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .leaderboard-row.is-self .leaderboard-nick {
+            color: #7dff9e;
+        }
+
+        .leaderboard-invites {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #ffb3c1;
+            white-space: nowrap;
+        }
+
+        .leaderboard-row.is-self .leaderboard-invites {
+            color: #48f572;
+        }
+
         /* Модальное окно подключения TON при недоступности внешних CDN */
         .fallback-ton-modal {
             position: fixed;
@@ -643,13 +836,17 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, кнопка звука биения сердца, TON кошелёк и RU | EN -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, TON кошелёк и RU | EN -->
         <div class="top-hud">
-            <div class="player-badge">
-                <span class="border-runner" aria-hidden="true"></span>
-                <img id="tg-avatar" src="" alt="" style="display:none;">
-                <span id="tg-avatar-letter" class="avatar-fallback">P</span>
-                <span id="tg-handle" class="handle">@guest</span>
+            <div class="left-hud-group">
+                <div class="player-badge">
+                    <span class="border-runner" aria-hidden="true"></span>
+                    <img id="tg-avatar" src="" alt="" style="display:none;">
+                    <span id="tg-avatar-letter" class="avatar-fallback">P</span>
+                    <span id="tg-handle" class="handle">@guest</span>
+                </div>
+
+                <button type="button" id="top-trophy-btn" class="trophy-btn" onclick="openLeaderboardModal()" aria-label="Top 50 invited friends">🏆</button>
             </div>
 
             <div class="right-controls">
@@ -708,6 +905,23 @@
         </div>
     </div>
 
+    <!-- Вкладка / модальное окно ТОП-50 по приглашённым друзьям -->
+    <div id="leaderboard-modal" class="leaderboard-modal" role="dialog" aria-modal="true" onclick="handleLeaderboardBackdropClick(event)">
+        <div class="leaderboard-card">
+            <div class="leaderboard-header">
+                <div class="leaderboard-title-wrap">
+                    <span class="leaderboard-trophy-icon">🏆</span>
+                    <div>
+                        <div id="lb-title" class="leaderboard-title">TOP 50 INVITED FRIENDS</div>
+                        <div id="lb-subtitle" class="leaderboard-sub">Your invites: 0</div>
+                    </div>
+                </div>
+                <button type="button" id="lb-close-btn" class="leaderboard-close-btn" onclick="closeLeaderboardModal()" aria-label="Close">✕</button>
+            </div>
+            <div id="leaderboard-list" class="leaderboard-list"></div>
+        </div>
+    </div>
+
     <!-- Резервный диалог подключения TON-адреса при блокировке внешних CDN -->
     <div id="fallback-ton-modal" class="fallback-ton-modal" role="dialog" aria-modal="true">
         <div class="fallback-ton-card">
@@ -723,6 +937,7 @@
 
     <script>
         const MAX_CLICKS_PER_USER = 3;
+        const LEADERBOARD_SIZE = 50;
 
         const texts = {
             en: {
@@ -735,7 +950,11 @@
                 fbCancel: 'Cancel',
                 fbSave: 'Connect',
                 copy: 'COPY',
-                copied: 'COPIED ✓'
+                copied: 'COPIED ✓',
+                lbTitle: 'TOP 50 INVITED FRIENDS',
+                lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
+                lbRank: (rank) => rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
+                lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`
             },
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
@@ -747,7 +966,11 @@
                 fbCancel: 'Отмена',
                 fbSave: 'Подключить',
                 copy: 'КОПИРОВАТЬ',
-                copied: 'СКОПИРОВАНО ✓'
+                copied: 'СКОПИРОВАНО ✓',
+                lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
+                lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
+                lbRank: (rank) => rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
+                lbInvitesUnit: (n) => `${n} др.`
             }
         };
 
@@ -820,7 +1043,6 @@
             const ctx = ensureHeartbeatAudioCtx();
             if (!ctx || ctx.state !== 'running') return;
 
-            // Первый чёткий удар ("lub") + второй короткий удар ("dub") через ~190 мс
             triggerSingleThump(ctx, 0, 118, 42, 0.34, 0.16);
             triggerSingleThump(ctx, 0.19, 138, 48, 0.25, 0.14);
         }
@@ -934,6 +1156,123 @@
                 } else {
                     avatarLetter.textContent = (u.first_name || 'P')[0].toUpperCase();
                 }
+            }
+        }
+
+        // Топ-50 по приглашённым друзьям
+        const baseLeaderboardSeed = [
+            ['@crypto_whale', 148], ['@alex_ton', 132], ['@sol_master', 119], ['@marina_v', 107], ['@ivan_1985', 96],
+            ['@elena_k', 89], ['@tomas_r', 82], ['@crypto_hunter', 77], ['@anastasia_x', 73], ['@vitalik_eth', 68],
+            ['@max_miner', 64], ['@kate_moon', 61], ['@denis_pulse', 57], ['@sofia_ton', 54], ['@artem_alpha', 51],
+            ['@daria_wave', 48], ['@nikita_b', 46], ['@alina_star', 43], ['@roman_x10', 41], ['@polina_sky', 39],
+            ['@kirill_node', 37], ['@valeria_m', 35], ['@egor_hash', 33], ['@milana_v', 31], ['@sergey_pro', 29],
+            ['@kristina_d', 28], ['@pavel_coin', 26], ['@yana_fox', 25], ['@oleg_jet', 23], ['@veronika_l', 22],
+            ['@timur_core', 21], ['@alisa_glow', 19], ['@vadim_rush', 18], ['@oksana_z', 17], ['@gleb_mint', 16],
+            ['@margarita_p', 15], ['@anton_drift', 14], ['@karina_s', 13], ['@ilya_spark', 12], ['@tatiana_r', 11],
+            ['@ruslan_key', 10], ['@nina_lux', 9], ['@den_frost', 8], ['@eva_nova', 7], ['@misha_beam', 6],
+            ['@zoya_lynx', 5], ['@leo_crest', 4], ['@mila_vibe', 3], ['@stacy_k', 2], ['@mark_echo', 1]
+        ];
+
+        function loadInviteCountsMap() {
+            try {
+                const raw = localStorage.getItem('puls_invites_map');
+                const parsed = raw ? JSON.parse(raw) : {};
+                return parsed && typeof parsed === 'object' ? parsed : {};
+            } catch (_) {
+                return {};
+            }
+        }
+
+        function saveInviteCountsMap(map) {
+            localStorage.setItem('puls_invites_map', JSON.stringify(map));
+        }
+
+        function ensureLeaderboardInitialized() {
+            const map = loadInviteCountsMap();
+            let changed = false;
+            for (const [nick, count] of baseLeaderboardSeed) {
+                if (typeof map[nick] !== 'number') {
+                    map[nick] = count;
+                    changed = true;
+                }
+            }
+            if (typeof map[userNick] !== 'number') {
+                map[userNick] = 0;
+                changed = true;
+            }
+            const referredBy = localStorage.getItem('puls_ref_by');
+            const creditedFlagKey = `puls_ref_credited_${userKey}`;
+            if (referredBy && !localStorage.getItem(creditedFlagKey)) {
+                const inviterNick = referredBy.startsWith('@') ? referredBy : `@${referredBy}`;
+                if (inviterNick.toLowerCase() !== userNick.toLowerCase()) {
+                    map[inviterNick] = (typeof map[inviterNick] === 'number' ? map[inviterNick] : 0) + 1;
+                    localStorage.setItem(creditedFlagKey, '1');
+                    changed = true;
+                }
+            }
+            if (changed) {
+                saveInviteCountsMap(map);
+            }
+            return map;
+        }
+
+        function getSortedLeaderboard() {
+            const map = ensureLeaderboardInitialized();
+            return Object.entries(map)
+                .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
+                .sort((a, b) => {
+                    if (b.invites !== a.invites) return b.invites - a.invites;
+                    if (a.nick === userNick) return -1;
+                    if (b.nick === userNick) return 1;
+                    return a.nick.localeCompare(b.nick);
+                });
+        }
+
+        function renderLeaderboard() {
+            const listEl = document.getElementById('leaderboard-list');
+            const titleEl = document.getElementById('lb-title');
+            const subEl = document.getElementById('lb-subtitle');
+            const t = texts[currentLang];
+
+            titleEl.textContent = t.lbTitle;
+
+            const sorted = getSortedLeaderboard();
+            const selfIndex = sorted.findIndex(item => item.nick === userNick);
+            const selfInvites = selfIndex >= 0 ? sorted[selfIndex].invites : 0;
+            const selfRank = selfIndex >= 0 ? selfIndex + 1 : sorted.length + 1;
+
+            subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank));
+
+            const top50 = sorted.slice(0, LEADERBOARD_SIZE);
+            listEl.innerHTML = top50.map((entry, idx) => {
+                const rank = idx + 1;
+                const isSelf = entry.nick === userNick;
+                const topClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
+                return `
+                    <div class="leaderboard-row ${topClass} ${isSelf ? 'is-self' : ''}">
+                        <span class="leaderboard-rank">#${rank}</span>
+                        <span class="leaderboard-nick">${entry.nick}</span>
+                        <span class="leaderboard-invites">👥 ${t.lbInvitesUnit(entry.invites)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openLeaderboardModal() {
+            renderLeaderboard();
+            document.getElementById('leaderboard-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function closeLeaderboardModal() {
+            document.getElementById('leaderboard-modal').classList.remove('open');
+        }
+
+        function handleLeaderboardBackdropClick(event) {
+            if (event.target.id === 'leaderboard-modal') {
+                closeLeaderboardModal();
             }
         }
 
@@ -1173,6 +1512,9 @@
             updateTonButtonUI();
             updateFallbackModalTexts();
             updateReferralUI();
+            if (document.getElementById('leaderboard-modal').classList.contains('open')) {
+                renderLeaderboard();
+            }
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года
@@ -1234,6 +1576,11 @@
 
             playersCount += 1;
             localStorage.setItem('puls_players_count', String(playersCount));
+
+            const inviteMap = ensureLeaderboardInitialized();
+            inviteMap[userNick] = Number(inviteMap[userNick] || 0);
+            saveInviteCountsMap(inviteMap);
+
             refreshUI(true);
 
             joinBtn.classList.add('flashing');
@@ -1247,6 +1594,7 @@
             }
         });
 
+        ensureLeaderboardInitialized();
         switchLang(currentLang);
         refreshUI(userClicks > 0);
         updateTonButtonUI();

@@ -774,8 +774,7 @@
             text-transform: uppercase;
         }
 
-        .bottom-join-btn.flashing .btn-flash-badge,
-        .bottom-join-btn.maxed .btn-flash-badge {
+        .bottom-join-btn.flashing .btn-flash-badge {
             display: flex;
         }
 
@@ -1564,7 +1563,7 @@
             <span id="joined-count-val" class="shimmer-num joined-count-num">0</span>
         </div>
 
-        <!-- Нижняя кнопка присоединения (максимум 3 нажатия на один юзернейм) -->
+        <!-- Нижняя кнопка присоединения (максимум 3 нажатия на один юзернейм; плашка исчезает через 2 секунды) -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
@@ -2430,6 +2429,14 @@
             }
         }
 
+        function showJoinBadgeTemporarily(durationMs = 2000) {
+            joinBtn.classList.add('flashing');
+            clearTimeout(flashTimeout);
+            flashTimeout = setTimeout(() => {
+                joinBtn.classList.remove('flashing');
+            }, durationMs);
+        }
+
         function switchLang(lang) {
             currentLang = texts[lang] ? lang : 'en';
             localStorage.setItem('puls_lang', currentLang);
@@ -2503,6 +2510,7 @@
             if (userClicks >= MAX_CLICKS_PER_USER) {
                 joinBtn.classList.add('maxed');
                 updateBadgeLabel();
+                showJoinBadgeTemporarily(2000);
                 return;
             }
 
@@ -2517,12 +2525,7 @@
             saveInviteCountsMap(inviteMap);
 
             refreshUI(true);
-
-            joinBtn.classList.add('flashing');
-            clearTimeout(flashTimeout);
-            flashTimeout = setTimeout(() => {
-                joinBtn.classList.remove('flashing');
-            }, 1800);
+            showJoinBadgeTemporarily(2000);
 
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred('success');

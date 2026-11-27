@@ -1147,12 +1147,43 @@
             font-size: 11.5px;
             color: #ffd6de;
             line-height: 1.45;
-            margin-bottom: 12px;
+            margin-bottom: 10px;
             transition: color 0.25s ease;
         }
 
         .verify-modal.verified .verify-desc {
             color: #c8ffd6;
+        }
+
+        .verify-perk-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 11px;
+            border-radius: 12px;
+            background: rgba(38, 6, 18, 0.85);
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            margin-bottom: 10px;
+            font-size: 11px;
+            font-weight: 700;
+            line-height: 1.38;
+            color: #ffe8a3;
+            transition: background 0.25s ease, border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-perk-box {
+            background: rgba(9, 41, 18, 0.9);
+            border-color: rgba(72, 245, 114, 0.78);
+            color: #9effb5;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.22);
+        }
+
+        .verify-perk-icon {
+            font-size: 13px;
+            line-height: 1;
+            flex-shrink: 0;
         }
 
         .verify-fee-box {
@@ -1575,6 +1606,10 @@
                 <button type="button" class="verify-close-btn" onclick="closeVerifyModal()" aria-label="Close">✕</button>
             </div>
             <div id="verify-modal-desc" class="verify-desc">To pass verification, pay 0.09 GRAM using the button below:</div>
+            <div class="verify-perk-box">
+                <span class="verify-perk-icon" aria-hidden="true">⚡</span>
+                <span id="verify-perk-text">Passing verification gives you an advantage at the start.</span>
+            </div>
             <div class="verify-fee-box">
                 <span id="verify-fee-label" class="verify-fee-label">Verification fee</span>
                 <span class="verify-fee-val">0.09 GRAM</span>
@@ -1626,6 +1661,7 @@
                 verifiedBtn: 'Verified ✓',
                 verifyTitle: 'VERIFY ACCOUNT',
                 verifyDesc: 'To pass verification, pay 0.09 GRAM using the button below:',
+                verifyPerkText: 'Passing verification gives you an advantage at the start.',
                 verifyFeeLabel: 'Verification fee',
                 verifyPayBtn: 'PAY 0.09 GRAM',
                 verifyPaidBtn: 'VERIFIED ✓',
@@ -1654,6 +1690,7 @@
                 verifiedBtn: 'Verified ✓',
                 verifyTitle: 'ВЕРИФИКАЦИЯ',
                 verifyDesc: 'Чтобы пройти верификацию, оплатите 0.09 GRAM по кнопке ниже:',
+                verifyPerkText: 'Прохождение верификации даёт преимущество на старте.',
                 verifyFeeLabel: 'Стоимость верификации',
                 verifyPayBtn: 'PAY 0.09 GRAM',
                 verifyPaidBtn: 'VERIFIED ✓',
@@ -2078,6 +2115,7 @@
 
             document.getElementById('verify-modal-title').textContent = t.verifyTitle;
             document.getElementById('verify-modal-desc').textContent = t.verifyDesc;
+            document.getElementById('verify-perk-text').textContent = t.verifyPerkText;
             document.getElementById('verify-fee-label').textContent = t.verifyFeeLabel;
 
             payBtn.classList.toggle('done', isVerified);

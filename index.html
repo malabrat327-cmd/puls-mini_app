@@ -15,21 +15,23 @@
         }
 
         html, body {
-            width: 100%;
-            min-height: 100vh;
+            width: 100vw;
+            height: 100dvh;
+            max-height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
             background-color: #030102;
             color: #ffffff;
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-            overflow-x: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
         }
 
         .stage {
             position: relative;
-            width: 100%;
-            max-width: 450px;
-            aspect-ratio: 9 / 19.5;
-            min-height: 100vh;
-            margin: 0 auto;
+            width: min(100vw, 46.15dvh);
+            height: min(100dvh, 216.66vw);
             background-image: url('./bg.jpg');
             background-size: 100% 100%;
             background-position: center;
@@ -46,6 +48,7 @@
             z-index: 2;
         }
 
+        /* Профиль игрока и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -123,6 +126,7 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
+        /* Пульсирующий пульс ТОЛЬКО над надписью PULS в круге */
         .puls-circle-ecg {
             position: absolute;
             top: 12.2%;
@@ -158,32 +162,19 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        .timer-top-label {
-            position: absolute;
-            top: 29.5%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 9;
-            font-size: clamp(11px, 3.2vw, 14px);
-            font-weight: 900;
-            letter-spacing: 1.4px;
-            text-transform: uppercase;
-            color: #f8fafc;
-            text-shadow: 0 0 10px rgba(255, 24, 64, 0.65);
-            white-space: nowrap;
-            pointer-events: none;
-        }
-
+        /* Цифры таймера в трёх ячейках рамки (подписи DAYS/HOURS/MINUTES берём с фона) */
         .timer-values-row {
             position: absolute;
-            top: 32.2%;
+            top: 32.8%;
             left: 11.5%;
             right: 11.5%;
-            height: 5.2%;
+            height: 4.6%;
             z-index: 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             align-items: center;
+            background: rgba(9, 2, 5, 0.86);
+            border-radius: 4px;
             pointer-events: none;
         }
 
@@ -194,7 +185,7 @@
         }
 
         .timer-digit-val {
-            font-size: clamp(20px, 6vw, 28px);
+            font-size: clamp(18px, 4.4vw, 25px);
             font-weight: 950;
             line-height: 1;
             font-variant-numeric: tabular-nums;
@@ -202,64 +193,22 @@
             background: linear-gradient(180deg, #ffb3c1 0%, #ff264f 52%, #a80020 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 9px rgba(255, 22, 62, 0.8));
+            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
         }
 
-        .timer-units-row {
-            position: absolute;
-            top: 37.6%;
-            left: 11.5%;
-            right: 11.5%;
-            height: 2.3%;
-            z-index: 9;
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            align-items: center;
-            pointer-events: none;
-        }
-
-        .timer-unit-text {
-            text-align: center;
-            font-size: clamp(7.5px, 2.2vw, 9.5px);
-            font-weight: 800;
-            letter-spacing: 0.9px;
-            text-transform: uppercase;
-            color: #e4e4e7;
-        }
-
-        .miner-below-timer {
-            position: absolute;
-            top: 43.3%;
-            left: 50%;
-            transform: translateX(-50%);
-            z-index: 9;
-            font-size: clamp(8.5px, 2.5vw, 10.5px);
-            font-weight: 800;
-            letter-spacing: 1.2px;
-            text-transform: uppercase;
-            color: #ff758f;
-            text-shadow: 0 0 10px rgba(255, 24, 64, 0.75);
-            white-space: nowrap;
-            pointer-events: none;
-        }
-
-        .miner-below-timer.live {
-            color: #46f570;
-            text-shadow: 0 0 12px rgba(70, 245, 112, 0.85);
-        }
-
+        /* Бегущая строка в неоновом свете прямо под таймером / TOGETHER WE GROW */
         .neon-ticker-under-timer {
             position: absolute;
-            top: 45.8%;
-            left: 8%;
-            right: 8%;
+            top: 44.3%;
+            left: 9%;
+            right: 9%;
             z-index: 10;
             overflow: hidden;
             border-radius: 999px;
-            background: rgba(16, 2, 7, 0.82);
-            border: 1px solid rgba(255, 42, 82, 0.85);
+            background: rgba(16, 2, 7, 0.85);
+            border: 1px solid rgba(255, 42, 82, 0.9);
             box-shadow:
-                0 0 14px rgba(255, 18, 60, 0.65),
+                0 0 14px rgba(255, 18, 60, 0.7),
                 inset 0 0 10px rgba(255, 36, 77, 0.35);
             padding: 3px 0;
             pointer-events: none;
@@ -276,7 +225,7 @@
             align-items: center;
             gap: 5px;
             margin-right: 16px;
-            font-size: 10px;
+            font-size: clamp(9px, 2.1vw, 10.5px);
             font-weight: 800;
             color: #ffe5ea;
             text-shadow: 0 0 7px rgba(255, 45, 85, 0.85);
@@ -305,21 +254,24 @@
             100% { transform: translateX(-50%); }
         }
 
+        /* Счётчик участников в панели JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
-            top: 68.5%;
-            left: 33.5%;
-            width: 38%;
-            height: 4.3%;
+            top: 68.7%;
+            left: 34%;
+            width: 37%;
+            height: 3.8%;
             z-index: 9;
             display: flex;
             align-items: center;
             justify-content: center;
+            background: rgba(11, 2, 6, 0.88);
+            border-radius: 4px;
             pointer-events: none;
         }
 
         .joined-count-num {
-            font-size: clamp(16px, 4.9vw, 22px);
+            font-size: clamp(15px, 3.6vw, 20px);
             font-weight: 950;
             font-variant-numeric: tabular-nums;
             background: linear-gradient(180deg, #ffb3c1 0%, #ff264f 52%, #a80020 100%);
@@ -328,12 +280,13 @@
             filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
         }
 
+        /* Кликабельная нижняя кнопка ровно поверх JOIN PULS >> */
         .bottom-join-btn {
             position: absolute;
-            top: 81.2%;
-            left: 14%;
-            right: 14%;
-            height: 7.4%;
+            top: 81.4%;
+            left: 14.5%;
+            right: 14.5%;
+            height: 6.4%;
             z-index: 11;
             border: none;
             background: transparent;
@@ -354,12 +307,12 @@
             height: 100%;
             align-items: center;
             justify-content: center;
-            border-radius: 10px;
-            background: linear-gradient(180deg, rgba(16, 66, 30, 0.94), rgba(6, 24, 11, 0.98));
+            border-radius: 8px;
+            background: linear-gradient(180deg, rgba(16, 66, 30, 0.95), rgba(6, 24, 11, 0.99));
             border: 2px solid #29e857;
             box-shadow: 0 0 20px rgba(41, 232, 87, 0.65);
             color: #48f572;
-            font-size: clamp(12px, 3.6vw, 15px);
+            font-size: clamp(11px, 2.6vw, 14px);
             font-weight: 900;
             letter-spacing: 1px;
             text-transform: uppercase;
@@ -374,6 +327,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
+        <!-- Профиль игрока и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <img id="tg-avatar" src="" alt="" style="display:none;">
@@ -387,36 +341,31 @@
             </div>
         </div>
 
+        <!-- Пульс ТОЛЬКО над надписью PULS внутри круга -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 160 54" preserveAspectRatio="none">
                 <path class="ecg-pulse-stroke" d="M 8 42 L 42 42 L 54 24 L 66 46 L 80 6 L 94 45 L 106 22 L 118 42 L 152 42" />
             </svg>
         </div>
 
-        <div id="timer-heading" class="timer-top-label">MINER LAUNCHES IN</div>
-
+        <!-- Цифры таймера обратного отсчёта до 1 декабря 2026 года -->
         <div class="timer-values-row">
             <div class="timer-digit-cell"><span id="val-days" class="timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-hours" class="timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-mins" class="timer-digit-val">00</span></div>
         </div>
 
-        <div class="timer-units-row">
-            <span id="unit-days" class="timer-unit-text">DAYS</span>
-            <span id="unit-hours" class="timer-unit-text">HOURS</span>
-            <span id="unit-mins" class="timer-unit-text">MINUTES</span>
-        </div>
-
-        <div id="miner-sub-status" class="miner-below-timer">MINER IS STARTING SOON</div>
-
+        <!-- Бегущая строка в неоновом свете прямо под таймером / нижней надписью -->
         <div class="neon-ticker-under-timer">
             <div id="neon-ticker-track" class="neon-ticker-track"></div>
         </div>
 
+        <!-- Счётчик присоединившихся -->
         <div class="joined-count-box">
             <span id="joined-count-val" class="joined-count-num">245,728</span>
         </div>
 
+        <!-- Нижняя кнопка присоединения -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-state-badge">IN PULS LIST ✓</span>
         </button>
@@ -425,27 +374,14 @@
     <script>
         const texts = {
             en: {
-                heading: 'MINER LAUNCHES IN',
-                days: 'DAYS',
-                hours: 'HOURS',
-                minutes: 'MINUTES',
-                soon: 'MINER IS STARTING SOON',
-                live: 'MINER IS RUNNING',
                 joined: 'IN PULS LIST ✓'
             },
             ru: {
-                heading: 'МАЙНЕР ЗАПУСКАЕТСЯ ЧЕРЕЗ',
-                days: 'ДНЕЙ',
-                hours: 'ЧАСОВ',
-                minutes: 'МИНУТ',
-                soon: 'МАЙНЕР СКОРО ЗАПУСКАЕТСЯ',
-                live: 'МАЙНЕР ЗАПУЩЕН',
                 joined: 'ВЫ В СПИСКЕ ✓'
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
-        let isTimerFinished = false;
 
         function switchLang(lang) {
             currentLang = texts[lang] ? lang : 'en';
@@ -454,26 +390,17 @@
 
             document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
             document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
-
-            const t = texts[currentLang];
-            document.getElementById('timer-heading').textContent = t.heading;
-            document.getElementById('unit-days').textContent = t.days;
-            document.getElementById('unit-hours').textContent = t.hours;
-            document.getElementById('unit-mins').textContent = t.minutes;
-
-            const statusEl = document.getElementById('miner-sub-status');
-            statusEl.textContent = isTimerFinished ? t.live : t.soon;
-            statusEl.classList.toggle('live', isTimerFinished);
-
-            document.getElementById('joined-badge-text').textContent = t.joined;
+            document.getElementById('joined-badge-text').textContent = texts[currentLang].joined;
         }
 
+        // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
 
         if (tg) {
             tg.ready();
             tg.expand();
+            if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
             if (tg.setHeaderColor) tg.setHeaderColor('#030102');
             if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
 
@@ -494,23 +421,19 @@
             }
         }
 
+        // Таймер обратного отсчёта до 1 декабря 2026 года
         const targetTime = new Date('2026-12-01T00:00:00').getTime();
 
         function updateTimer() {
             const diff = targetTime - Date.now();
-            const statusEl = document.getElementById('miner-sub-status');
 
             if (diff <= 0) {
-                isTimerFinished = true;
                 document.getElementById('val-days').textContent = '00';
                 document.getElementById('val-hours').textContent = '00';
                 document.getElementById('val-mins').textContent = '00';
-                statusEl.textContent = texts[currentLang].live;
-                statusEl.classList.add('live');
                 return;
             }
 
-            isTimerFinished = false;
             const days = Math.floor(diff / (1000 * 60 * 60 * 24));
             const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
             const mins = Math.floor((diff / (1000 * 60)) % 60);
@@ -518,13 +441,12 @@
             document.getElementById('val-days').textContent = String(days).padStart(2, '0');
             document.getElementById('val-hours').textContent = String(hours).padStart(2, '0');
             document.getElementById('val-mins').textContent = String(mins).padStart(2, '0');
-            statusEl.textContent = texts[currentLang].soon;
-            statusEl.classList.remove('live');
         }
 
         updateTimer();
         setInterval(updateTimer, 1000);
 
+        // Кнопка, счётчик и бегущая строка
         const baseJoined = 245728;
         let userJoined = localStorage.getItem('puls_joined') === 'true';
         const joinBtn = document.getElementById('join-action');
@@ -565,6 +487,7 @@
         switchLang(currentLang);
         refreshUI();
 
+        // Еле заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         const stage = document.getElementById('stage');

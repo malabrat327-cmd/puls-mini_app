@@ -418,6 +418,60 @@
             color: #ff9eb0;
         }
 
+        /* Реферальная строка в самом низу под надписью PULS NETWORK */
+        .referral-footer-bar {
+            position: absolute;
+            bottom: 1.1%;
+            left: 5%;
+            right: 5%;
+            z-index: 12;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 4px 6px 4px 10px;
+            border-radius: 999px;
+            background: rgba(11, 2, 6, 0.9);
+            border: 1px solid rgba(255, 38, 79, 0.82);
+            box-shadow: 0 0 14px rgba(255, 18, 60, 0.5);
+        }
+
+        .referral-link-text {
+            font-size: 9.5px;
+            font-weight: 700;
+            color: #ffd6de;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .referral-copy-btn {
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 68, 106, 0.9);
+            border-radius: 999px;
+            padding: 3px 9px;
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            color: #ffffff;
+            font-size: 9px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 38, 79, 0.7);
+            transition: transform 0.12s ease, background 0.18s ease;
+        }
+
+        .referral-copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .referral-copy-btn.copied {
+            background: linear-gradient(180deg, #24c94b, #117a2a);
+            border-color: #5cf580;
+            box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
+        }
+
         /* Модальное окно подключения TON при недоступности внешних CDN */
         .fallback-ton-modal {
             position: fixed;
@@ -549,6 +603,12 @@
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
+
+        <!-- Реферальная ссылка в самом низу под надписью PULS NETWORK -->
+        <div class="referral-footer-bar">
+            <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls?startapp=guest</span>
+            <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
+        </div>
     </div>
 
     <!-- Резервный диалог подключения TON-адреса при блокировке внешних CDN -->
@@ -576,7 +636,9 @@
                 fbTitle: '◆ TON WALLET',
                 fbDesc: 'External TON Connect CDN is unreachable in this network. Paste your TON address (UQ... or EQ...):',
                 fbCancel: 'Cancel',
-                fbSave: 'Connect'
+                fbSave: 'Connect',
+                copy: 'COPY',
+                copied: 'COPIED ✓'
             },
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
@@ -586,12 +648,16 @@
                 fbTitle: '◆ TON КОШЕЛЁК',
                 fbDesc: 'Внешний CDN TON Connect недоступен в сети. Вставьте ваш TON-адрес (UQ... или EQ...):',
                 fbCancel: 'Отмена',
-                fbSave: 'Подключить'
+                fbSave: 'Подключить',
+                copy: 'КОПИРОВАТЬ',
+                copied: 'СКОПИРОВАНО ✓'
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
         let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
+        let refCopiedTimer = null;
+        let isRefCopied = false;
 
         // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
         let fallbackSdkPromise = null;
@@ -638,6 +704,7 @@
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
         let userKey = 'guest';
+        let refCode = 'guest';
 
         if (tg) {
             tg.ready();
@@ -646,10 +713,17 @@
             if (tg.setHeaderColor) tg.setHeaderColor('#030102');
             if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
 
+            const startParam = tg.initDataUnsafe?.start_param;
+            if (startParam) {
+                localStorage.setItem('puls_ref_by', String(startParam));
+            }
+
             const u = tg.initDataUnsafe?.user;
             if (u) {
                 userNick = u.username ? `@${u.username}` : u.first_name;
                 userKey = (u.username ? `@${u.username.toLowerCase()}` : String(u.id || u.first_name)).trim();
+                const rawRef = u.username ? u.username : String(u.id || u.first_name || 'guest');
+                refCode = rawRef.replace(/[^a-zA-Z0-9_-]/g, '') || 'guest';
                 document.getElementById('tg-handle').textContent = userNick;
 
                 const avatarImg = document.getElementById('tg-avatar');
@@ -661,6 +735,56 @@
                 } else {
                     avatarLetter.textContent = (u.first_name || 'P')[0].toUpperCase();
                 }
+            }
+        }
+
+        function getReferralUrl() {
+            return `https://t.me/PulsNetworkBot/puls?startapp=${refCode}`;
+        }
+
+        function updateReferralUI() {
+            const linkEl = document.getElementById('ref-link-text');
+            const btnEl = document.getElementById('ref-copy-btn');
+            linkEl.textContent = getReferralUrl();
+            btnEl.classList.toggle('copied', isRefCopied);
+            btnEl.textContent = isRefCopied ? texts[currentLang].copied : texts[currentLang].copy;
+        }
+
+        async function copyTextToClipboard(text) {
+            if (navigator.clipboard?.writeText) {
+                try {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                } catch (_) {}
+            }
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.setAttribute('readonly', '');
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (_) {
+                return false;
+            }
+        }
+
+        async function copyReferralLink() {
+            const url = getReferralUrl();
+            await copyTextToClipboard(url);
+            isRefCopied = true;
+            updateReferralUI();
+            clearTimeout(refCopiedTimer);
+            refCopiedTimer = setTimeout(() => {
+                isRefCopied = false;
+                updateReferralUI();
+            }, 2000);
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
             }
         }
 
@@ -849,6 +973,7 @@
             updateBadgeLabel();
             updateTonButtonUI();
             updateFallbackModalTexts();
+            updateReferralUI();
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года
@@ -926,6 +1051,7 @@
         switchLang(currentLang);
         refreshUI(userClicks > 0);
         updateTonButtonUI();
+        updateReferralUI();
 
         // Красные крупные заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');

@@ -162,18 +162,18 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Цифры таймера в трёх ячейках рамки (подписи DAYS/HOURS/MINUTES берём с фона) */
+        /* Цифры таймера — чуть ниже в ячейках рамки */
         .timer-values-row {
             position: absolute;
-            top: 32.8%;
+            top: 34.4%;
             left: 11.5%;
             right: 11.5%;
-            height: 4.6%;
+            height: 3.8%;
             z-index: 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
             align-items: center;
-            background: rgba(9, 2, 5, 0.86);
+            background: rgba(9, 2, 5, 0.88);
             border-radius: 4px;
             pointer-events: none;
         }
@@ -185,7 +185,7 @@
         }
 
         .timer-digit-val {
-            font-size: clamp(18px, 4.4vw, 25px);
+            font-size: clamp(17px, 4.1vw, 23px);
             font-weight: 950;
             line-height: 1;
             font-variant-numeric: tabular-nums;
@@ -196,10 +196,10 @@
             filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.8));
         }
 
-        /* Бегущая строка в неоновом свете прямо под таймером / TOGETHER WE GROW */
+        /* Бегущая строка в неоновом свете — чуть ниже */
         .neon-ticker-under-timer {
             position: absolute;
-            top: 44.3%;
+            top: 46.8%;
             left: 9%;
             right: 9%;
             z-index: 10;
@@ -254,18 +254,18 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Счётчик участников в панели JOINED PLAYERS */
+        /* Счётчик игроков — выше в панели JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
-            top: 68.7%;
+            top: 67.2%;
             left: 34%;
             width: 37%;
-            height: 3.8%;
+            height: 3.6%;
             z-index: 9;
             display: flex;
             align-items: center;
             justify-content: center;
-            background: rgba(11, 2, 6, 0.88);
+            background: rgba(11, 2, 6, 0.9);
             border-radius: 4px;
             pointer-events: none;
         }
@@ -355,14 +355,14 @@
             <div class="timer-digit-cell"><span id="val-mins" class="timer-digit-val">00</span></div>
         </div>
 
-        <!-- Бегущая строка в неоновом свете прямо под таймером / нижней надписью -->
+        <!-- Бегущая строка в неоновом свете -->
         <div class="neon-ticker-under-timer">
             <div id="neon-ticker-track" class="neon-ticker-track"></div>
         </div>
 
-        <!-- Счётчик присоединившихся -->
+        <!-- Счётчик игроков (начинается с 0 и растёт с каждым присоединившимся) -->
         <div class="joined-count-box">
-            <span id="joined-count-val" class="joined-count-num">245,728</span>
+            <span id="joined-count-val" class="joined-count-num">0</span>
         </div>
 
         <!-- Нижняя кнопка присоединения -->
@@ -446,8 +446,8 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
-        // Кнопка, счётчик и бегущая строка
-        const baseJoined = 245728;
+        // Счётчик от 0, который увеличивается при каждом новом присоединении
+        let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
         let userJoined = localStorage.getItem('puls_joined') === 'true';
         const joinBtn = document.getElementById('join-action');
         const countEl = document.getElementById('joined-count-val');
@@ -460,7 +460,7 @@
         ];
 
         function refreshUI() {
-            countEl.textContent = (baseJoined + (userJoined ? 1 : 0)).toLocaleString('en-US');
+            countEl.textContent = playersCount.toLocaleString('en-US');
             joinBtn.classList.toggle('joined', userJoined);
 
             const names = [...onlineList];
@@ -475,8 +475,9 @@
         }
 
         joinBtn.addEventListener('click', () => {
-            if (userJoined) return;
+            playersCount += 1;
             userJoined = true;
+            localStorage.setItem('puls_players_count', String(playersCount));
             localStorage.setItem('puls_joined', 'true');
             refreshUI();
             if (tg?.HapticFeedback) {

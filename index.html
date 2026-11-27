@@ -253,15 +253,15 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD: выровненные по горизонтали юзернейм, кубок, звук, Verify, RU | EN и LIVE CHAT ниже */
+        /* Верхний HUD: юзернейм, кубок, звук, Verify, RU | EN на одной линии и LIVE CHAT ниже */
         .top-hud {
             position: absolute;
-            top: 1.2%;
+            top: 2.3%;
             left: 3%;
             right: 3%;
             z-index: 12;
             display: flex;
-            align-items: flex-start;
+            align-items: center;
             justify-content: space-between;
             gap: 5px;
         }
@@ -453,10 +453,11 @@
         }
 
         .lang-chat-stack {
+            position: relative;
             display: inline-flex;
-            flex-direction: column;
             align-items: center;
-            gap: 5px;
+            justify-content: center;
+            height: 25px;
         }
 
         .lang-switcher {
@@ -488,9 +489,12 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Квадратная заметная кнопка LIVE CHAT под выбором языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
+        /* Квадратная заметная кнопка LIVE CHAT на ~0.5 см ниже выбора языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
         .live-chat-btn {
-            position: relative;
+            position: absolute;
+            top: calc(100% + 19px);
+            left: 50%;
+            transform: translateX(-50%);
             display: inline-flex;
             flex-direction: column;
             align-items: center;
@@ -528,7 +532,7 @@
         }
 
         .live-chat-btn:active {
-            transform: scale(0.93);
+            transform: translateX(-50%) scale(0.93);
         }
 
         /* Пульсирующая линия точно по контуру и цвету линии на bg.jpg */
@@ -1465,7 +1469,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN и квадратная LIVE CHAT ниже -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN на одной линии и квадратная LIVE CHAT на ~0.5 см ниже -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">

@@ -109,7 +109,7 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Верхний HUD: профиль, переливающийся кубок, звук, TON кошелёк и RU | EN */
+        /* Верхний HUD: профиль, переливающийся кубок, звук, Verify и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -252,7 +252,7 @@
             box-shadow: none;
         }
 
-        .ton-wallet-btn {
+        .verify-action-btn {
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -270,18 +270,18 @@
             white-space: nowrap;
         }
 
-        .ton-wallet-btn:active {
+        .verify-action-btn:active {
             transform: scale(0.96);
         }
 
-        .ton-wallet-btn.connected {
+        .verify-action-btn.verified {
             border-color: #29e857;
             background: rgba(8, 34, 15, 0.92);
             color: #7dff9e;
             box-shadow: 0 0 12px rgba(41, 232, 87, 0.5);
         }
 
-        .ton-dot {
+        .verify-dot {
             width: 6px;
             height: 6px;
             border-radius: 50%;
@@ -290,7 +290,7 @@
             flex-shrink: 0;
         }
 
-        .ton-wallet-btn.connected .ton-dot {
+        .verify-action-btn.verified .verify-dot {
             background: #3df76a;
             box-shadow: 0 0 6px #3df76a;
         }
@@ -816,8 +816,8 @@
             color: #48f572;
         }
 
-        /* Модальное окно подключения TON при недоступности внешних CDN */
-        .fallback-ton-modal {
+        /* Вкладка / модальное окно верификации (оплата 0.09 GRAM) */
+        .verify-modal {
             position: fixed;
             inset: 0;
             z-index: 50;
@@ -825,71 +825,150 @@
             align-items: center;
             justify-content: center;
             padding: 16px;
-            background: rgba(0, 0, 0, 0.78);
-            backdrop-filter: blur(4px);
+            background: rgba(0, 0, 0, 0.82);
+            backdrop-filter: blur(5px);
         }
 
-        .fallback-ton-modal.open {
+        .verify-modal.open {
             display: flex;
         }
 
-        .fallback-ton-card {
+        .verify-card {
+            position: relative;
             width: 100%;
-            max-width: 340px;
+            max-width: 350px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1b040c, #080104);
+            border: 1px solid rgba(255, 45, 85, 0.85);
+            box-shadow: 0 0 26px rgba(255, 18, 60, 0.55);
             padding: 16px;
-            border-radius: 16px;
-            background: linear-gradient(180deg, #19040b, #090104);
-            border: 1px solid rgba(255, 42, 82, 0.85);
-            box-shadow: 0 0 24px rgba(255, 18, 60, 0.5);
         }
 
-        .fallback-ton-title {
-            font-family: 'Russo One', sans-serif;
-            font-size: 15px;
-            color: #ff476a;
-            margin-bottom: 6px;
-        }
-
-        .fallback-ton-desc {
-            font-size: 12px;
-            color: #ffd6de;
-            line-height: 1.4;
-            margin-bottom: 12px;
-        }
-
-        .fallback-ton-input {
-            width: 100%;
-            padding: 9px 11px;
-            border-radius: 10px;
-            border: 1px solid rgba(255, 42, 82, 0.7);
-            background: rgba(4, 1, 2, 0.92);
-            color: #ffffff;
-            font-size: 12px;
-            margin-bottom: 12px;
-            outline: none;
-        }
-
-        .fallback-ton-actions {
+        .verify-header {
             display: flex;
+            align-items: center;
+            justify-content: space-between;
             gap: 8px;
-            justify-content: flex-end;
+            margin-bottom: 10px;
         }
 
-        .fallback-ton-btn {
-            padding: 7px 12px;
-            border-radius: 9px;
-            border: 1px solid rgba(255, 42, 82, 0.7);
-            background: rgba(35, 5, 14, 0.9);
+        .verify-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 14.5px;
+            color: #ff476a;
+            letter-spacing: 0.4px;
+        }
+
+        .verify-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
             color: #ffe2e8;
-            font-size: 11px;
+            font-size: 12px;
             font-weight: 800;
             cursor: pointer;
+            flex-shrink: 0;
         }
 
-        .fallback-ton-btn.primary {
+        .verify-desc {
+            font-size: 11.5px;
+            color: #ffd6de;
+            line-height: 1.45;
+            margin-bottom: 12px;
+        }
+
+        .verify-fee-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 12px;
+            border-radius: 12px;
+            background: rgba(28, 4, 13, 0.88);
+            border: 1px solid rgba(255, 42, 82, 0.45);
+            margin-bottom: 10px;
+            font-size: 11.5px;
+        }
+
+        .verify-fee-label {
+            color: #ffb3c1;
+            font-weight: 700;
+        }
+
+        .verify-fee-val {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            color: #ffd166;
+        }
+
+        .verify-addr-box {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 6px;
+            padding: 8px 10px;
+            border-radius: 12px;
+            background: rgba(6, 2, 4, 0.95);
+            border: 1px solid rgba(255, 42, 82, 0.45);
+            margin-bottom: 12px;
+        }
+
+        .verify-addr-text {
+            font-size: 10px;
+            font-weight: 700;
+            color: #ffe5ea;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .verify-addr-copy {
+            border: 1px solid rgba(255, 68, 106, 0.85);
+            border-radius: 8px;
+            padding: 4px 8px;
+            background: rgba(42, 4, 14, 0.95);
+            color: #ffe2e8;
+            font-size: 9.5px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .verify-status-msg {
+            min-height: 16px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #7dff9e;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .verify-pay-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid #ff5c7a;
             background: linear-gradient(180deg, #ff264f, #a80020);
-            border-color: #ff476a;
             color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.6px;
+            cursor: pointer;
+            box-shadow: 0 0 16px rgba(255, 38, 79, 0.65);
+            transition: transform 0.12s ease;
+        }
+
+        .verify-pay-btn:active {
+            transform: scale(0.98);
+        }
+
+        .verify-pay-btn.done {
+            background: linear-gradient(180deg, #24c94b, #117a2a);
+            border-color: #5cf580;
+            box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
         }
     </style>
 </head>
@@ -897,7 +976,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, TON кошелёк и RU | EN -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify и RU | EN -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -913,9 +992,9 @@
             <div class="right-controls">
                 <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="toggleHeartbeatSound()" aria-label="Toggle heartbeat sound">♥</button>
 
-                <button type="button" id="ton-connect-btn" class="ton-wallet-btn" onclick="handleTonButtonClick()">
-                    <span class="ton-dot"></span>
-                    <span id="ton-btn-label">◆ TON</span>
+                <button type="button" id="verify-btn" class="verify-action-btn" onclick="openVerifyModal()">
+                    <span class="verify-dot"></span>
+                    <span id="verify-btn-label">Verify</span>
                 </button>
 
                 <div class="lang-switcher">
@@ -986,33 +1065,47 @@
         </div>
     </div>
 
-    <!-- Резервный диалог подключения TON-адреса при блокировке внешних CDN -->
-    <div id="fallback-ton-modal" class="fallback-ton-modal" role="dialog" aria-modal="true">
-        <div class="fallback-ton-card">
-            <div id="fb-ton-title" class="fallback-ton-title">◆ TON WALLET</div>
-            <div id="fb-ton-desc" class="fallback-ton-desc">External TON Connect CDN is unreachable. Enter your TON address (UQ... / EQ...) to bind it:</div>
-            <input id="fb-ton-input" class="fallback-ton-input" type="text" placeholder="UQ... or EQ..." autocomplete="off">
-            <div class="fallback-ton-actions">
-                <button type="button" id="fb-ton-cancel" class="fallback-ton-btn" onclick="closeFallbackTonModal()">Cancel</button>
-                <button type="button" id="fb-ton-save" class="fallback-ton-btn primary" onclick="saveFallbackTonAddress()">Connect</button>
+    <!-- Вкладка верификации: оплата 0.09 GRAM на адрес UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne -->
+    <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
+        <div class="verify-card">
+            <div class="verify-header">
+                <div id="verify-modal-title" class="verify-title">VERIFY ACCOUNT</div>
+                <button type="button" class="verify-close-btn" onclick="closeVerifyModal()" aria-label="Close">✕</button>
             </div>
+            <div id="verify-modal-desc" class="verify-desc">To pass verification, pay 0.09 GRAM to the verification address below:</div>
+            <div class="verify-fee-box">
+                <span id="verify-fee-label" class="verify-fee-label">Verification fee</span>
+                <span class="verify-fee-val">0.09 GRAM</span>
+            </div>
+            <div class="verify-addr-box">
+                <span id="verify-recipient-addr" class="verify-addr-text">UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne</span>
+                <button type="button" id="verify-addr-copy-btn" class="verify-addr-copy" onclick="copyVerifyAddress()">COPY</button>
+            </div>
+            <div id="verify-status-msg" class="verify-status-msg"></div>
+            <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM</button>
         </div>
     </div>
 
     <script>
         const MAX_CLICKS_PER_USER = 3;
         const LEADERBOARD_SIZE = 50;
+        const VERIFY_RECIPIENT_ADDRESS = 'UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne';
+        const VERIFY_AMOUNT_GRAM = '0.09';
+        const VERIFY_AMOUNT_NANO = '90000000'; // 0.09 * 10^9
 
         const texts = {
             en: {
                 joined: (clicks) => `IN PULS LIST ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`,
-                connectTon: 'TON',
-                disconnectConfirm: (addr) => `Connected: ${addr}\nDisconnect TON wallet?`,
-                fbTitle: '◆ TON WALLET',
-                fbDesc: 'External TON Connect CDN is unreachable in this network. Paste your TON address (UQ... or EQ...):',
-                fbCancel: 'Cancel',
-                fbSave: 'Connect',
+                verifyBtn: 'Verify',
+                verifiedBtn: 'Verified ✓',
+                verifyTitle: 'VERIFY ACCOUNT',
+                verifyDesc: 'To complete verification, pay 0.09 GRAM to the recipient wallet below:',
+                verifyFeeLabel: 'Verification fee',
+                verifyPayBtn: 'PAY 0.09 GRAM',
+                verifyPaidBtn: 'VERIFIED ✓',
+                verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
+                verifyWalletPromptMsg: 'Wallet opened to pay 0.09 GRAM. Confirm payment to finish.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -1023,12 +1116,15 @@
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`,
-                connectTon: 'TON',
-                disconnectConfirm: (addr) => `Подключён: ${addr}\nОтключить TON-кошелёк?`,
-                fbTitle: '◆ TON КОШЕЛЁК',
-                fbDesc: 'Внешний CDN TON Connect недоступен в сети. Вставьте ваш TON-адрес (UQ... или EQ...):',
-                fbCancel: 'Отмена',
-                fbSave: 'Подключить',
+                verifyBtn: 'Verify',
+                verifiedBtn: 'Verified ✓',
+                verifyTitle: 'ВЕРИФИКАЦИЯ',
+                verifyDesc: 'Чтобы пройти верификацию, оплатите 0.09 GRAM на указанный ниже адрес кошелька:',
+                verifyFeeLabel: 'Стоимость верификации',
+                verifyPayBtn: 'ОПЛАТИТЬ 0.09 GRAM',
+                verifyPaidBtn: 'ВЕРИФИЦИРОВАНО ✓',
+                verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
+                verifyWalletPromptMsg: 'Открыт кошелёк для оплаты 0.09 GRAM. Подтвердите перевод.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -1039,9 +1135,11 @@
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
-        let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
+        let isVerified = localStorage.getItem('puls_verified_009') === '1';
         let refCopiedTimer = null;
+        let verifyAddrCopiedTimer = null;
         let isRefCopied = false;
+        let isVerifyAddrCopied = false;
 
         // Чёткий двойной звук биения сердца ("lub-dub") в такт бегущему пульсу (2.4s)
         const PULSE_CYCLE_MS = 2400;
@@ -1167,23 +1265,40 @@
             return fallbackSdkPromise;
         }
 
-        function waitForTonSdk(timeoutMs = 2500) {
-            return new Promise((resolve) => {
-                const start = Date.now();
-                const check = () => {
-                    if (window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI) {
-                        resolve(true);
-                        return;
+        let tonConnectUI = null;
+        function initTonConnect() {
+            if (tonConnectUI) return tonConnectUI;
+            const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
+            if (!uiClass) return null;
+
+            tonConnectUI = new uiClass({
+                manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
+                uiPreferences: {
+                    theme: 'DARK',
+                    colorsSet: {
+                        DARK: {
+                            accent: '#ff264f',
+                            background: {
+                                primary: '#0b0205',
+                                secondary: '#18040b',
+                                tertiary: '#260612'
+                            },
+                            text: {
+                                primary: '#ffffff',
+                                secondary: '#ffb3c1'
+                            }
+                        }
                     }
-                    if (Date.now() - start >= timeoutMs) {
-                        resolve(false);
-                        return;
-                    }
-                    setTimeout(check, 120);
-                };
-                check();
+                },
+                actionsConfiguration: {
+                    twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
+                }
             });
+
+            return tonConnectUI;
         }
+
+        initTonConnect();
 
         // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
@@ -1340,6 +1455,98 @@
             }
         }
 
+        function updateVerifyUI() {
+            const t = texts[currentLang];
+            const btn = document.getElementById('verify-btn');
+            const btnLabel = document.getElementById('verify-btn-label');
+            const payBtn = document.getElementById('verify-pay-btn');
+
+            btn.classList.toggle('verified', isVerified);
+            btnLabel.textContent = isVerified ? t.verifiedBtn : t.verifyBtn;
+
+            document.getElementById('verify-modal-title').textContent = t.verifyTitle;
+            document.getElementById('verify-modal-desc').textContent = t.verifyDesc;
+            document.getElementById('verify-fee-label').textContent = t.verifyFeeLabel;
+            document.getElementById('verify-recipient-addr').textContent = VERIFY_RECIPIENT_ADDRESS;
+            document.getElementById('verify-addr-copy-btn').textContent = isVerifyAddrCopied ? t.copied : t.copy;
+
+            payBtn.classList.toggle('done', isVerified);
+            payBtn.textContent = isVerified ? t.verifyPaidBtn : t.verifyPayBtn;
+        }
+
+        function openVerifyModal() {
+            document.getElementById('verify-status-msg').textContent = isVerified ? texts[currentLang].verifySentMsg : '';
+            updateVerifyUI();
+            document.getElementById('verify-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function closeVerifyModal() {
+            document.getElementById('verify-modal').classList.remove('open');
+        }
+
+        function handleVerifyBackdropClick(event) {
+            if (event.target.id === 'verify-modal') {
+                closeVerifyModal();
+            }
+        }
+
+        async function copyVerifyAddress() {
+            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
+            isVerifyAddrCopied = true;
+            updateVerifyUI();
+            clearTimeout(verifyAddrCopiedTimer);
+            verifyAddrCopiedTimer = setTimeout(() => {
+                isVerifyAddrCopied = false;
+                updateVerifyUI();
+            }, 2000);
+        }
+
+        async function payForVerification() {
+            const t = texts[currentLang];
+            const statusEl = document.getElementById('verify-status-msg');
+            const client = initTonConnect();
+
+            if (client?.connected) {
+                try {
+                    await client.sendTransaction({
+                        validUntil: Math.floor(Date.now() / 1000) + 300,
+                        messages: [
+                            {
+                                address: VERIFY_RECIPIENT_ADDRESS,
+                                amount: VERIFY_AMOUNT_NANO
+                            }
+                        ]
+                    });
+                    isVerified = true;
+                    localStorage.setItem('puls_verified_009', '1');
+                    statusEl.textContent = t.verifySentMsg;
+                    updateVerifyUI();
+                    if (tg?.HapticFeedback) {
+                        tg.HapticFeedback.notificationOccurred('success');
+                    }
+                    return;
+                } catch (_) {}
+            }
+
+            const transferUrl = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`)}`;
+            if (tg?.openLink) {
+                tg.openLink(transferUrl);
+            } else {
+                window.open(transferUrl, '_blank', 'noopener,noreferrer');
+            }
+
+            isVerified = true;
+            localStorage.setItem('puls_verified_009', '1');
+            statusEl.textContent = t.verifyWalletPromptMsg;
+            updateVerifyUI();
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
+            }
+        }
+
         function getReferralUrl() {
             return `https://t.me/PulsNetworkBot/puls?startapp=${refCode}`;
         }
@@ -1390,155 +1597,6 @@
             }
         }
 
-        function toFriendlyAddress(rawAddress) {
-            if (!rawAddress) return '';
-            try {
-                const sdk = window.TONCONNECT_UI || window.TonConnectUI;
-                if (sdk?.toUserFriendlyAddress) {
-                    return sdk.toUserFriendlyAddress(rawAddress, true);
-                }
-            } catch (_) {}
-            return rawAddress;
-        }
-
-        function formatShortTonAddress(rawAddress) {
-            const friendly = toFriendlyAddress(rawAddress);
-            if (!friendly) return '';
-            if (friendly.length <= 10) return friendly;
-            return `${friendly.slice(0, 4)}...${friendly.slice(-3)}`;
-        }
-
-        function updateTonButtonUI() {
-            const btn = document.getElementById('ton-connect-btn');
-            const label = document.getElementById('ton-btn-label');
-            if (connectedTonAddress) {
-                btn.classList.add('connected');
-                label.textContent = formatShortTonAddress(connectedTonAddress);
-            } else {
-                btn.classList.remove('connected');
-                label.textContent = `◆ ${texts[currentLang].connectTon}`;
-            }
-        }
-
-        function updateFallbackModalTexts() {
-            const t = texts[currentLang];
-            document.getElementById('fb-ton-title').textContent = t.fbTitle;
-            document.getElementById('fb-ton-desc').textContent = t.fbDesc;
-            document.getElementById('fb-ton-cancel').textContent = t.fbCancel;
-            document.getElementById('fb-ton-save').textContent = t.fbSave;
-        }
-
-        function openFallbackTonModal() {
-            updateFallbackModalTexts();
-            const input = document.getElementById('fb-ton-input');
-            input.value = connectedTonAddress || '';
-            document.getElementById('fallback-ton-modal').classList.add('open');
-            setTimeout(() => input.focus(), 50);
-        }
-
-        function closeFallbackTonModal() {
-            document.getElementById('fallback-ton-modal').classList.remove('open');
-        }
-
-        function saveFallbackTonAddress() {
-            const raw = document.getElementById('fb-ton-input').value.trim();
-            if (!raw) return;
-            connectedTonAddress = raw;
-            localStorage.setItem('puls_ton_wallet', connectedTonAddress);
-            updateTonButtonUI();
-            closeFallbackTonModal();
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('success');
-            }
-        }
-
-        let tonConnectUI = null;
-
-        function initTonConnect() {
-            if (tonConnectUI) return tonConnectUI;
-            const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
-            if (!uiClass) return null;
-
-            tonConnectUI = new uiClass({
-                manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
-                uiPreferences: {
-                    theme: 'DARK',
-                    colorsSet: {
-                        DARK: {
-                            accent: '#ff264f',
-                            background: {
-                                primary: '#0b0205',
-                                secondary: '#18040b',
-                                tertiary: '#260612'
-                            },
-                            text: {
-                                primary: '#ffffff',
-                                secondary: '#ffb3c1'
-                            }
-                        }
-                    }
-                },
-                actionsConfiguration: {
-                    twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
-                }
-            });
-
-            if (tonConnectUI.wallet?.account?.address) {
-                connectedTonAddress = tonConnectUI.wallet.account.address;
-                localStorage.setItem('puls_ton_wallet', connectedTonAddress);
-                updateTonButtonUI();
-            }
-
-            tonConnectUI.onStatusChange((wallet) => {
-                const addr = wallet?.account?.address || '';
-                if (addr) {
-                    connectedTonAddress = addr;
-                    localStorage.setItem('puls_ton_wallet', connectedTonAddress);
-                } else if (!localStorage.getItem('puls_ton_wallet')) {
-                    connectedTonAddress = '';
-                }
-                updateTonButtonUI();
-                if (addr && tg?.HapticFeedback) {
-                    tg.HapticFeedback.notificationOccurred('success');
-                }
-            });
-
-            return tonConnectUI;
-        }
-
-        initTonConnect();
-
-        async function handleTonButtonClick() {
-            let client = initTonConnect();
-            if (!client) {
-                loadFallbackTonSdk();
-                const ready = await waitForTonSdk(2400);
-                if (ready) {
-                    client = initTonConnect();
-                }
-            }
-
-            if (connectedTonAddress || client?.connected) {
-                const friendly = toFriendlyAddress(connectedTonAddress || client?.wallet?.account?.address || '');
-                const shouldDisconnect = window.confirm(texts[currentLang].disconnectConfirm(friendly));
-                if (shouldDisconnect) {
-                    if (client?.connected) {
-                        try { await client.disconnect(); } catch (_) {}
-                    }
-                    connectedTonAddress = '';
-                    localStorage.removeItem('puls_ton_wallet');
-                    updateTonButtonUI();
-                }
-                return;
-            }
-
-            if (client) {
-                await client.openModal();
-            } else {
-                openFallbackTonModal();
-            }
-        }
-
         function getUserClicks() {
             const val = Number(localStorage.getItem(`puls_clicks_${userKey}`) || '0');
             return Number.isFinite(val) ? Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER) : 0;
@@ -1573,8 +1631,7 @@
             document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
             document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
             updateBadgeLabel();
-            updateTonButtonUI();
-            updateFallbackModalTexts();
+            updateVerifyUI();
             updateReferralUI();
             if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
@@ -1661,7 +1718,7 @@
         ensureLeaderboardInitialized();
         switchLang(currentLang);
         refreshUI(userClicks > 0);
-        updateTonButtonUI();
+        updateVerifyUI();
         updateReferralUI();
 
         // Красные крупные заметные снежинки поверх фона

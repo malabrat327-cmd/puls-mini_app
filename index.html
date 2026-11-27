@@ -109,6 +109,150 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
+        /* Начальное окно загрузки в стиле PULS */
+        .preloader-screen {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background:
+                radial-gradient(circle at 50% 38%, rgba(255, 22, 60, 0.22) 0%, rgba(16, 2, 8, 0.94) 58%, #030102 100%);
+            transition: opacity 0.42s ease, visibility 0.42s ease;
+        }
+
+        .preloader-screen.hidden {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+        }
+
+        .preloader-card {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            padding: 22px 18px 20px;
+            border-radius: 22px;
+            background: linear-gradient(180deg, rgba(26, 3, 12, 0.96), rgba(7, 1, 4, 0.98));
+            border: 1px solid rgba(255, 45, 85, 0.78);
+            box-shadow: 0 0 34px rgba(255, 18, 60, 0.55);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 12px;
+            overflow: visible;
+        }
+
+        .preloader-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 23px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.5) 300deg,
+                #ff2b52 332deg,
+                #ffb3c1 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .preloader-ecg {
+            position: relative;
+            z-index: 1;
+            width: 176px;
+            height: 46px;
+        }
+
+        .preloader-ecg svg {
+            width: 100%;
+            height: 100%;
+            display: block;
+            overflow: visible;
+        }
+
+        .preloader-brand {
+            position: relative;
+            z-index: 1;
+            font-family: 'Russo One', sans-serif;
+            font-size: 20px;
+            letter-spacing: 1.4px;
+            text-align: center;
+            background: linear-gradient(
+                115deg,
+                #9e001c 0%,
+                #ff1e42 28%,
+                #ff8da2 50%,
+                #ff1e42 72%,
+                #8f0018 100%
+            );
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerShift 2.6s ease-in-out infinite, glowPulse 2.6s ease-in-out infinite;
+        }
+
+        .preloader-status {
+            position: relative;
+            z-index: 1;
+            font-size: 11px;
+            font-weight: 700;
+            color: #ffb3c1;
+            letter-spacing: 0.3px;
+            text-align: center;
+            min-height: 15px;
+        }
+
+        .preloader-progress-row {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+        }
+
+        .preloader-bar-track {
+            position: relative;
+            flex: 1;
+            height: 8px;
+            border-radius: 999px;
+            background: rgba(34, 4, 15, 0.92);
+            border: 1px solid rgba(255, 45, 85, 0.55);
+            overflow: hidden;
+        }
+
+        .preloader-bar-fill {
+            width: 0%;
+            height: 100%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #a80020, #ff264f, #ff8fa3);
+            box-shadow: 0 0 12px rgba(255, 38, 79, 0.85);
+            transition: width 0.16s ease-out;
+        }
+
+        .preloader-percent {
+            min-width: 38px;
+            text-align: right;
+            font-family: 'Russo One', sans-serif;
+            font-size: 12px;
+            color: #ff6b86;
+        }
+
         /* Верхний HUD: профиль, переливающийся кубок, звук, Verify и RU | EN */
         .top-hud {
             position: absolute;
@@ -1032,6 +1176,27 @@
     </style>
 </head>
 <body>
+    <!-- Начальное окно загрузки в стиле PULS -->
+    <div id="preloader-screen" class="preloader-screen" role="status" aria-live="polite">
+        <div class="preloader-card">
+            <span class="preloader-border-runner" aria-hidden="true"></span>
+            <div class="preloader-ecg" aria-hidden="true">
+                <svg viewBox="0 0 200 60" preserveAspectRatio="none">
+                    <path class="ecg-pulse-glow" d="M 4 49 L 48 49 L 65 25 L 77 49 L 100 5 L 122 49 L 136 22 L 151 49 L 196 49" />
+                    <path class="ecg-pulse-core" d="M 4 49 L 48 49 L 65 25 L 77 49 L 100 5 L 122 49 L 136 22 L 151 49 L 196 49" />
+                </svg>
+            </div>
+            <div class="preloader-brand">PULS NETWORK</div>
+            <div id="preloader-status" class="preloader-status">Loading PULS core...</div>
+            <div class="preloader-progress-row">
+                <div class="preloader-bar-track">
+                    <div id="preloader-bar-fill" class="preloader-bar-fill"></div>
+                </div>
+                <span id="preloader-percent" class="preloader-percent">0%</span>
+            </div>
+        </div>
+    </div>
+
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
@@ -1152,6 +1317,9 @@
 
         const texts = {
             en: {
+                loadingCore: 'Loading PULS core...',
+                loadingAssets: 'Loading visual assets & fonts...',
+                loadingReady: 'Ready',
                 joined: (clicks) => `IN PULS LIST ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`,
                 verifyBtn: 'Verify',
@@ -1172,6 +1340,9 @@
                 lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`
             },
             ru: {
+                loadingCore: 'Загрузка ядра PULS...',
+                loadingAssets: 'Загрузка графики и шрифтов...',
+                loadingReady: 'Загружено',
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`,
                 verifyBtn: 'Verify',
@@ -1197,6 +1368,82 @@
         let isVerified = localStorage.getItem('puls_verified_009') === '1';
         let refCopiedTimer = null;
         let isRefCopied = false;
+        let appFullyLoaded = false;
+
+        function setPreloaderProgress(pct, statusText) {
+            const clamped = Math.max(0, Math.min(100, Math.round(pct)));
+            const fillEl = document.getElementById('preloader-bar-fill');
+            const pctEl = document.getElementById('preloader-percent');
+            const statusEl = document.getElementById('preloader-status');
+            if (fillEl) fillEl.style.width = `${clamped}%`;
+            if (pctEl) pctEl.textContent = `${clamped}%`;
+            if (statusEl && statusText) statusEl.textContent = statusText;
+        }
+
+        function preloadBackgroundImage() {
+            return new Promise((resolve) => {
+                const img = new Image();
+                img.onload = async () => {
+                    if (typeof img.decode === 'function') {
+                        try {
+                            await img.decode();
+                        } catch (_) {}
+                    }
+                    resolve(true);
+                };
+                img.onerror = () => resolve(false);
+                img.src = './bg.jpg';
+            });
+        }
+
+        function waitForWindowLoad() {
+            if (document.readyState === 'complete') {
+                return Promise.resolve();
+            }
+            return new Promise((resolve) => {
+                window.addEventListener('load', () => resolve(), { once: true });
+            });
+        }
+
+        function waitForFonts() {
+            if (!document.fonts?.ready) {
+                return Promise.resolve();
+            }
+            return document.fonts.ready.catch(() => {});
+        }
+
+        async function runInitialPreloader() {
+            const t = texts[currentLang] || texts.en;
+            setPreloaderProgress(18, t.loadingCore);
+
+            let completedSteps = 0;
+            const totalSteps = 3;
+            const updateStep = (label) => {
+                completedSteps += 1;
+                const pct = 20 + Math.round((completedSteps / totalSteps) * 72);
+                setPreloaderProgress(pct, label);
+            };
+
+            const bgPromise = preloadBackgroundImage().then(() => updateStep(t.loadingAssets));
+            const fontsPromise = waitForFonts().then(() => updateStep(t.loadingAssets));
+            const winPromise = waitForWindowLoad().then(() => updateStep(t.loadingAssets));
+
+            const safetyTimeout = new Promise((resolve) => setTimeout(resolve, 4500));
+            await Promise.race([
+                Promise.all([bgPromise, fontsPromise, winPromise]),
+                safetyTimeout
+            ]);
+
+            setPreloaderProgress(100, (texts[currentLang] || texts.en).loadingReady);
+            appFullyLoaded = true;
+
+            setTimeout(() => {
+                const preloaderEl = document.getElementById('preloader-screen');
+                if (preloaderEl) {
+                    preloaderEl.classList.add('hidden');
+                }
+            }, 220);
+        }
 
         // Чёткий двойной звук биения сердца ("lub-dub") в такт бегущему пульсу (2.4s)
         const PULSE_CYCLE_MS = 2400;
@@ -1258,7 +1505,7 @@
         }
 
         function playHeartbeatLubDub() {
-            if (!heartbeatEnabled) return;
+            if (!appFullyLoaded || !heartbeatEnabled) return;
             const ctx = ensureHeartbeatAudioCtx();
             if (!ctx || ctx.state !== 'running') return;
 
@@ -1704,6 +1951,12 @@
             updateBadgeLabel();
             updateVerifyUI();
             updateReferralUI();
+            if (!appFullyLoaded) {
+                setPreloaderProgress(
+                    Number((document.getElementById('preloader-percent')?.textContent || '20').replace('%', '')) || 20,
+                    texts[currentLang].loadingAssets
+                );
+            }
             if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
             }
@@ -1791,6 +2044,7 @@
         refreshUI(userClicks > 0);
         updateVerifyUI();
         updateReferralUI();
+        runInitialPreloader();
 
         // Красные крупные заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');

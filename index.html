@@ -418,28 +418,68 @@
             color: #ff9eb0;
         }
 
-        /* Реферальная строка в самом низу под надписью PULS NETWORK */
+        /* Реферальная ссылка выше — прямо под надписью PULS NETWORK с бегущим по кругу импульсом */
         .referral-footer-bar {
             position: absolute;
-            bottom: 1.1%;
-            left: 5%;
-            right: 5%;
+            top: 89.2%;
+            left: 5.5%;
+            right: 5.5%;
+            height: 4.1%;
             z-index: 12;
             display: flex;
             align-items: center;
             justify-content: space-between;
             gap: 6px;
-            padding: 4px 6px 4px 10px;
+            padding: 3px 6px 3px 11px;
             border-radius: 999px;
-            background: rgba(11, 2, 6, 0.9);
-            border: 1px solid rgba(255, 38, 79, 0.82);
-            box-shadow: 0 0 14px rgba(255, 18, 60, 0.5);
+            background: rgba(11, 2, 6, 0.92);
+            border: 1px solid rgba(255, 38, 79, 0.72);
+            box-shadow:
+                0 0 14px rgba(255, 18, 60, 0.45),
+                inset 0 0 10px rgba(255, 24, 62, 0.25);
+        }
+
+        .ref-border-runner {
+            position: absolute;
+            inset: -1.5px;
+            border-radius: 999px;
+            padding: 2px;
+            pointer-events: none;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.45) 300deg,
+                #ff2b52 332deg,
+                #ffb3c1 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 6px rgba(255, 30, 68, 0.9));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        @property --ref-angle {
+            syntax: '<angle>';
+            inherits: false;
+            initial-value: 0deg;
+        }
+
+        @keyframes refOrbitPulse {
+            0% { --ref-angle: 0deg; }
+            100% { --ref-angle: 360deg; }
         }
 
         .referral-link-text {
+            position: relative;
+            z-index: 1;
             font-size: 9.5px;
             font-weight: 700;
-            color: #ffd6de;
+            color: #ffe0e6;
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
@@ -448,6 +488,8 @@
         }
 
         .referral-copy-btn {
+            position: relative;
+            z-index: 1;
             flex-shrink: 0;
             border: 1px solid rgba(255, 68, 106, 0.9);
             border-radius: 999px;
@@ -604,8 +646,9 @@
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
 
-        <!-- Реферальная ссылка в самом низу под надписью PULS NETWORK -->
+        <!-- Пригласительная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке -->
         <div class="referral-footer-bar">
+            <span class="ref-border-runner" aria-hidden="true"></span>
             <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls?startapp=guest</span>
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
         </div>

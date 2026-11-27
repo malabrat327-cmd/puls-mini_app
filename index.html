@@ -253,7 +253,7 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD: профиль, переливающийся кубок, звук, Verify, RU | EN и квадратная LIVE CHAT */
+        /* Верхний HUD: выровненные по горизонтали юзернейм, кубок, звук, Verify, RU | EN и LIVE CHAT ниже */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -270,9 +270,9 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            max-width: 41%;
+            max-width: 42%;
             min-width: 0;
-            margin-top: 2px;
+            height: 25px;
         }
 
         .player-badge {
@@ -280,6 +280,7 @@
             display: inline-flex;
             align-items: center;
             gap: 5px;
+            height: 25px;
             padding: 3px 7px 3px 3px;
             border-radius: 999px;
             background: rgba(10, 2, 6, 0.88);
@@ -323,7 +324,7 @@
             align-items: center;
             justify-content: center;
             width: 25px;
-            height: 23px;
+            height: 25px;
             border-radius: 999px;
             border: 1px solid rgba(255, 84, 118, 0.92);
             background: linear-gradient(125deg, #420412 0%, #8f0828 30%, #ff2b55 52%, #ffd166 72%, #5c0519 100%);
@@ -360,7 +361,7 @@
             align-items: center;
             gap: 4px;
             flex-shrink: 0;
-            margin-top: 2px;
+            height: 25px;
         }
 
         .sound-toggle-btn {
@@ -368,7 +369,7 @@
             align-items: center;
             justify-content: center;
             width: 25px;
-            height: 22px;
+            height: 25px;
             border-radius: 999px;
             border: 1px solid rgba(255, 42, 82, 0.88);
             background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
@@ -403,7 +404,8 @@
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 7.5px;
+            height: 25px;
+            padding: 0 8px;
             border-radius: 999px;
             border: 1px solid rgba(255, 42, 82, 0.9);
             background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
@@ -450,9 +452,17 @@
             box-shadow: 0 0 7px #3df76a;
         }
 
+        .lang-chat-stack {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+        }
+
         .lang-switcher {
             display: inline-flex;
             align-items: center;
+            height: 25px;
             padding: 2px;
             border-radius: 999px;
             background: rgba(10, 2, 6, 0.9);
@@ -466,7 +476,7 @@
             color: #b8b8c2;
             font-size: 9.5px;
             font-weight: 800;
-            padding: 3px 5px;
+            padding: 3px 5.5px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -478,7 +488,7 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Квадратная заметная кнопка LIVE CHAT: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
+        /* Квадратная заметная кнопка LIVE CHAT под выбором языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
         .live-chat-btn {
             position: relative;
             display: inline-flex;
@@ -1455,7 +1465,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN и квадратная LIVE CHAT -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN и квадратная LIVE CHAT ниже -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -1477,16 +1487,18 @@
                     <span id="verify-btn-label">Verify</span>
                 </button>
 
-                <div class="lang-switcher">
-                    <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
-                    <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
-                </div>
+                <div class="lang-chat-stack">
+                    <div class="lang-switcher">
+                        <button type="button" id="btn-ru" onclick="switchLang('ru')">RU</button>
+                        <button type="button" id="btn-en" class="active" onclick="switchLang('en')">EN</button>
+                    </div>
 
-                <button type="button" id="live-chat-btn" class="live-chat-btn" onclick="openLiveChatModal()" aria-label="Live Chat">
-                    <span class="border-runner-green" aria-hidden="true"></span>
-                    <span>LIVE</span>
-                    <span>CHAT</span>
-                </button>
+                    <button type="button" id="live-chat-btn" class="live-chat-btn" onclick="openLiveChatModal()" aria-label="Live Chat">
+                        <span class="border-runner-green" aria-hidden="true"></span>
+                        <span>LIVE</span>
+                        <span>CHAT</span>
+                    </button>
+                </div>
             </div>
         </div>
 

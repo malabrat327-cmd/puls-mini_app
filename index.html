@@ -6,7 +6,7 @@
     <title>PULS NETWORK</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@700&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
     <style>
         * {
@@ -163,13 +163,13 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Цифры таймера ровно по центру трёх окон рамки */
+        /* Цифры таймера сразу над подписями DAYS / HOURS / MINUTES и чуть крупнее */
         .timer-values-row {
             position: absolute;
-            top: 34.1%;
+            top: 34.6%;
             left: 10.5%;
             right: 10.5%;
-            height: 3.8%;
+            height: 3.6%;
             z-index: 9;
             display: grid;
             grid-template-columns: repeat(3, 1fr);
@@ -184,16 +184,16 @@
         }
 
         .timer-digit-val {
-            font-family: 'Orbitron', ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: clamp(18px, 5vw, 25px);
-            font-weight: 900;
+            font-family: 'Chakra Petch', 'Arial Black', Impact, sans-serif;
+            font-size: clamp(21px, 5.8vw, 29px);
+            font-weight: 700;
             line-height: 1;
             font-variant-numeric: tabular-nums;
-            letter-spacing: 1.5px;
-            background: linear-gradient(180deg, #ffd6de 0%, #ff264f 52%, #a80020 100%);
+            letter-spacing: 2px;
+            background: linear-gradient(180deg, #ff3355 0%, #e1062c 52%, #8a0018 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.85));
+            filter: drop-shadow(0 0 7px rgba(255, 18, 52, 0.85)) drop-shadow(0 0 13px rgba(200, 0, 35, 0.55));
         }
 
         /* Бегущая строка в неоновом свете под TOGETHER WE GROW */
@@ -254,7 +254,7 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Нижняя цифра счётчика — выше, ровно внутри рамки JOINED PLAYERS */
+        /* Нижняя цифра счётчика внутри рамки JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
             top: 65.8%;
@@ -269,16 +269,16 @@
         }
 
         .joined-count-num {
-            font-family: 'Orbitron', ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: clamp(16px, 4.5vw, 22px);
-            font-weight: 900;
+            font-family: 'Chakra Petch', 'Arial Black', Impact, sans-serif;
+            font-size: clamp(18px, 5vw, 25px);
+            font-weight: 700;
             line-height: 1;
             font-variant-numeric: tabular-nums;
-            letter-spacing: 1px;
-            background: linear-gradient(180deg, #ffd6de 0%, #ff264f 52%, #a80020 100%);
+            letter-spacing: 1.5px;
+            background: linear-gradient(180deg, #ff3355 0%, #e1062c 52%, #8a0018 100%);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
-            filter: drop-shadow(0 0 8px rgba(255, 22, 62, 0.85));
+            filter: drop-shadow(0 0 7px rgba(255, 18, 52, 0.85)) drop-shadow(0 0 13px rgba(200, 0, 35, 0.55));
         }
 
         /* Кликабельная нижняя кнопка поверх JOIN PULS >> */
@@ -342,7 +342,7 @@
             </div>
         </div>
 
-        <!-- Пульс ТОЛЬКО над надписью PULS внутри круга -->
+        <!-- Пульс ТОЛЬКО над надписью PULS в круге -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 160 54" preserveAspectRatio="none">
                 <path class="ecg-pulse-stroke" d="M 8 42 L 42 42 L 54 24 L 66 46 L 80 6 L 94 45 L 106 22 L 118 42 L 152 42" />

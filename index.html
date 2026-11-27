@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js"></script>
+    <script id="tc-sdk-primary" src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js" onerror="loadFallbackTonSdk()"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -417,6 +417,82 @@
             box-shadow: 0 0 18px rgba(255, 43, 82, 0.55);
             color: #ff9eb0;
         }
+
+        /* Модальное окно подключения TON при недоступности внешних CDN */
+        .fallback-ton-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.78);
+            backdrop-filter: blur(4px);
+        }
+
+        .fallback-ton-modal.open {
+            display: flex;
+        }
+
+        .fallback-ton-card {
+            width: 100%;
+            max-width: 340px;
+            padding: 16px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, #19040b, #090104);
+            border: 1px solid rgba(255, 42, 82, 0.85);
+            box-shadow: 0 0 24px rgba(255, 18, 60, 0.5);
+        }
+
+        .fallback-ton-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 15px;
+            color: #ff476a;
+            margin-bottom: 6px;
+        }
+
+        .fallback-ton-desc {
+            font-size: 12px;
+            color: #ffd6de;
+            line-height: 1.4;
+            margin-bottom: 12px;
+        }
+
+        .fallback-ton-input {
+            width: 100%;
+            padding: 9px 11px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 42, 82, 0.7);
+            background: rgba(4, 1, 2, 0.92);
+            color: #ffffff;
+            font-size: 12px;
+            margin-bottom: 12px;
+            outline: none;
+        }
+
+        .fallback-ton-actions {
+            display: flex;
+            gap: 8px;
+            justify-content: flex-end;
+        }
+
+        .fallback-ton-btn {
+            padding: 7px 12px;
+            border-radius: 9px;
+            border: 1px solid rgba(255, 42, 82, 0.7);
+            background: rgba(35, 5, 14, 0.9);
+            color: #ffe2e8;
+            font-size: 11px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .fallback-ton-btn.primary {
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            border-color: #ff476a;
+            color: #ffffff;
+        }
     </style>
 </head>
 <body>
@@ -475,6 +551,19 @@
         </button>
     </div>
 
+    <!-- Резервный диалог подключения TON-адреса при блокировке внешних CDN -->
+    <div id="fallback-ton-modal" class="fallback-ton-modal" role="dialog" aria-modal="true">
+        <div class="fallback-ton-card">
+            <div id="fb-ton-title" class="fallback-ton-title">◆ TON WALLET</div>
+            <div id="fb-ton-desc" class="fallback-ton-desc">External TON Connect CDN is unreachable. Enter your TON address (UQ... / EQ...) to bind it:</div>
+            <input id="fb-ton-input" class="fallback-ton-input" type="text" placeholder="UQ... or EQ..." autocomplete="off">
+            <div class="fallback-ton-actions">
+                <button type="button" id="fb-ton-cancel" class="fallback-ton-btn" onclick="closeFallbackTonModal()">Cancel</button>
+                <button type="button" id="fb-ton-save" class="fallback-ton-btn primary" onclick="saveFallbackTonAddress()">Connect</button>
+            </div>
+        </div>
+    </div>
+
     <script>
         const MAX_CLICKS_PER_USER = 3;
 
@@ -484,19 +573,66 @@
                 maxed: `MAX ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER} REACHED`,
                 connectTon: 'TON',
                 disconnectConfirm: (addr) => `Connected: ${addr}\nDisconnect TON wallet?`,
-                sdkUnavailable: 'TON Connect UI is still loading or blocked by network. Please reload the page.'
+                fbTitle: '◆ TON WALLET',
+                fbDesc: 'External TON Connect CDN is unreachable in this network. Paste your TON address (UQ... or EQ...):',
+                fbCancel: 'Cancel',
+                fbSave: 'Connect'
             },
             ru: {
                 joined: (clicks) => `В СПИСКЕ ✓ (${clicks}/${MAX_CLICKS_PER_USER})`,
                 maxed: `ЛИМИТ ${MAX_CLICKS_PER_USER}/${MAX_CLICKS_PER_USER}`,
                 connectTon: 'TON',
                 disconnectConfirm: (addr) => `Подключён: ${addr}\nОтключить TON-кошелёк?`,
-                sdkUnavailable: 'TON Connect ещё загружается или недоступен в сети. Обновите страницу.'
+                fbTitle: '◆ TON КОШЕЛЁК',
+                fbDesc: 'Внешний CDN TON Connect недоступен в сети. Вставьте ваш TON-адрес (UQ... или EQ...):',
+                fbCancel: 'Отмена',
+                fbSave: 'Подключить'
             }
         };
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
         let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
+
+        // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
+        let fallbackSdkPromise = null;
+        function loadFallbackTonSdk() {
+            if (window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI) {
+                return Promise.resolve(true);
+            }
+            if (fallbackSdkPromise) return fallbackSdkPromise;
+
+            fallbackSdkPromise = new Promise((resolve) => {
+                const s = document.createElement('script');
+                s.src = 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@latest/dist/tonconnect-ui.min.js';
+                s.async = true;
+                s.onload = () => {
+                    initTonConnect();
+                    resolve(Boolean(window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI));
+                };
+                s.onerror = () => resolve(false);
+                document.head.appendChild(s);
+            });
+
+            return fallbackSdkPromise;
+        }
+
+        function waitForTonSdk(timeoutMs = 2500) {
+            return new Promise((resolve) => {
+                const start = Date.now();
+                const check = () => {
+                    if (window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI) {
+                        resolve(true);
+                        return;
+                    }
+                    if (Date.now() - start >= timeoutMs) {
+                        resolve(false);
+                        return;
+                    }
+                    setTimeout(check, 120);
+                };
+                check();
+            });
+        }
 
         // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
@@ -558,6 +694,38 @@
             }
         }
 
+        function updateFallbackModalTexts() {
+            const t = texts[currentLang];
+            document.getElementById('fb-ton-title').textContent = t.fbTitle;
+            document.getElementById('fb-ton-desc').textContent = t.fbDesc;
+            document.getElementById('fb-ton-cancel').textContent = t.fbCancel;
+            document.getElementById('fb-ton-save').textContent = t.fbSave;
+        }
+
+        function openFallbackTonModal() {
+            updateFallbackModalTexts();
+            const input = document.getElementById('fb-ton-input');
+            input.value = connectedTonAddress || '';
+            document.getElementById('fallback-ton-modal').classList.add('open');
+            setTimeout(() => input.focus(), 50);
+        }
+
+        function closeFallbackTonModal() {
+            document.getElementById('fallback-ton-modal').classList.remove('open');
+        }
+
+        function saveFallbackTonAddress() {
+            const raw = document.getElementById('fb-ton-input').value.trim();
+            if (!raw) return;
+            connectedTonAddress = raw;
+            localStorage.setItem('puls_ton_wallet', connectedTonAddress);
+            updateTonButtonUI();
+            closeFallbackTonModal();
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
+            }
+        }
+
         let tonConnectUI = null;
 
         function initTonConnect() {
@@ -596,14 +764,15 @@
             }
 
             tonConnectUI.onStatusChange((wallet) => {
-                connectedTonAddress = wallet?.account?.address || '';
-                if (connectedTonAddress) {
+                const addr = wallet?.account?.address || '';
+                if (addr) {
+                    connectedTonAddress = addr;
                     localStorage.setItem('puls_ton_wallet', connectedTonAddress);
-                } else {
-                    localStorage.removeItem('puls_ton_wallet');
+                } else if (!localStorage.getItem('puls_ton_wallet')) {
+                    connectedTonAddress = '';
                 }
                 updateTonButtonUI();
-                if (connectedTonAddress && tg?.HapticFeedback) {
+                if (addr && tg?.HapticFeedback) {
                     tg.HapticFeedback.notificationOccurred('success');
                 }
             });
@@ -614,27 +783,33 @@
         initTonConnect();
 
         async function handleTonButtonClick() {
-            const client = initTonConnect();
+            let client = initTonConnect();
             if (!client) {
-                if (tg?.showAlert) {
-                    tg.showAlert(texts[currentLang].sdkUnavailable);
-                } else {
-                    alert(texts[currentLang].sdkUnavailable);
+                loadFallbackTonSdk();
+                const ready = await waitForTonSdk(2400);
+                if (ready) {
+                    client = initTonConnect();
                 }
-                return;
             }
 
-            if (connectedTonAddress || client.connected) {
-                const friendly = toFriendlyAddress(connectedTonAddress || client.wallet?.account?.address || '');
+            if (connectedTonAddress || client?.connected) {
+                const friendly = toFriendlyAddress(connectedTonAddress || client?.wallet?.account?.address || '');
                 const shouldDisconnect = window.confirm(texts[currentLang].disconnectConfirm(friendly));
                 if (shouldDisconnect) {
-                    await client.disconnect();
+                    if (client?.connected) {
+                        try { await client.disconnect(); } catch (_) {}
+                    }
                     connectedTonAddress = '';
                     localStorage.removeItem('puls_ton_wallet');
                     updateTonButtonUI();
                 }
-            } else {
+                return;
+            }
+
+            if (client) {
                 await client.openModal();
+            } else {
+                openFallbackTonModal();
             }
         }
 
@@ -673,6 +848,7 @@
             document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
             updateBadgeLabel();
             updateTonButtonUI();
+            updateFallbackModalTexts();
         }
 
         // Таймер обратного отсчёта до 1 декабря 2026 года

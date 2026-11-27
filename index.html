@@ -909,6 +909,7 @@
             color: #7dff9e;
             margin-bottom: 10px;
             text-align: center;
+            word-break: break-word;
         }
 
         .verify-pay-btn {
@@ -1066,7 +1067,8 @@
                 verifyPayBtn: 'PAY 0.09 GRAM',
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
-                verifyWalletPromptMsg: 'Transfer opened for 0.09 GRAM. Confirm in your TON wallet.',
+                verifyWalletPromptMsg: 'Transfer request opened (0.09 GRAM). Confirm in wallet.',
+                verifyFallbackMsg: 'Opened transfer link for 0.09 GRAM. If wallet did not open, install Tonkeeper.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -1085,7 +1087,8 @@
                 verifyPayBtn: 'PAY 0.09 GRAM',
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
-                verifyWalletPromptMsg: 'Открыт перевод на 0.09 GRAM. Подтвердите в TON-кошельке.',
+                verifyWalletPromptMsg: 'Открыт запрос перевода на 0.09 GRAM. Подтвердите в кошельке.',
+                verifyFallbackMsg: 'Запущен перевод 0.09 GRAM. Если окно кошелька не открылось, проверьте Tonkeeper.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -1227,33 +1230,36 @@
         let tonConnectUI = null;
         function initTonConnect() {
             if (tonConnectUI) return tonConnectUI;
-            const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
-            if (!uiClass) return null;
+            try {
+                const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
+                if (!uiClass) return null;
 
-            tonConnectUI = new uiClass({
-                manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
-                uiPreferences: {
-                    theme: 'DARK',
-                    colorsSet: {
-                        DARK: {
-                            accent: '#ff264f',
-                            background: {
-                                primary: '#0b0205',
-                                secondary: '#18040b',
-                                tertiary: '#260612'
-                            },
-                            text: {
-                                primary: '#ffffff',
-                                secondary: '#ffb3c1'
+                tonConnectUI = new uiClass({
+                    manifestUrl: 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json',
+                    uiPreferences: {
+                        theme: 'DARK',
+                        colorsSet: {
+                            DARK: {
+                                accent: '#ff264f',
+                                background: {
+                                    primary: '#0b0205',
+                                    secondary: '#18040b',
+                                    tertiary: '#260612'
+                                },
+                                text: {
+                                    primary: '#ffffff',
+                                    secondary: '#ffb3c1'
+                                }
                             }
                         }
+                    },
+                    actionsConfiguration: {
+                        twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
                     }
-                },
-                actionsConfiguration: {
-                    twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
-                }
-            });
-
+                });
+            } catch (_) {
+                tonConnectUI = null;
+            }
             return tonConnectUI;
         }
 
@@ -1266,11 +1272,13 @@
         let refCode = 'guest';
 
         if (tg) {
-            tg.ready();
-            tg.expand();
-            if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
-            if (tg.setHeaderColor) tg.setHeaderColor('#030102');
-            if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
+            try {
+                tg.ready();
+                tg.expand();
+                if (tg.disableVerticalSwipes) tg.disableVerticalSwipes();
+                if (tg.setHeaderColor) tg.setHeaderColor('#030102');
+                if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
+            } catch (_) {}
 
             const startParam = tg.initDataUnsafe?.start_param;
             if (startParam) {
@@ -1450,11 +1458,30 @@
             }
         }
 
+        function triggerTransferLink(url) {
+            try {
+                if (tg?.openLink) {
+                    tg.openLink(url);
+                    return;
+                }
+            } catch (_) {}
+            try {
+                window.open(url, '_blank', 'noopener,noreferrer');
+            } catch (_) {
+                window.location.href = url;
+            }
+        }
+
         async function payForVerification() {
             const t = texts[currentLang];
             const statusEl = document.getElementById('verify-status-msg');
-            const client = initTonConnect();
+            statusEl.textContent = t.verifyWalletPromptMsg;
 
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
+            }
+
+            const client = initTonConnect();
             if (client?.connected) {
                 try {
                     await client.sendTransaction({
@@ -1477,20 +1504,21 @@
                 } catch (_) {}
             }
 
-            const tonTransferDeepLink = `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`)}`;
-            if (tg?.openLink) {
-                tg.openLink(tonTransferDeepLink);
-            } else {
-                window.location.href = tonTransferDeepLink;
-            }
+            const comment = encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`);
+            const tonDeepLink = `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
+            const tonkeeperWebLink = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
+
+            triggerTransferLink(tonDeepLink);
+            setTimeout(() => {
+                if (document.visibilityState === 'visible') {
+                    triggerTransferLink(tonkeeperWebLink);
+                    statusEl.textContent = t.verifyFallbackMsg;
+                }
+            }, 450);
 
             isVerified = true;
             localStorage.setItem('puls_verified_009', '1');
-            statusEl.textContent = t.verifyWalletPromptMsg;
             updateVerifyUI();
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('success');
-            }
         }
 
         function getReferralUrl() {

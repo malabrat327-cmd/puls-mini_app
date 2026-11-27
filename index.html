@@ -253,6 +253,7 @@
         }
 
         .verify-action-btn {
+            position: relative;
             display: inline-flex;
             align-items: center;
             gap: 4px;
@@ -276,9 +277,17 @@
 
         .verify-action-btn.verified {
             border-color: #29e857;
-            background: rgba(8, 34, 15, 0.92);
+            background: linear-gradient(180deg, rgba(12, 48, 22, 0.95), rgba(5, 22, 10, 0.96));
             color: #7dff9e;
-            box-shadow: 0 0 12px rgba(41, 232, 87, 0.5);
+            box-shadow: 0 0 14px rgba(41, 232, 87, 0.65);
+        }
+
+        .verify-action-btn .border-runner-green {
+            display: none;
+        }
+
+        .verify-action-btn.verified .border-runner-green {
+            display: block;
         }
 
         .verify-dot {
@@ -292,7 +301,7 @@
 
         .verify-action-btn.verified .verify-dot {
             background: #3df76a;
-            box-shadow: 0 0 6px #3df76a;
+            box-shadow: 0 0 7px #3df76a;
         }
 
         .lang-switcher {
@@ -842,9 +851,49 @@
             border: 1px solid rgba(255, 45, 85, 0.85);
             box-shadow: 0 0 26px rgba(255, 18, 60, 0.55);
             padding: 16px;
+            overflow: visible;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .verify-border-runner {
+            display: none;
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(41, 232, 87, 0.45) 300deg,
+                #29e857 332deg,
+                #8aff9e 348deg,
+                #ffffff 356deg,
+                #29e857 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(41, 232, 87, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .verify-modal.verified .verify-card {
+            background: linear-gradient(180deg, #072411, #031108);
+            border-color: rgba(41, 232, 87, 0.92);
+            box-shadow: 0 0 28px rgba(41, 232, 87, 0.65);
+        }
+
+        .verify-modal.verified .verify-border-runner {
+            display: block;
         }
 
         .verify-header {
+            position: relative;
+            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -857,6 +906,12 @@
             font-size: 14.5px;
             color: #ff476a;
             letter-spacing: 0.4px;
+            transition: color 0.25s ease, text-shadow 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-title {
+            color: #48f572;
+            text-shadow: 0 0 10px rgba(41, 232, 87, 0.7);
         }
 
         .verify-close-btn {
@@ -870,16 +925,32 @@
             font-weight: 800;
             cursor: pointer;
             flex-shrink: 0;
+            transition: border-color 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-close-btn {
+            border-color: rgba(41, 232, 87, 0.85);
+            color: #7dff9e;
+            box-shadow: 0 0 8px rgba(41, 232, 87, 0.35);
         }
 
         .verify-desc {
+            position: relative;
+            z-index: 1;
             font-size: 11.5px;
             color: #ffd6de;
             line-height: 1.45;
             margin-bottom: 12px;
+            transition: color 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-desc {
+            color: #c8ffd6;
         }
 
         .verify-fee-box {
+            position: relative;
+            z-index: 1;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -889,20 +960,40 @@
             border: 1px solid rgba(255, 42, 82, 0.45);
             margin-bottom: 12px;
             font-size: 11.5px;
+            transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-fee-box {
+            background: rgba(9, 41, 18, 0.9);
+            border-color: rgba(41, 232, 87, 0.78);
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.25);
         }
 
         .verify-fee-label {
             color: #ffb3c1;
             font-weight: 700;
+            transition: color 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-fee-label {
+            color: #7dff9e;
         }
 
         .verify-fee-val {
             font-family: 'Russo One', sans-serif;
             font-size: 13px;
             color: #ffd166;
+            transition: color 0.25s ease, text-shadow 0.25s ease;
+        }
+
+        .verify-modal.verified .verify-fee-val {
+            color: #48f572;
+            text-shadow: 0 0 8px rgba(41, 232, 87, 0.65);
         }
 
         .verify-status-msg {
+            position: relative;
+            z-index: 1;
             min-height: 16px;
             font-size: 10.5px;
             font-weight: 700;
@@ -913,6 +1004,8 @@
         }
 
         .verify-pay-btn {
+            position: relative;
+            z-index: 1;
             width: 100%;
             padding: 10px 14px;
             border-radius: 12px;
@@ -959,6 +1052,7 @@
                 <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="toggleHeartbeatSound()" aria-label="Toggle heartbeat sound">♥</button>
 
                 <button type="button" id="verify-btn" class="verify-action-btn" onclick="openVerifyModal()">
+                    <span class="border-runner-green" aria-hidden="true"></span>
                     <span class="verify-dot"></span>
                     <span id="verify-btn-label">Verify</span>
                 </button>
@@ -1034,6 +1128,7 @@
     <!-- Вкладка верификации: оплата 0.09 GRAM напрямую на адрес кошелька -->
     <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
         <div class="verify-card">
+            <span class="verify-border-runner" aria-hidden="true"></span>
             <div class="verify-header">
                 <div id="verify-modal-title" class="verify-title">VERIFY ACCOUNT</div>
                 <button type="button" class="verify-close-btn" onclick="closeVerifyModal()" aria-label="Close">✕</button>
@@ -1426,10 +1521,12 @@
             const t = texts[currentLang];
             const btn = document.getElementById('verify-btn');
             const btnLabel = document.getElementById('verify-btn-label');
+            const modal = document.getElementById('verify-modal');
             const payBtn = document.getElementById('verify-pay-btn');
 
             btn.classList.toggle('verified', isVerified);
             btnLabel.textContent = isVerified ? t.verifiedBtn : t.verifyBtn;
+            modal.classList.toggle('verified', isVerified);
 
             document.getElementById('verify-modal-title').textContent = t.verifyTitle;
             document.getElementById('verify-modal-desc').textContent = t.verifyDesc;

@@ -253,7 +253,7 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD: юзернейм, кубок, звук, Verify, RU | EN на одной линии и LIVE CHAT ниже */
+        /* Верхний HUD: юзернейм, кубок, звук, Verify, RU | EN на одной линии и LIVE CHAT чуть больше ниже */
         .top-hud {
             position: absolute;
             top: 2.3%;
@@ -489,7 +489,7 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Квадратная заметная кнопка LIVE CHAT на ~0.5 см ниже выбора языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
+        /* Увеличенная квадратная кнопка LIVE CHAT на ~0.5 см ниже выбора языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
         .live-chat-btn {
             position: absolute;
             top: calc(100% + 19px);
@@ -499,21 +499,21 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            gap: 1px;
-            width: 38px;
-            height: 38px;
-            border-radius: 9px;
+            gap: 1.5px;
+            width: 44px;
+            height: 44px;
+            border-radius: 10px;
             border: 1.5px solid #3df76a;
             background: linear-gradient(165deg, rgba(20, 88, 38, 0.98), rgba(6, 28, 12, 0.99));
             color: #9effb5;
             font-family: 'Russo One', sans-serif;
-            font-size: 7.4px;
+            font-size: 8.4px;
             line-height: 1.05;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.45px;
             cursor: pointer;
             box-shadow:
-                0 0 15px rgba(41, 232, 87, 0.78),
-                inset 0 0 8px rgba(72, 245, 114, 0.35);
+                0 0 16px rgba(41, 232, 87, 0.82),
+                inset 0 0 9px rgba(72, 245, 114, 0.38);
             text-shadow: 0 0 6px rgba(72, 245, 114, 0.85);
             transition: transform 0.14s ease, box-shadow 0.18s ease;
             flex-shrink: 0;
@@ -521,7 +521,7 @@
 
         .live-chat-btn .border-runner-green {
             inset: -2px;
-            border-radius: 10px;
+            border-radius: 11px;
             padding: 2.2px;
             filter: drop-shadow(0 0 9px rgba(61, 247, 106, 1));
         }
@@ -1233,7 +1233,7 @@
             box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
         }
 
-        /* Вкладка / модальное окно LIVE CHAT */
+        /* Вкладка / модальное окно LIVE CHAT: единая общая переписка */
         .chat-modal {
             position: fixed;
             inset: 0;
@@ -1373,11 +1373,6 @@
             user-select: text;
         }
 
-        .chat-msg-item.is-self {
-            background: rgba(20, 74, 34, 0.88);
-            border-color: rgba(107, 255, 142, 0.68);
-        }
-
         .chat-msg-meta {
             display: flex;
             align-items: center;
@@ -1469,7 +1464,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN на одной линии и квадратная LIVE CHAT на ~0.5 см ниже -->
+        <!-- Профиль игрока, переливающийся кубок, звук биения сердца, кнопка Verify, RU | EN на одной линии и увеличенная LIVE CHAT ниже -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -1585,7 +1580,7 @@
         </div>
     </div>
 
-    <!-- Вкладка LIVE CHAT: чат участников -->
+    <!-- Вкладка LIVE CHAT: единая общая переписка всех участников -->
     <div id="live-chat-modal" class="chat-modal" role="dialog" aria-modal="true" onclick="handleLiveChatBackdropClick(event)">
         <div class="chat-card">
             <span class="chat-border-runner" aria-hidden="true"></span>
@@ -1595,7 +1590,7 @@
                         <span class="chat-live-dot"></span>
                         <div>
                             <div class="chat-title">LIVE CHAT</div>
-                            <div id="chat-sub" class="chat-sub">PULS Community Room</div>
+                            <div id="chat-sub" class="chat-sub">Shared PULS Chat</div>
                         </div>
                     </div>
                     <button type="button" class="chat-close-btn" onclick="closeLiveChatModal()" aria-label="Close">✕</button>
@@ -1638,8 +1633,10 @@
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
+                lbEmpty: 'No real invites yet. Share your link to climb the leaderboard.',
                 lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
-                chatSub: 'PULS Community Room',
+                chatSub: 'Shared PULS Chat',
+                chatInitialMsg: 'Welcome to the shared PULS chat. All messages appear in one common feed.',
                 chatPlaceholder: 'Write a message...',
                 chatSend: 'SEND'
             },
@@ -1664,8 +1661,10 @@
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
+                lbEmpty: 'Пока нет реальных приглашений. Поделитесь ссылкой, чтобы попасть в топ.',
                 lbInvitesUnit: (n) => `${n} др.`,
-                chatSub: 'Комната участников PULS',
+                chatSub: 'Общий чат PULS',
+                chatInitialMsg: 'Добро пожаловать в общий чат PULS. Здесь видна общая переписка всех участников.',
                 chatPlaceholder: 'Напишите сообщение...',
                 chatSend: 'ОТПРАВИТЬ'
             }
@@ -1954,23 +1953,12 @@
             }
         }
 
-        // Топ-50 по приглашённым друзьям
-        const baseLeaderboardSeed = [
-            ['@crypto_whale', 148], ['@alex_ton', 132], ['@sol_master', 119], ['@marina_v', 107], ['@ivan_1985', 96],
-            ['@elena_k', 89], ['@tomas_r', 82], ['@crypto_hunter', 77], ['@anastasia_x', 73], ['@vitalik_eth', 68],
-            ['@max_miner', 64], ['@kate_moon', 61], ['@denis_pulse', 57], ['@sofia_ton', 54], ['@artem_alpha', 51],
-            ['@daria_wave', 48], ['@nikita_b', 46], ['@alina_star', 43], ['@roman_x10', 41], ['@polina_sky', 39],
-            ['@kirill_node', 37], ['@valeria_m', 35], ['@egor_hash', 33], ['@milana_v', 31], ['@sergey_pro', 29],
-            ['@kristina_d', 28], ['@pavel_coin', 26], ['@yana_fox', 25], ['@oleg_jet', 23], ['@veronika_l', 22],
-            ['@timur_core', 21], ['@alisa_glow', 19], ['@vadim_rush', 18], ['@oksana_z', 17], ['@gleb_mint', 16],
-            ['@margarita_p', 15], ['@anton_drift', 14], ['@karina_s', 13], ['@ilya_spark', 12], ['@tatiana_r', 11],
-            ['@ruslan_key', 10], ['@nina_lux', 9], ['@den_frost', 8], ['@eva_nova', 7], ['@misha_beam', 6],
-            ['@zoya_lynx', 5], ['@leo_crest', 4], ['@mila_vibe', 3], ['@stacy_k', 2], ['@mark_echo', 1]
-        ];
+        // Реальный рейтинг приглашений: стартует с 0 и пополняется только реальными приглашениями
+        const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
 
         function loadInviteCountsMap() {
             try {
-                const raw = localStorage.getItem('puls_invites_map');
+                const raw = localStorage.getItem(INVITES_STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : {};
                 return parsed && typeof parsed === 'object' ? parsed : {};
             } catch (_) {
@@ -1979,25 +1967,21 @@
         }
 
         function saveInviteCountsMap(map) {
-            localStorage.setItem('puls_invites_map', JSON.stringify(map));
+            localStorage.setItem(INVITES_STORAGE_KEY, JSON.stringify(map));
         }
 
         function ensureLeaderboardInitialized() {
             const map = loadInviteCountsMap();
             let changed = false;
-            for (const [nick, count] of baseLeaderboardSeed) {
-                if (typeof map[nick] !== 'number') {
-                    map[nick] = count;
-                    changed = true;
-                }
-            }
+
             if (typeof map[userNick] !== 'number') {
                 map[userNick] = 0;
                 changed = true;
             }
+
             const referredBy = localStorage.getItem('puls_ref_by');
             const creditedFlagKey = `puls_ref_credited_${userKey}`;
-            if (referredBy && !localStorage.getItem(creditedFlagKey)) {
+            if (referredBy && referredBy !== 'guest' && !localStorage.getItem(creditedFlagKey)) {
                 const inviterNick = referredBy.startsWith('@') ? referredBy : `@${referredBy}`;
                 if (inviterNick.toLowerCase() !== userNick.toLowerCase()) {
                     map[inviterNick] = (typeof map[inviterNick] === 'number' ? map[inviterNick] : 0) + 1;
@@ -2005,6 +1989,7 @@
                     changed = true;
                 }
             }
+
             if (changed) {
                 saveInviteCountsMap(map);
             }
@@ -2015,10 +2000,9 @@
             const map = ensureLeaderboardInitialized();
             return Object.entries(map)
                 .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
+                .filter((item) => item.invites > 0)
                 .sort((a, b) => {
                     if (b.invites !== a.invites) return b.invites - a.invites;
-                    if (a.nick === userNick) return -1;
-                    if (b.nick === userNick) return 1;
                     return a.nick.localeCompare(b.nick);
                 });
         }
@@ -2031,14 +2015,20 @@
 
             titleEl.textContent = t.lbTitle;
 
+            const map = ensureLeaderboardInitialized();
+            const selfInvites = Number(map[userNick] || 0);
             const sorted = getSortedLeaderboard();
-            const selfIndex = sorted.findIndex(item => item.nick === userNick);
-            const selfInvites = selfIndex >= 0 ? sorted[selfIndex].invites : 0;
+            const selfIndex = sorted.findIndex((item) => item.nick === userNick);
             const selfRank = selfIndex >= 0 ? selfIndex + 1 : sorted.length + 1;
 
             subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank));
 
             const top50 = sorted.slice(0, LEADERBOARD_SIZE);
+            if (!top50.length) {
+                listEl.innerHTML = `<div class="leaderboard-row"><span class="leaderboard-nick">${escapeHtmlText(t.lbEmpty)}</span><span class="leaderboard-invites">0</span></div>`;
+                return;
+            }
+
             listEl.innerHTML = top50.map((entry, idx) => {
                 const rank = idx + 1;
                 const isSelf = entry.nick === userNick;
@@ -2046,7 +2036,7 @@
                 return `
                     <div class="leaderboard-row ${topClass} ${isSelf ? 'is-self' : ''}">
                         <span class="leaderboard-rank">#${rank}</span>
-                        <span class="leaderboard-nick">${entry.nick}</span>
+                        <span class="leaderboard-nick">${escapeHtmlText(entry.nick)}</span>
                         <span class="leaderboard-invites">👥 ${t.lbInvitesUnit(entry.invites)}</span>
                     </div>
                 `;
@@ -2109,9 +2099,9 @@
             }
         }
 
-        // LIVE CHAT логика
-        const CHAT_STORAGE_KEY = 'puls_live_chat_messages_v1';
-        const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_chat_channel') : null;
+        // Общая переписка LIVE CHAT для всех участников
+        const CHAT_STORAGE_KEY = 'puls_shared_live_chat_v1';
+        const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_shared_live_chat_channel') : null;
 
         function escapeHtmlText(str) {
             return String(str || '')
@@ -2130,36 +2120,51 @@
             }
         }
 
+        function createInitialChatFeed() {
+            const t = texts[currentLang] || texts.en;
+            return [
+                {
+                    id: 'system_welcome_puls',
+                    author: 'PULS',
+                    authorKey: 'system',
+                    text: t.chatInitialMsg,
+                    ts: Date.now()
+                }
+            ];
+        }
+
         function loadChatMessages() {
             try {
                 const raw = localStorage.getItem(CHAT_STORAGE_KEY);
-                const parsed = raw ? JSON.parse(raw) : [];
+                if (!raw) {
+                    const initial = createInitialChatFeed();
+                    localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(initial));
+                    return initial;
+                }
+                const parsed = JSON.parse(raw);
                 return Array.isArray(parsed) ? parsed : [];
             } catch (_) {
-                return [];
+                return createInitialChatFeed();
             }
         }
 
         function saveChatMessages(msgs) {
-            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-80)));
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-120)));
         }
 
         function renderChatMessages() {
             const listEl = document.getElementById('chat-messages');
             if (!listEl) return;
             const msgs = loadChatMessages();
-            listEl.innerHTML = msgs.map((m) => {
-                const isSelf = m.authorKey === userKey || m.author === userNick;
-                return `
-                    <div class="chat-msg-item ${isSelf ? 'is-self' : ''}">
-                        <div class="chat-msg-meta">
-                            <span class="chat-msg-author">${escapeHtmlText(m.author || '@guest')}</span>
-                            <span class="chat-msg-time">${escapeHtmlText(formatChatTime(m.ts))}</span>
-                        </div>
-                        <div class="chat-msg-text">${escapeHtmlText(m.text)}</div>
+            listEl.innerHTML = msgs.map((m) => `
+                <div class="chat-msg-item">
+                    <div class="chat-msg-meta">
+                        <span class="chat-msg-author">${escapeHtmlText(m.author || '@guest')}</span>
+                        <span class="chat-msg-time">${escapeHtmlText(formatChatTime(m.ts))}</span>
                     </div>
-                `;
-            }).join('');
+                    <div class="chat-msg-text">${escapeHtmlText(m.text)}</div>
+                </div>
+            `).join('');
             listEl.scrollTop = listEl.scrollHeight;
         }
 

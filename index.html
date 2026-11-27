@@ -625,6 +625,7 @@
         }
 
         .leaderboard-card {
+            position: relative;
             width: 100%;
             max-width: 390px;
             max-height: 82dvh;
@@ -632,8 +633,44 @@
             flex-direction: column;
             border-radius: 18px;
             background: linear-gradient(180deg, #1b040c, #080104);
-            border: 1px solid rgba(255, 45, 85, 0.88);
+            border: 1px solid rgba(255, 45, 85, 0.78);
             box-shadow: 0 0 28px rgba(255, 18, 60, 0.55);
+            overflow: visible;
+        }
+
+        .leaderboard-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.5) 300deg,
+                #ff2b52 332deg,
+                #ffb3c1 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .leaderboard-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-height: 82dvh;
+            border-radius: 18px;
             overflow: hidden;
         }
 
@@ -908,17 +945,20 @@
     <!-- Вкладка / модальное окно ТОП-50 по приглашённым друзьям -->
     <div id="leaderboard-modal" class="leaderboard-modal" role="dialog" aria-modal="true" onclick="handleLeaderboardBackdropClick(event)">
         <div class="leaderboard-card">
-            <div class="leaderboard-header">
-                <div class="leaderboard-title-wrap">
-                    <span class="leaderboard-trophy-icon">🏆</span>
-                    <div>
-                        <div id="lb-title" class="leaderboard-title">TOP 50 INVITED FRIENDS</div>
-                        <div id="lb-subtitle" class="leaderboard-sub">Your invites: 0</div>
+            <span class="leaderboard-border-runner" aria-hidden="true"></span>
+            <div class="leaderboard-inner">
+                <div class="leaderboard-header">
+                    <div class="leaderboard-title-wrap">
+                        <span class="leaderboard-trophy-icon">🏆</span>
+                        <div>
+                            <div id="lb-title" class="leaderboard-title">TOP 50 INVITED FRIENDS</div>
+                            <div id="lb-subtitle" class="leaderboard-sub">Your invites: 0</div>
+                        </div>
                     </div>
+                    <button type="button" id="lb-close-btn" class="leaderboard-close-btn" onclick="closeLeaderboardModal()" aria-label="Close">✕</button>
                 </div>
-                <button type="button" id="lb-close-btn" class="leaderboard-close-btn" onclick="closeLeaderboardModal()" aria-label="Close">✕</button>
+                <div id="leaderboard-list" class="leaderboard-list"></div>
             </div>
-            <div id="leaderboard-list" class="leaderboard-list"></div>
         </div>
     </div>
 

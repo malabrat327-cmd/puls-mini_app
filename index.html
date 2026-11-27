@@ -85,6 +85,30 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
+        .border-runner-green {
+            position: absolute;
+            inset: -1.5px;
+            border-radius: 999px;
+            padding: 2px;
+            pointer-events: none;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(41, 232, 87, 0.45) 300deg,
+                #29e857 332deg,
+                #8aff9e 348deg,
+                #ffffff 356deg,
+                #29e857 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 7px rgba(41, 232, 87, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
         /* Верхний HUD: профиль, переливающийся кубок, звук, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
@@ -416,11 +440,11 @@
             z-index: 10;
             overflow: visible;
             border-radius: 999px;
-            background: rgba(16, 2, 7, 0.85);
-            border: 1px solid rgba(255, 42, 82, 0.9);
+            background: rgba(4, 18, 9, 0.88);
+            border: 1px solid rgba(41, 232, 87, 0.85);
             box-shadow:
-                0 0 14px rgba(255, 18, 60, 0.7),
-                inset 0 0 10px rgba(255, 36, 77, 0.35);
+                0 0 14px rgba(41, 232, 87, 0.65),
+                inset 0 0 10px rgba(41, 232, 87, 0.3);
             padding: 3px 0;
             pointer-events: none;
         }
@@ -446,26 +470,26 @@
             margin-right: 16px;
             font-size: clamp(9.5px, 2.5vw, 11px);
             font-weight: 800;
-            color: #ffe5ea;
-            text-shadow: 0 0 7px rgba(255, 45, 85, 0.85);
+            color: #e6ffec;
+            text-shadow: 0 0 7px rgba(41, 232, 87, 0.8);
         }
 
         .neon-ticker-user.is-self {
             color: #7dff9e;
-            text-shadow: 0 0 8px rgba(61, 247, 106, 0.9);
+            text-shadow: 0 0 8px rgba(61, 247, 106, 0.95);
         }
 
         .neon-pulse-dot {
             width: 5px;
             height: 5px;
             border-radius: 50%;
-            background: #ff2e58;
-            box-shadow: 0 0 7px #ff2e58;
+            background: #29e857;
+            box-shadow: 0 0 7px #29e857;
         }
 
         .neon-ticker-user.is-self .neon-pulse-dot {
-            background: #3df76a;
-            box-shadow: 0 0 7px #3df76a;
+            background: #8aff9e;
+            box-shadow: 0 0 8px #8aff9e;
         }
 
         @keyframes neonMarquee {
@@ -909,16 +933,16 @@
             </svg>
         </div>
 
-        <!-- Цифры таймера обратного отсчёта до 1 декабря 2026 года -->
+        <!-- Цифры таймера обратного отсчёта до 10 декабря 2026 года -->
         <div class="timer-values-row">
             <div class="timer-digit-cell"><span id="val-days" class="shimmer-num timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-hours" class="shimmer-num timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-mins" class="shimmer-num timer-digit-val">00</span></div>
         </div>
 
-        <!-- Бегущая строка в неоновом свете -->
+        <!-- Бегущая строка в неоновом свете с зелёным пульсаром по кругу -->
         <div class="neon-ticker-under-timer">
-            <span class="border-runner" aria-hidden="true"></span>
+            <span class="border-runner-green" aria-hidden="true"></span>
             <div class="neon-ticker-clip">
                 <div id="neon-ticker-track" class="neon-ticker-track"></div>
             </div>
@@ -1557,8 +1581,8 @@
             }
         }
 
-        // Таймер обратного отсчёта до 1 декабря 2026 года
-        const targetTime = new Date('2026-12-01T00:00:00').getTime();
+        // Таймер обратного отсчёта до 10 декабря 2026 года
+        const targetTime = new Date('2026-12-10T00:00:00').getTime();
 
         function updateTimer() {
             const diff = targetTime - Date.now();

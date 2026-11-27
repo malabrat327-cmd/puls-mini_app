@@ -85,7 +85,7 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Верхний HUD: профиль, TON кошелёк и RU | EN */
+        /* Верхний HUD: профиль, звук, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -95,7 +95,7 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 6px;
+            gap: 5px;
         }
 
         .player-badge {
@@ -108,7 +108,7 @@
             background: rgba(10, 2, 6, 0.88);
             border: 1px solid rgba(255, 36, 77, 0.78);
             box-shadow: 0 0 12px rgba(255, 18, 60, 0.45);
-            max-width: 32%;
+            max-width: 30%;
             min-width: 0;
         }
 
@@ -144,15 +144,50 @@
         .right-controls {
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             flex-shrink: 0;
+        }
+
+        .sound-toggle-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 25px;
+            height: 22px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 42, 82, 0.88);
+            background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
+            color: #ffe2e8;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 18, 60, 0.45);
+            transition: transform 0.14s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .sound-toggle-btn:active {
+            transform: scale(0.94);
+        }
+
+        .sound-toggle-btn.active {
+            border-color: #ff5777;
+            color: #ffb3c1;
+            box-shadow: 0 0 12px rgba(255, 38, 79, 0.75);
+        }
+
+        .sound-toggle-btn.muted {
+            border-color: rgba(160, 160, 175, 0.45);
+            background: rgba(14, 6, 10, 0.88);
+            color: #8c8c9e;
+            box-shadow: none;
         }
 
         .ton-wallet-btn {
             display: inline-flex;
             align-items: center;
             gap: 4px;
-            padding: 4px 9px;
+            padding: 4px 8px;
             border-radius: 999px;
             border: 1px solid rgba(255, 42, 82, 0.9);
             background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
@@ -207,7 +242,7 @@
             color: #b8b8c2;
             font-size: 9.5px;
             font-weight: 800;
-            padding: 3px 6px;
+            padding: 3px 5.5px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -608,7 +643,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Профиль игрока, TON кошелёк и RU | EN -->
+        <!-- Профиль игрока, кнопка звука, TON кошелёк и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <span class="border-runner" aria-hidden="true"></span>
@@ -618,6 +653,8 @@
             </div>
 
             <div class="right-controls">
+                <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="togglePulseSound()" aria-label="Toggle pulse sound">♪</button>
+
                 <button type="button" id="ton-connect-btn" class="ton-wallet-btn" onclick="handleTonButtonClick()">
                     <span class="ton-dot"></span>
                     <span id="ton-btn-label">◆ TON</span>
@@ -718,6 +755,108 @@
         let connectedTonAddress = localStorage.getItem('puls_ton_wallet') || '';
         let refCopiedTimer = null;
         let isRefCopied = false;
+
+        // Музыкальный пульс в такт круговому импульсу (2.4s) на Web Audio API
+        const PULSE_CYCLE_MS = 2400;
+        const pulseChordNotes = [110, 146.83, 164.81, 196.0, 220.0]; // A2, D3, E3, G3, A3
+        let pulseStepIndex = 0;
+        let pulseSoundEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
+        let audioCtx = null;
+
+        function ensureAudioContext() {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioContextClass) return null;
+            if (!audioCtx) {
+                audioCtx = new AudioContextClass();
+            }
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            return audioCtx;
+        }
+
+        function updateSoundButtonUI() {
+            const btn = document.getElementById('sound-toggle-btn');
+            if (!btn) return;
+            btn.classList.toggle('active', pulseSoundEnabled);
+            btn.classList.toggle('muted', !pulseSoundEnabled);
+            btn.textContent = pulseSoundEnabled ? '♪' : '✕';
+        }
+
+        function playOrbitPulseNote(step) {
+            if (!pulseSoundEnabled) return;
+            const ctx = ensureAudioContext();
+            if (!ctx || ctx.state !== 'running') return;
+
+            const now = ctx.currentTime;
+            const baseFreq = pulseChordNotes[step % pulseChordNotes.length];
+
+            // Мягкий музыкальный тон + суб-пульс по кругу
+            const osc = ctx.createOscillator();
+            const subOsc = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const gain = ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(baseFreq, now);
+            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.015, now + 0.14);
+
+            subOsc.type = 'sine';
+            subOsc.frequency.setValueAtTime(baseFreq * 0.5, now);
+            subOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.35, now + 0.22);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(920, now);
+            filter.frequency.exponentialRampToValueAtTime(240, now + 0.26);
+
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(0.085, now + 0.025);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
+
+            osc.connect(filter);
+            subOsc.connect(filter);
+            filter.connect(gain);
+            gain.connect(ctx.destination);
+
+            osc.start(now);
+            subOsc.start(now);
+            osc.stop(now + 0.36);
+            subOsc.stop(now + 0.36);
+        }
+
+        function togglePulseSound() {
+            pulseSoundEnabled = !pulseSoundEnabled;
+            localStorage.setItem('puls_sound_enabled', pulseSoundEnabled ? '1' : '0');
+            updateSoundButtonUI();
+            if (pulseSoundEnabled) {
+                ensureAudioContext();
+                playOrbitPulseNote(pulseStepIndex);
+            }
+        }
+
+        // Авторазблокировка Web Audio при первом клике/касании пользователя
+        window.addEventListener('pointerdown', () => {
+            if (pulseSoundEnabled) {
+                ensureAudioContext();
+            }
+        }, { passive: true });
+
+        // Синхронизация звука с циклом анимации refOrbitPulse (2.4s)
+        const pulseAnchorTime = performance.now();
+        let lastPulseCycle = 0;
+
+        function tickOrbitPulseAudio(now) {
+            const elapsed = now - pulseAnchorTime;
+            const cycle = Math.floor(elapsed / PULSE_CYCLE_MS);
+            if (cycle > lastPulseCycle) {
+                lastPulseCycle = cycle;
+                playOrbitPulseNote(pulseStepIndex++);
+            }
+            requestAnimationFrame(tickOrbitPulseAudio);
+        }
+
+        updateSoundButtonUI();
+        requestAnimationFrame(tickOrbitPulseAudio);
 
         // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
         let fallbackSdkPromise = null;

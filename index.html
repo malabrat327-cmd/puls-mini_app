@@ -756,10 +756,15 @@
         let refCopiedTimer = null;
         let isRefCopied = false;
 
-        // Музыкальный пульс в такт круговому импульсу (2.4s) на Web Audio API
+        // Мелодичный арпеджио-пульс в такт круговому импульсу (2.4s) на Web Audio API
         const PULSE_CYCLE_MS = 2400;
-        const pulseChordNotes = [110, 146.83, 164.81, 196.0, 220.0]; // A2, D3, E3, G3, A3
-        let pulseStepIndex = 0;
+        const melodicArpeggioChords = [
+            [220.0, 277.18, 329.63], // A major: A3 - C#4 - E4
+            [293.66, 369.99, 440.0], // D major: D4 - F#4 - A4
+            [329.63, 392.0, 493.88], // E minor: E4 - G4 - B4
+            [246.94, 329.63, 369.99]  // B minor7 flavor: B3 - E4 - F#4
+        ];
+        let pulseChordIndex = 0;
         let pulseSoundEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
         let audioCtx = null;
 
@@ -783,45 +788,53 @@
             btn.textContent = pulseSoundEnabled ? '♪' : '✕';
         }
 
-        function playOrbitPulseNote(step) {
+        function playSingleMelodicNote(ctx, startTime, freq, duration, peakGain) {
+            const oscMain = ctx.createOscillator();
+            const oscHarmonic = ctx.createOscillator();
+            const filter = ctx.createBiquadFilter();
+            const env = ctx.createGain();
+
+            oscMain.type = 'sine';
+            oscMain.frequency.setValueAtTime(freq, startTime);
+
+            oscHarmonic.type = 'triangle';
+            oscHarmonic.frequency.setValueAtTime(freq * 2, startTime);
+
+            const harmonicGain = ctx.createGain();
+            harmonicGain.gain.setValueAtTime(0.22, startTime);
+
+            filter.type = 'lowpass';
+            filter.frequency.setValueAtTime(freq * 4.2, startTime);
+            filter.frequency.exponentialRampToValueAtTime(freq * 1.4, startTime + duration);
+
+            env.gain.setValueAtTime(0.0001, startTime);
+            env.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
+            env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+            oscMain.connect(filter);
+            oscHarmonic.connect(harmonicGain);
+            harmonicGain.connect(filter);
+            filter.connect(env);
+            env.connect(ctx.destination);
+
+            oscMain.start(startTime);
+            oscHarmonic.start(startTime);
+            oscMain.stop(startTime + duration + 0.03);
+            oscHarmonic.stop(startTime + duration + 0.03);
+        }
+
+        function playOrbitPulseArpeggio(chordIdx) {
             if (!pulseSoundEnabled) return;
             const ctx = ensureAudioContext();
             if (!ctx || ctx.state !== 'running') return;
 
+            const chord = melodicArpeggioChords[chordIdx % melodicArpeggioChords.length];
             const now = ctx.currentTime;
-            const baseFreq = pulseChordNotes[step % pulseChordNotes.length];
 
-            // Мягкий музыкальный тон + суб-пульс по кругу
-            const osc = ctx.createOscillator();
-            const subOsc = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const gain = ctx.createGain();
-
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(baseFreq, now);
-            osc.frequency.exponentialRampToValueAtTime(baseFreq * 1.015, now + 0.14);
-
-            subOsc.type = 'sine';
-            subOsc.frequency.setValueAtTime(baseFreq * 0.5, now);
-            subOsc.frequency.exponentialRampToValueAtTime(baseFreq * 0.35, now + 0.22);
-
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(920, now);
-            filter.frequency.exponentialRampToValueAtTime(240, now + 0.26);
-
-            gain.gain.setValueAtTime(0.0001, now);
-            gain.gain.linearRampToValueAtTime(0.085, now + 0.025);
-            gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.34);
-
-            osc.connect(filter);
-            subOsc.connect(filter);
-            filter.connect(gain);
-            gain.connect(ctx.destination);
-
-            osc.start(now);
-            subOsc.start(now);
-            osc.stop(now + 0.36);
-            subOsc.stop(now + 0.36);
+            // Три мелодичные ноты подряд за один оборот пульса
+            playSingleMelodicNote(ctx, now, chord[0], 0.32, 0.075);
+            playSingleMelodicNote(ctx, now + 0.14, chord[1], 0.34, 0.068);
+            playSingleMelodicNote(ctx, now + 0.28, chord[2], 0.46, 0.072);
         }
 
         function togglePulseSound() {
@@ -830,7 +843,7 @@
             updateSoundButtonUI();
             if (pulseSoundEnabled) {
                 ensureAudioContext();
-                playOrbitPulseNote(pulseStepIndex);
+                playOrbitPulseArpeggio(pulseChordIndex);
             }
         }
 
@@ -841,7 +854,7 @@
             }
         }, { passive: true });
 
-        // Синхронизация звука с циклом анимации refOrbitPulse (2.4s)
+        // Синхронизация мелодичного пульса с циклом анимации refOrbitPulse (2.4s)
         const pulseAnchorTime = performance.now();
         let lastPulseCycle = 0;
 
@@ -850,7 +863,7 @@
             const cycle = Math.floor(elapsed / PULSE_CYCLE_MS);
             if (cycle > lastPulseCycle) {
                 lastPulseCycle = cycle;
-                playOrbitPulseNote(pulseStepIndex++);
+                playOrbitPulseArpeggio(pulseChordIndex++);
             }
             requestAnimationFrame(tickOrbitPulseAudio);
         }

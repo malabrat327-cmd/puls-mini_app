@@ -46,8 +46,9 @@
             inset: 0;
             width: 100%;
             height: 100%;
-            pointer-events: none;
-            z-index: 2;
+            pointer-events: auto;
+            touch-action: none;
+            z-index: 6;
         }
 
         @property --ref-angle {
@@ -85,7 +86,7 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Верхний HUD: профиль, звук, TON кошелёк и RU | EN */
+        /* Верхний HUD: профиль, музыка, TON кошелёк и RU | EN */
         .top-hud {
             position: absolute;
             top: 1.2%;
@@ -641,9 +642,9 @@
 </head>
 <body>
     <div class="stage" id="stage">
-        <canvas id="snow-canvas" aria-hidden="true"></canvas>
+        <canvas id="snow-canvas" aria-label="Interactive snowflakes"></canvas>
 
-        <!-- Профиль игрока, кнопка звука, TON кошелёк и RU | EN -->
+        <!-- Профиль игрока, кнопка музыки, TON кошелёк и RU | EN -->
         <div class="top-hud">
             <div class="player-badge">
                 <span class="border-runner" aria-hidden="true"></span>
@@ -653,7 +654,7 @@
             </div>
 
             <div class="right-controls">
-                <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="togglePulseSound()" aria-label="Toggle pulse sound">♪</button>
+                <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="toggleHolidayMusic()" aria-label="Toggle holiday music">♪</button>
 
                 <button type="button" id="ton-connect-btn" class="ton-wallet-btn" onclick="handleTonButtonClick()">
                     <span class="ton-dot"></span>
@@ -756,120 +757,165 @@
         let refCopiedTimer = null;
         let isRefCopied = false;
 
-        // Мелодичный арпеджио-пульс в такт круговому импульсу (2.4s) на Web Audio API
-        const PULSE_CYCLE_MS = 2400;
-        const melodicArpeggioChords = [
-            [220.0, 277.18, 329.63], // A major: A3 - C#4 - E4
-            [293.66, 369.99, 440.0], // D major: D4 - F#4 - A4
-            [329.63, 392.0, 493.88], // E minor: E4 - G4 - B4
-            [246.94, 329.63, 369.99]  // B minor7 flavor: B3 - E4 - F#4
-        ];
-        let pulseChordIndex = 0;
-        let pulseSoundEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
-        let audioCtx = null;
+        // Спокойная новогодняя мелодия в духе Jingle Bells (колокольчики + мягкий тёплый аккорд)
+        const STEP_SEC = 0.36;
+        const holidayMelodyNotes = [
+            [659.25, 1, 130.81], [659.25, 1, 0], [659.25, 2, 0],
+            [659.25, 1, 130.81], [659.25, 1, 0], [659.25, 2, 0],
+            [659.25, 1, 130.81], [783.99, 1, 0], [523.25, 1.5, 130.81], [587.33, 0.5, 0], [659.25, 3, 0], [0, 1, 0],
 
-        function ensureAudioContext() {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (!AudioContextClass) return null;
-            if (!audioCtx) {
-                audioCtx = new AudioContextClass();
+            [698.46, 1, 174.61], [698.46, 1, 0], [698.46, 1.5, 0], [698.46, 0.5, 0],
+            [698.46, 1, 174.61], [659.25, 1, 0], [659.25, 1, 130.81], [659.25, 0.5, 0], [659.25, 0.5, 0],
+            [587.33, 1, 196.00], [587.33, 1, 0], [659.25, 1, 0], [587.33, 1, 0], [783.99, 3, 196.00], [0, 1, 0],
+
+            [659.25, 1, 130.81], [659.25, 1, 0], [659.25, 2, 0],
+            [659.25, 1, 130.81], [659.25, 1, 0], [659.25, 2, 0],
+            [659.25, 1, 130.81], [783.99, 1, 0], [523.25, 1.5, 130.81], [587.33, 0.5, 0], [659.25, 3, 0], [0, 1, 0],
+
+            [698.46, 1, 174.61], [698.46, 1, 0], [698.46, 1.5, 0], [698.46, 0.5, 0],
+            [698.46, 1, 174.61], [659.25, 1, 0], [659.25, 1, 130.81], [659.25, 1, 0],
+            [783.99, 1, 196.00], [783.99, 1, 0], [698.46, 1, 0], [587.33, 1, 0], [523.25, 4, 130.81]
+        ];
+
+        let holidayMusicEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
+        let holidayAudioCtx = null;
+        let holidayTimerId = null;
+        let holidayNotePos = 0;
+
+        function ensureHolidayAudioCtx() {
+            const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+            if (!AudioCtxClass) return null;
+            if (!holidayAudioCtx) {
+                holidayAudioCtx = new AudioCtxClass();
             }
-            if (audioCtx.state === 'suspended') {
-                audioCtx.resume().catch(() => {});
+            if (holidayAudioCtx.state === 'suspended') {
+                holidayAudioCtx.resume().catch(() => {});
             }
-            return audioCtx;
+            return holidayAudioCtx;
         }
 
         function updateSoundButtonUI() {
             const btn = document.getElementById('sound-toggle-btn');
             if (!btn) return;
-            btn.classList.toggle('active', pulseSoundEnabled);
-            btn.classList.toggle('muted', !pulseSoundEnabled);
-            btn.textContent = pulseSoundEnabled ? '♪' : '✕';
+            btn.classList.toggle('active', holidayMusicEnabled);
+            btn.classList.toggle('muted', !holidayMusicEnabled);
+            btn.textContent = holidayMusicEnabled ? '♪' : '✕';
         }
 
-        function playSingleMelodicNote(ctx, startTime, freq, duration, peakGain) {
-            const oscMain = ctx.createOscillator();
-            const oscHarmonic = ctx.createOscillator();
-            const filter = ctx.createBiquadFilter();
-            const env = ctx.createGain();
-
-            oscMain.type = 'sine';
-            oscMain.frequency.setValueAtTime(freq, startTime);
-
-            oscHarmonic.type = 'triangle';
-            oscHarmonic.frequency.setValueAtTime(freq * 2, startTime);
-
-            const harmonicGain = ctx.createGain();
-            harmonicGain.gain.setValueAtTime(0.22, startTime);
-
-            filter.type = 'lowpass';
-            filter.frequency.setValueAtTime(freq * 4.2, startTime);
-            filter.frequency.exponentialRampToValueAtTime(freq * 1.4, startTime + duration);
-
-            env.gain.setValueAtTime(0.0001, startTime);
-            env.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
-            env.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-            oscMain.connect(filter);
-            oscHarmonic.connect(harmonicGain);
-            harmonicGain.connect(filter);
-            filter.connect(env);
-            env.connect(ctx.destination);
-
-            oscMain.start(startTime);
-            oscHarmonic.start(startTime);
-            oscMain.stop(startTime + duration + 0.03);
-            oscHarmonic.stop(startTime + duration + 0.03);
-        }
-
-        function playOrbitPulseArpeggio(chordIdx) {
-            if (!pulseSoundEnabled) return;
-            const ctx = ensureAudioContext();
-            if (!ctx || ctx.state !== 'running') return;
-
-            const chord = melodicArpeggioChords[chordIdx % melodicArpeggioChords.length];
+        function scheduleHolidayNote(ctx, freq, beats, bassFreq) {
+            const duration = Math.max(0.18, beats * STEP_SEC);
             const now = ctx.currentTime;
 
-            // Три мелодичные ноты подряд за один оборот пульса
-            playSingleMelodicNote(ctx, now, chord[0], 0.32, 0.075);
-            playSingleMelodicNote(ctx, now + 0.14, chord[1], 0.34, 0.068);
-            playSingleMelodicNote(ctx, now + 0.28, chord[2], 0.46, 0.072);
+            if (freq > 0) {
+                const bellOsc = ctx.createOscillator();
+                const shimmerOsc = ctx.createOscillator();
+                const filter = ctx.createBiquadFilter();
+                const gain = ctx.createGain();
+
+                bellOsc.type = 'sine';
+                bellOsc.frequency.setValueAtTime(freq, now);
+
+                shimmerOsc.type = 'triangle';
+                shimmerOsc.frequency.setValueAtTime(freq * 2, now);
+
+                const shimmerGain = ctx.createGain();
+                shimmerGain.gain.setValueAtTime(0.11, now);
+
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(freq * 3.5, now);
+                filter.frequency.exponentialRampToValueAtTime(freq * 1.35, now + duration);
+
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.linearRampToValueAtTime(0.055, now + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration * 0.98);
+
+                bellOsc.connect(filter);
+                shimmerOsc.connect(shimmerGain);
+                shimmerGain.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                bellOsc.start(now);
+                shimmerOsc.start(now);
+                bellOsc.stop(now + duration + 0.02);
+                shimmerOsc.stop(now + duration + 0.02);
+            }
+
+            if (bassFreq > 0) {
+                const padOsc = ctx.createOscillator();
+                const padFilter = ctx.createBiquadFilter();
+                const padGain = ctx.createGain();
+
+                padOsc.type = 'sine';
+                padOsc.frequency.setValueAtTime(bassFreq, now);
+
+                padFilter.type = 'lowpass';
+                padFilter.frequency.setValueAtTime(340, now);
+
+                const padLen = Math.min(1.4, duration * 1.4);
+                padGain.gain.setValueAtTime(0.0001, now);
+                padGain.gain.linearRampToValueAtTime(0.035, now + 0.08);
+                padGain.gain.exponentialRampToValueAtTime(0.0001, now + padLen);
+
+                padOsc.connect(padFilter);
+                padFilter.connect(padGain);
+                padGain.connect(ctx.destination);
+
+                padOsc.start(now);
+                padOsc.stop(now + padLen + 0.03);
+            }
+
+            return duration;
         }
 
-        function togglePulseSound() {
-            pulseSoundEnabled = !pulseSoundEnabled;
-            localStorage.setItem('puls_sound_enabled', pulseSoundEnabled ? '1' : '0');
-            updateSoundButtonUI();
-            if (pulseSoundEnabled) {
-                ensureAudioContext();
-                playOrbitPulseArpeggio(pulseChordIndex);
+        function stopHolidayLoop() {
+            if (holidayTimerId) {
+                clearTimeout(holidayTimerId);
+                holidayTimerId = null;
             }
         }
 
-        // Авторазблокировка Web Audio при первом клике/касании пользователя
+        function runHolidayLoop() {
+            stopHolidayLoop();
+            if (!holidayMusicEnabled) return;
+
+            const ctx = ensureHolidayAudioCtx();
+            if (!ctx || ctx.state !== 'running') {
+                holidayTimerId = setTimeout(runHolidayLoop, 450);
+                return;
+            }
+
+            const [freq, beats, bassFreq] = holidayMelodyNotes[holidayNotePos % holidayMelodyNotes.length];
+            holidayNotePos = (holidayNotePos + 1) % holidayMelodyNotes.length;
+
+            const stepDuration = scheduleHolidayNote(ctx, freq, beats, bassFreq);
+            holidayTimerId = setTimeout(runHolidayLoop, Math.round(stepDuration * 1000));
+        }
+
+        function toggleHolidayMusic() {
+            holidayMusicEnabled = !holidayMusicEnabled;
+            localStorage.setItem('puls_sound_enabled', holidayMusicEnabled ? '1' : '0');
+            updateSoundButtonUI();
+
+            if (holidayMusicEnabled) {
+                ensureHolidayAudioCtx();
+                runHolidayLoop();
+            } else {
+                stopHolidayLoop();
+            }
+        }
+
         window.addEventListener('pointerdown', () => {
-            if (pulseSoundEnabled) {
-                ensureAudioContext();
+            if (holidayMusicEnabled) {
+                ensureHolidayAudioCtx();
+                if (!holidayTimerId) {
+                    runHolidayLoop();
+                }
             }
         }, { passive: true });
 
-        // Синхронизация мелодичного пульса с циклом анимации refOrbitPulse (2.4s)
-        const pulseAnchorTime = performance.now();
-        let lastPulseCycle = 0;
-
-        function tickOrbitPulseAudio(now) {
-            const elapsed = now - pulseAnchorTime;
-            const cycle = Math.floor(elapsed / PULSE_CYCLE_MS);
-            if (cycle > lastPulseCycle) {
-                lastPulseCycle = cycle;
-                playOrbitPulseArpeggio(pulseChordIndex++);
-            }
-            requestAnimationFrame(tickOrbitPulseAudio);
-        }
-
         updateSoundButtonUI();
-        requestAnimationFrame(tickOrbitPulseAudio);
+        runHolidayLoop();
 
         // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
         let fallbackSdkPromise = null;
@@ -1265,52 +1311,268 @@
         updateTonButtonUI();
         updateReferralUI();
 
-        // Красные крупные заметные снежинки поверх фона
+        // Интерактивные снежинки: накопление снизу вверх и счистка взмахами пальца
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         const stage = document.getElementById('stage');
 
-        function resizeSnowCanvas() {
-            snowCanvas.width = stage.clientWidth;
-            snowCanvas.height = stage.clientHeight;
+        const COL_WIDTH = 14;
+        let colCount = 0;
+        let pileHeights = [];
+
+        function getMaxPileHeight() {
+            // Ограничиваем высоту сугроба, чтобы нижняя кнопка и реферальная плашка оставались читаемыми
+            return Math.max(48, Math.round(snowCanvas.height * 0.22));
         }
+
+        function resizeSnowCanvas() {
+            const w = stage.clientWidth;
+            const h = stage.clientHeight;
+            snowCanvas.width = w;
+            snowCanvas.height = h;
+
+            const nextCols = Math.max(10, Math.ceil(w / COL_WIDTH));
+            const nextHeights = new Array(nextCols).fill(0);
+            for (let i = 0; i < Math.min(pileHeights.length, nextCols); i++) {
+                nextHeights[i] = pileHeights[i];
+            }
+            colCount = nextCols;
+            pileHeights = nextHeights;
+        }
+
         resizeSnowCanvas();
         window.addEventListener('resize', resizeSnowCanvas);
 
-        const flakes = Array.from({ length: 52 }, () => ({
-            x: Math.random() * 480,
-            y: Math.random() * 960,
-            r: Math.random() * 2.8 + 1.8,
-            vy: Math.random() * 0.75 + 0.35,
-            vx: (Math.random() - 0.5) * 0.45,
-            a: Math.random() * 0.45 + 0.45
-        }));
+        function createSnowflake(spawnAtTop = true) {
+            const w = snowCanvas.width || 390;
+            const h = snowCanvas.height || 844;
+            return {
+                x: Math.random() * w,
+                y: spawnAtTop ? -12 - Math.random() * 60 : Math.random() * (h * 0.7),
+                size: Math.random() * 4.2 + 5.2,
+                vy: Math.random() * 0.85 + 0.55,
+                vx: (Math.random() - 0.5) * 0.55,
+                phase: Math.random() * Math.PI * 2,
+                rot: Math.random() * Math.PI * 2,
+                vRot: (Math.random() - 0.5) * 0.025,
+                alpha: Math.random() * 0.3 + 0.68
+            };
+        }
 
-        function renderSnow() {
-            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            snowCtx.save();
-            snowCtx.shadowColor = 'rgba(255, 20, 56, 0.9)';
-            snowCtx.shadowBlur = 8;
+        const flakes = Array.from({ length: 46 }, () => createSnowflake(false));
 
-            for (const f of flakes) {
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255, 36, 72, ${f.a})`;
-                snowCtx.fill();
+        function drawCrystalSnowflake(ctx, x, y, radius, rot, alpha, isSettled = false) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.globalAlpha = alpha;
+            ctx.strokeStyle = isSettled ? '#ff6b86' : '#ff335c';
+            ctx.lineWidth = isSettled ? 1.45 : 1.7;
+            ctx.lineCap = 'round';
+            ctx.shadowColor = 'rgba(255, 22, 62, 0.92)';
+            ctx.shadowBlur = isSettled ? 5 : 9;
 
-                f.y += f.vy;
-                f.x += f.vx;
-                if (f.y > snowCanvas.height + 6) {
-                    f.y = -6;
-                    f.x = Math.random() * snowCanvas.width;
-                }
-                if (f.x > snowCanvas.width + 6) f.x = -6;
-                if (f.x < -6) f.x = snowCanvas.width + 6;
+            for (let i = 0; i < 6; i++) {
+                const angle = (i * Math.PI) / 3;
+                ctx.save();
+                ctx.rotate(angle);
+
+                // Главный луч
+                ctx.beginPath();
+                ctx.moveTo(0, 0);
+                ctx.lineTo(0, -radius);
+                ctx.stroke();
+
+                // Нижние боковые ветви
+                const b1Y = -radius * 0.45;
+                const b1Len = radius * 0.34;
+                ctx.beginPath();
+                ctx.moveTo(0, b1Y);
+                ctx.lineTo(-b1Len * 0.72, b1Y - b1Len * 0.65);
+                ctx.moveTo(0, b1Y);
+                ctx.lineTo(b1Len * 0.72, b1Y - b1Len * 0.65);
+                ctx.stroke();
+
+                // Верхние боковые ветви
+                const b2Y = -radius * 0.76;
+                const b2Len = radius * 0.24;
+                ctx.beginPath();
+                ctx.moveTo(0, b2Y);
+                ctx.lineTo(-b2Len * 0.7, b2Y - b2Len * 0.65);
+                ctx.moveTo(0, b2Y);
+                ctx.lineTo(b2Len * 0.7, b2Y - b2Len * 0.65);
+                ctx.stroke();
+
+                ctx.restore();
             }
 
-            snowCtx.restore();
+            ctx.restore();
+        }
+
+        function settleFlakeInPile(flake) {
+            if (!colCount) return;
+            const centerCol = Math.max(0, Math.min(colCount - 1, Math.floor(flake.x / COL_WIDTH)));
+            const maxH = getMaxPileHeight();
+            const addStep = Math.max(2.2, flake.size * 0.42);
+
+            // Небольшое выравнивание с соседними столбцами для естественного сугроба
+            for (let offset = -1; offset <= 1; offset++) {
+                const idx = centerCol + offset;
+                if (idx < 0 || idx >= colCount) continue;
+                const weight = offset === 0 ? 1 : 0.45;
+                pileHeights[idx] = Math.min(maxH, pileHeights[idx] + addStep * weight);
+            }
+        }
+
+        function sweepSnowAt(clientX, clientY, vx = 0, vy = 0) {
+            const rect = snowCanvas.getBoundingClientRect();
+            const px = clientX - rect.left;
+            const py = clientY - rect.top;
+            const sweepRadius = 38;
+            let clearedAny = false;
+
+            // Сметаем летящие снежинки рядом с пальцем
+            for (const f of flakes) {
+                const dx = f.x - px;
+                const dy = f.y - py;
+                const dist = Math.hypot(dx, dy);
+                if (dist < sweepRadius) {
+                    const pushX = (dx / (dist || 1)) * 9 + vx * 0.35;
+                    const pushY = (dy / (dist || 1)) * 7 + vy * 0.35 - 3;
+                    f.x += pushX;
+                    f.y += pushY;
+                    f.vx += pushX * 0.25;
+                    f.vy = Math.min(f.vy, -1.8);
+                    clearedAny = true;
+                }
+            }
+
+            // Счищаем накопившийся слой снега снизу там, где прошёл палец
+            if (colCount > 0) {
+                const h = snowCanvas.height;
+                const minCol = Math.max(0, Math.floor((px - sweepRadius) / COL_WIDTH));
+                const maxCol = Math.min(colCount - 1, Math.floor((px + sweepRadius) / COL_WIDTH));
+
+                for (let c = minCol; c <= maxCol; c++) {
+                    const colCenterX = (c + 0.5) * COL_WIDTH;
+                    const pileTopY = h - pileHeights[c];
+                    const distToPile = Math.hypot(colCenterX - px, Math.max(pileTopY, Math.min(h, py)) - py);
+                    if (pileHeights[c] > 0 && (py >= pileTopY - sweepRadius * 0.85 || distToPile < sweepRadius)) {
+                        const falloff = 1 - Math.min(1, Math.abs(colCenterX - px) / (sweepRadius + COL_WIDTH));
+                        pileHeights[c] = Math.max(0, pileHeights[c] - (11 + falloff * 14));
+                        clearedAny = true;
+                    }
+                }
+            }
+
+            if (clearedAny && tg?.HapticFeedback && Math.random() < 0.22) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        let lastPointer = null;
+        let isSweeping = false;
+
+        snowCanvas.addEventListener('pointerdown', (e) => {
+            isSweeping = true;
+            lastPointer = { x: e.clientX, y: e.clientY, t: performance.now() };
+            sweepSnowAt(e.clientX, e.clientY, 0, 0);
+        });
+
+        snowCanvas.addEventListener('pointermove', (e) => {
+            if (!isSweeping) return;
+            const now = performance.now();
+            let vx = 0;
+            let vy = 0;
+            if (lastPointer) {
+                const dt = Math.max(8, now - lastPointer.t);
+                vx = ((e.clientX - lastPointer.x) / dt) * 16;
+                vy = ((e.clientY - lastPointer.y) / dt) * 16;
+            }
+            lastPointer = { x: e.clientX, y: e.clientY, t: now };
+            sweepSnowAt(e.clientX, e.clientY, vx, vy);
+        });
+
+        window.addEventListener('pointerup', () => {
+            isSweeping = false;
+            lastPointer = null;
+        });
+
+        window.addEventListener('pointercancel', () => {
+            isSweeping = false;
+            lastPointer = null;
+        });
+
+        function renderSnow() {
+            const w = snowCanvas.width;
+            const h = snowCanvas.height;
+            snowCtx.clearRect(0, 0, w, h);
+
+            // Обновление и отрисовка падающих снежинок
+            for (const f of flakes) {
+                f.phase += 0.025;
+                f.x += f.vx + Math.sin(f.phase) * 0.35;
+                f.y += f.vy;
+                f.rot += f.vRot;
+
+                // Лёгкое затухание скорости после взмаха
+                f.vx *= 0.97;
+                if (f.vy < 0.65) {
+                    f.vy += 0.08;
+                }
+
+                if (f.x > w + 14) f.x = -14;
+                if (f.x < -14) f.x = w + 14;
+
+                const colIdx = colCount > 0 ? Math.max(0, Math.min(colCount - 1, Math.floor(f.x / COL_WIDTH))) : 0;
+                const surfaceY = h - (pileHeights[colIdx] || 0);
+
+                if (f.y + f.size * 0.65 >= surfaceY && f.vy > 0) {
+                    settleFlakeInPile(f);
+                    Object.assign(f, createSnowflake(true));
+                } else if (f.y < -30) {
+                    // Если взмахом подбросили выше верхнего края — возвращаем в поток
+                    Object.assign(f, createSnowflake(true));
+                }
+
+                drawCrystalSnowflake(snowCtx, f.x, f.y, f.size, f.rot, f.alpha, false);
+            }
+
+            // Отрисовка накопившегося слоя снега снизу вверх
+            if (colCount > 0) {
+                snowCtx.save();
+                const grad = snowCtx.createLinearGradient(0, h - getMaxPileHeight(), 0, h);
+                grad.addColorStop(0, 'rgba(255, 42, 82, 0.22)');
+                grad.addColorStop(1, 'rgba(255, 22, 60, 0.56)');
+                snowCtx.fillStyle = grad;
+
+                snowCtx.beginPath();
+                snowCtx.moveTo(0, h);
+                for (let c = 0; c < colCount; c++) {
+                    const cx = Math.min(w, c * COL_WIDTH);
+                    const cy = h - pileHeights[c];
+                    snowCtx.lineTo(cx, cy);
+                }
+                snowCtx.lineTo(w, h - pileHeights[colCount - 1]);
+                snowCtx.lineTo(w, h);
+                snowCtx.closePath();
+                snowCtx.fill();
+
+                // Ряд чётких снежинок по верхнему краю накопившегося слоя
+                for (let c = 0; c < colCount; c++) {
+                    const ph = pileHeights[c];
+                    if (ph >= 4) {
+                        const sx = (c + 0.5) * COL_WIDTH;
+                        const sy = h - ph + 2;
+                        drawCrystalSnowflake(snowCtx, sx, sy, 5.2, c * 0.55, 0.85, true);
+                    }
+                }
+                snowCtx.restore();
+            }
+
             requestAnimationFrame(renderSnow);
         }
+
         renderSnow();
     </script>
 </body>

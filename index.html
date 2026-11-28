@@ -493,7 +493,7 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Увеличенная квадратная кнопка LIVE CHAT на ~0.5 см ниже выбора языка: LIVE сверху, CHAT снизу, зелёный пульсар по рамке */
+        /* Увеличенная квадратная кнопка LIVE CHAT */
         .live-chat-btn {
             position: absolute;
             top: calc(100% + 19px);
@@ -785,7 +785,7 @@
             color: #ff9eb0;
         }
 
-        /* Реферальная ссылка выше — прямо под надписью PULS NETWORK с бегущим по кругу импульсом */
+        /* Реферальная ссылка прямо под надписью PULS NETWORK с бегущим по кругу импульсом */
         .referral-footer-bar {
             position: absolute;
             top: 89.2%;
@@ -1238,6 +1238,15 @@
             margin-bottom: 10px;
             text-align: center;
             word-break: break-word;
+            line-height: 1.35;
+        }
+
+        .verify-actions-stack {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
 
         .verify-pay-btn {
@@ -1265,6 +1274,46 @@
             background: linear-gradient(180deg, #24c94b, #117a2a);
             border-color: #5cf580;
             box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
+        }
+
+        .verify-tg-wallet-btn {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 9px 14px;
+            border-radius: 12px;
+            border: 1px solid #38bdf8;
+            background: linear-gradient(180deg, #0284c7, #0369a1);
+            color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
+            transition: transform 0.12s ease;
+        }
+
+        .verify-tg-wallet-btn:active {
+            transform: scale(0.98);
+        }
+
+        .verify-confirm-btn {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 8px 12px;
+            border-radius: 10px;
+            border: 1px solid rgba(72, 245, 114, 0.7);
+            background: rgba(12, 48, 22, 0.9);
+            color: #9effb5;
+            font-size: 10.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+
+        .verify-confirm-btn:active {
+            transform: scale(0.98);
         }
 
         /* Вкладка / модальное окно LIVE CHAT: единая общая переписка */
@@ -1596,7 +1645,7 @@
         </div>
     </div>
 
-    <!-- Вкладка верификации: оплата 0.09 GRAM напрямую на адрес кошелька -->
+    <!-- Вкладка верификации: оплата 0.09 GRAM через Tonkeeper или Telegram Wallet -->
     <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
         <div class="verify-card">
             <span class="verify-border-runner" aria-hidden="true"></span>
@@ -1614,7 +1663,11 @@
                 <span class="verify-fee-val">0.09 GRAM</span>
             </div>
             <div id="verify-status-msg" class="verify-status-msg"></div>
-            <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM</button>
+            <div class="verify-actions-stack">
+                <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM</button>
+                <button type="button" id="verify-tg-wallet-btn" class="verify-tg-wallet-btn" onclick="payViaTelegramWallet()">PAY VIA TELEGRAM WALLET</button>
+                <button type="button" id="verify-confirm-btn" class="verify-confirm-btn" style="display:none;" onclick="confirmExternalPayment()">I HAVE PAID 0.09 GRAM ✓</button>
+            </div>
         </div>
     </div>
 
@@ -1662,11 +1715,14 @@
                 verifyDesc: 'To pass verification, pay 0.09 GRAM using the button below:',
                 verifyPerkText: 'Passing verification gives you an advantage at the start.',
                 verifyFeeLabel: 'Verification fee',
-                verifyPayBtn: 'PAY 0.09 GRAM',
+                verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
+                verifyTgWalletBtn: 'PAY VIA TELEGRAM WALLET',
+                verifyConfirmBtn: 'I HAVE PAID 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
                 verifyWalletPromptMsg: 'Transfer request opened (0.09 GRAM). Confirm in wallet.',
-                verifyFallbackMsg: 'Opened transfer link for 0.09 GRAM. If wallet did not open, install Tonkeeper.',
+                verifyTgWalletMsg: 'Opened Telegram Wallet (@wallet). Send 0.09 GRAM, then tap confirm below.',
+                verifyFallbackMsg: 'Opened transfer link for 0.09 GRAM. Confirm in Tonkeeper and tap confirm below.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -1691,11 +1747,14 @@
                 verifyDesc: 'Чтобы пройти верификацию, оплатите 0.09 GRAM по кнопке ниже:',
                 verifyPerkText: 'Прохождение верификации даёт преимущество на старте.',
                 verifyFeeLabel: 'Стоимость верификации',
-                verifyPayBtn: 'PAY 0.09 GRAM',
+                verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
+                verifyTgWalletBtn: 'ОПЛАТИТЬ ЧЕРЕЗ TELEGRAM WALLET',
+                verifyConfirmBtn: 'Я ОПЛАТИЛ 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
                 verifyWalletPromptMsg: 'Открыт запрос перевода на 0.09 GRAM. Подтвердите в кошельке.',
-                verifyFallbackMsg: 'Запущен перевод 0.09 GRAM. Если окно кошелька не открылось, проверьте Tonkeeper.',
+                verifyTgWalletMsg: 'Открыт Telegram Wallet (@wallet). Отправьте 0.09 GRAM и нажмите подтверждение ниже.',
+                verifyFallbackMsg: 'Запущен перевод 0.09 GRAM. Подтвердите в Tonkeeper и нажмите кнопку ниже.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -1712,6 +1771,7 @@
 
         let currentLang = localStorage.getItem('puls_lang') || 'en';
         let isVerified = localStorage.getItem('puls_verified_009') === '1';
+        let pendingExternalPayment = false;
         let refCopiedTimer = null;
         let isRefCopied = false;
         let appFullyLoaded = false;
@@ -2107,6 +2167,8 @@
             const btnLabel = document.getElementById('verify-btn-label');
             const modal = document.getElementById('verify-modal');
             const payBtn = document.getElementById('verify-pay-btn');
+            const tgWalletBtn = document.getElementById('verify-tg-wallet-btn');
+            const confirmBtn = document.getElementById('verify-confirm-btn');
 
             btn.classList.toggle('verified', isVerified);
             btnLabel.textContent = isVerified ? t.verifiedBtn : t.verifyBtn;
@@ -2119,6 +2181,16 @@
 
             payBtn.classList.toggle('done', isVerified);
             payBtn.textContent = isVerified ? t.verifyPaidBtn : t.verifyPayBtn;
+
+            if (tgWalletBtn) {
+                tgWalletBtn.textContent = t.verifyTgWalletBtn;
+                tgWalletBtn.style.display = isVerified ? 'none' : 'block';
+            }
+
+            if (confirmBtn) {
+                confirmBtn.textContent = t.verifyConfirmBtn;
+                confirmBtn.style.display = (!isVerified && pendingExternalPayment) ? 'block' : 'none';
+            }
         }
 
         function openVerifyModal() {
@@ -2137,6 +2209,18 @@
         function handleVerifyBackdropClick(event) {
             if (event.target.id === 'verify-modal') {
                 closeVerifyModal();
+            }
+        }
+
+        function confirmExternalPayment() {
+            const t = texts[currentLang];
+            isVerified = true;
+            pendingExternalPayment = false;
+            localStorage.setItem('puls_verified_009', '1');
+            document.getElementById('verify-status-msg').textContent = t.verifySentMsg;
+            updateVerifyUI();
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
             }
         }
 
@@ -2304,6 +2388,50 @@
             }
         }
 
+        // Оплата через Telegram Wallet (@wallet) внутри Telegram
+        async function payViaTelegramWallet() {
+            const t = texts[currentLang];
+            const statusEl = document.getElementById('verify-status-msg');
+
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
+            }
+
+            const client = initTonConnect();
+            if (client?.connected && client.wallet?.device?.appName?.toLowerCase().includes('wallet')) {
+                try {
+                    await client.sendTransaction({
+                        validUntil: Math.floor(Date.now() / 1000) + 300,
+                        messages: [
+                            {
+                                address: VERIFY_RECIPIENT_ADDRESS,
+                                amount: VERIFY_AMOUNT_NANO
+                            }
+                        ]
+                    });
+                    confirmExternalPayment();
+                    return;
+                } catch (_) {}
+            }
+
+            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
+            const tgWalletMiniAppUrl = `https://t.me/wallet?startattach=ton_transfer_${VERIFY_RECIPIENT_ADDRESS}_${VERIFY_AMOUNT_NANO}`;
+
+            pendingExternalPayment = true;
+            statusEl.textContent = t.verifyTgWalletMsg;
+            updateVerifyUI();
+
+            try {
+                if (tg?.openTelegramLink) {
+                    tg.openTelegramLink(tgWalletMiniAppUrl);
+                    return;
+                }
+            } catch (_) {}
+
+            triggerTransferLink(tgWalletMiniAppUrl);
+        }
+
+        // Оплата через Tonkeeper (оставлено без изменений)
         async function payForVerification() {
             const t = texts[currentLang];
             const statusEl = document.getElementById('verify-status-msg');
@@ -2325,13 +2453,7 @@
                             }
                         ]
                     });
-                    isVerified = true;
-                    localStorage.setItem('puls_verified_009', '1');
-                    statusEl.textContent = t.verifySentMsg;
-                    updateVerifyUI();
-                    if (tg?.HapticFeedback) {
-                        tg.HapticFeedback.notificationOccurred('success');
-                    }
+                    confirmExternalPayment();
                     return;
                 } catch (_) {}
             }
@@ -2340,6 +2462,9 @@
             const tonDeepLink = `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
             const tonkeeperWebLink = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
 
+            pendingExternalPayment = true;
+            updateVerifyUI();
+
             triggerTransferLink(tonDeepLink);
             setTimeout(() => {
                 if (document.visibilityState === 'visible') {
@@ -2347,10 +2472,6 @@
                     statusEl.textContent = t.verifyFallbackMsg;
                 }
             }, 450);
-
-            isVerified = true;
-            localStorage.setItem('puls_verified_009', '1');
-            updateVerifyUI();
         }
 
         function getReferralUrl() {

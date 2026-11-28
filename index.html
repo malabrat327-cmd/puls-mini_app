@@ -2075,6 +2075,64 @@
             color: #ffb3c1;
         }
 
+        /* Экран поиска реального онлайн-игрока в PVP */
+        .pvp-searching-box {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            padding: 16px 14px;
+            border-radius: 14px;
+            background: rgba(7, 36, 17, 0.92);
+            border: 1.5px solid #3df76a;
+            box-shadow: 0 0 18px rgba(41, 232, 87, 0.45);
+            text-align: center;
+        }
+
+        .pvp-searching-box.active {
+            display: flex;
+        }
+
+        .pvp-search-spinner {
+            width: 28px;
+            height: 28px;
+            border-radius: 50%;
+            border: 3px solid rgba(158, 255, 181, 0.25);
+            border-top-color: #48f572;
+            animation: pvpSpin 0.85s linear infinite;
+        }
+
+        @keyframes pvpSpin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pvp-search-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 12.5px;
+            color: #7dff9e;
+            letter-spacing: 0.4px;
+        }
+
+        .pvp-search-sub {
+            font-size: 11px;
+            color: #c8ffd6;
+            line-height: 1.38;
+        }
+
+        .pvp-cancel-search-btn {
+            width: 100%;
+            padding: 9px 12px;
+            border-radius: 11px;
+            border: 1px solid rgba(255, 92, 122, 0.9);
+            background: linear-gradient(180deg, rgba(84, 10, 26, 0.95), rgba(28, 3, 10, 0.98));
+            color: #ffe2e8;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+        }
+
         /* Модальное окно требования верификации для участия в играх */
         .game-verify-gate-modal {
             position: fixed;
@@ -2497,6 +2555,13 @@
                         </div>
                     </div>
 
+                    <div id="pvp-searching-box" class="pvp-searching-box" role="status" aria-live="polite">
+                        <div class="pvp-search-spinner" aria-hidden="true"></div>
+                        <div id="pvp-search-title" class="pvp-search-title">SEARCHING FOR REAL ONLINE PLAYER...</div>
+                        <div id="pvp-search-sub" class="pvp-search-sub">PVP is only available against a real online player. Waiting until a second player joins...</div>
+                        <button type="button" id="pvp-cancel-search-btn" class="pvp-cancel-search-btn" onclick="exitPvpMode()">EXIT PVP</button>
+                    </div>
+
                     <div id="game-coming-soon-box" class="game-coming-soon-box">New games coming soon</div>
 
                     <div id="snowball-arena-wrap" class="snowball-arena-wrap">
@@ -2588,6 +2653,9 @@
                 snowballDesc: 'Tap or click on the arena to throw snowballs at the moving snowman bot or live PVP opponent and dodge incoming snowballs.',
                 snowballPlayBotBtn: 'PLAY VS BOT',
                 snowballPlayPvpBtn: 'PVP LIVE ONLINE',
+                pvpSearchTitle: 'SEARCHING FOR REAL ONLINE PLAYER...',
+                pvpSearchSub: (sec) => `PVP works only with a real online player. Searching until a second player joins (${sec}s)...`,
+                pvpExitBtn: 'EXIT PVP',
                 gameComingSoon: 'New games coming soon',
                 gameVerifyGateTitle: 'VERIFICATION REQUIRED',
                 gameVerifyGateMsg: 'To participate, pass verification',
@@ -2647,6 +2715,9 @@
                 snowballDesc: 'Нажимайте по полю, чтобы кидать снежки в снеговика-бота или живого игрока в PVP онлайн и уворачиваться.',
                 snowballPlayBotBtn: 'ИГРАТЬ С КОМПЬЮТЕРОМ',
                 snowballPlayPvpBtn: 'PVP ОНЛАЙН С ИГРОКАМИ',
+                pvpSearchTitle: 'ПОИСК РЕАЛЬНОГО ОНЛАЙН-ИГРОКА...',
+                pvpSearchSub: (sec) => `В PVP можно сыграть только с реальным пользователем. Ищем второго игрока (${sec}с)...`,
+                pvpExitBtn: 'ВЫЙТИ ИЗ PVP',
                 gameComingSoon: 'Новые игры скоро',
                 gameVerifyGateTitle: 'ТРЕБУЕТСЯ ВЕРИФИКАЦИЯ',
                 gameVerifyGateMsg: 'Для участия пройди верификацию',
@@ -3503,7 +3574,11 @@
                 openGameVerifyGateModal();
                 return;
             }
-            startSnowballMatch(mode);
+            if (mode === 'pvp') {
+                beginPvpSearch();
+                return;
+            }
+            startSnowballMatch('bot');
         }
 
         // Общая переписка LIVE CHAT для всех участников
@@ -3663,14 +3738,17 @@
                 const latest = Number(localStorage.getItem('puls_players_count') || '0');
                 playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
                 refreshUI(userClicks > 0);
+            } else if (ev.key === PVP_PRESENCE_KEY && pvpSearchState.searching) {
+                checkPvpMatchFound();
             }
         });
 
-        // Игра: Метание снежков в снеговиков (против компьютера или PVP онлайн с живыми игроками, +20 PULS за победу)
+        // Игра: Метание снежков в снеговиков (против компьютера или PVP онлайн ТОЛЬКО с реальными игроками)
         const snowballCanvas = document.getElementById('snowball-game-canvas');
         const snowballCtx = snowballCanvas?.getContext('2d');
         const pvpChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_snowball_pvp_channel') : null;
         const PVP_PRESENCE_KEY = 'puls_pvp_live_players_v1';
+        const PVP_ONLINE_MAX_AGE_MS = 15000;
 
         const loadedAvatarCache = new Map();
         function getLoadedAvatarImage(url) {
@@ -3696,10 +3774,16 @@
             getLoadedAvatarImage(userPhotoUrl);
         }
 
+        const pvpSearchState = {
+            searching: false,
+            startedAtMs: 0,
+            pollTimerId: null
+        };
+
         const snowballGame = {
             mode: 'bot',
             matchId: '',
-            oppNick: '@frost_duelist',
+            oppNick: '',
             oppPhotoUrl: '',
             running: false,
             finished: false,
@@ -3724,19 +3808,36 @@
             statusKey: 'hintBot'
         };
 
-        function registerPvpPresence() {
+        function isRealOnlinePlayer(playerKey, entry, now = Date.now()) {
+            if (!playerKey || playerKey === userKey) return false;
+            const lowerKey = String(playerKey).toLowerCase();
+            if (lowerKey === 'guest' || lowerKey === '@guest' || lowerKey === 'bot' || lowerKey === 'system') {
+                return false;
+            }
+            const nick = String(entry?.nick || '').trim();
+            if (!isRealInviter(nick)) return false;
+            const ts = Number(entry?.ts || 0);
+            if (!Number.isFinite(ts) || now - ts > PVP_ONLINE_MAX_AGE_MS) {
+                return false;
+            }
+            return Boolean(entry?.searchingPvp);
+        }
+
+        function registerPvpPresence(searchingPvp = false) {
+            if (!isRealInviter(userNick) || userKey === 'guest') return;
             try {
                 const raw = localStorage.getItem(PVP_PRESENCE_KEY);
                 const map = raw ? JSON.parse(raw) : {};
                 const now = Date.now();
                 for (const [k, v] of Object.entries(map)) {
-                    if (!v || now - Number(v.ts || 0) > 25000) {
+                    if (!v || now - Number(v.ts || 0) > PVP_ONLINE_MAX_AGE_MS) {
                         delete map[k];
                     }
                 }
                 map[userKey] = {
                     nick: userNick,
                     photoUrl: userPhotoUrl || '',
+                    searchingPvp: Boolean(searchingPvp),
                     ts: now
                 };
                 localStorage.setItem(PVP_PRESENCE_KEY, JSON.stringify(map));
@@ -3746,54 +3847,153 @@
                         playerKey: userKey,
                         nick: userNick,
                         photoUrl: userPhotoUrl || '',
+                        searchingPvp: Boolean(searchingPvp),
                         ts: now
                     });
                 }
             } catch (_) {}
         }
 
-        function findLivePvpOpponent() {
-            registerPvpPresence();
+        function findRealLivePvpOpponent() {
+            registerPvpPresence(pvpSearchState.searching);
             try {
                 const raw = localStorage.getItem(PVP_PRESENCE_KEY);
                 const map = raw ? JSON.parse(raw) : {};
                 const now = Date.now();
                 const candidates = Object.entries(map)
-                    .filter(([k, v]) => k !== userKey && v && now - Number(v.ts || 0) <= 25000)
-                    .map(([, v]) => ({
-                        nick: v.nick || '@puls_player',
+                    .filter(([k, v]) => isRealOnlinePlayer(k, v, now))
+                    .map(([k, v]) => ({
+                        playerKey: k,
+                        nick: v.nick,
                         photoUrl: v.photoUrl || ''
                     }));
                 if (candidates.length > 0) {
-                    return candidates[Math.floor(Math.random() * candidates.length)];
+                    return candidates[0];
                 }
             } catch (_) {}
+            return null;
+        }
 
-            return { nick: 'BOT', photoUrl: '' };
+        function stopPvpSearchLoop() {
+            pvpSearchState.searching = false;
+            if (pvpSearchState.pollTimerId) {
+                clearInterval(pvpSearchState.pollTimerId);
+                pvpSearchState.pollTimerId = null;
+            }
+            document.getElementById('pvp-searching-box')?.classList.remove('active');
+            registerPvpPresence(false);
+        }
+
+        function exitPvpMode() {
+            stopPvpSearchLoop();
+            stopSnowballLoop();
+            document.getElementById('snowball-arena-wrap').classList.remove('active');
+            document.getElementById('game-catalog-view').style.display = 'flex';
+            document.getElementById('game-coming-soon-box').style.display = 'block';
+            updateGameUI();
+        }
+
+        function checkPvpMatchFound() {
+            if (!pvpSearchState.searching) return;
+            const opp = findRealLivePvpOpponent();
+            if (!opp) {
+                updateGameUI();
+                return;
+            }
+
+            const matchId = `pvp_${[userKey, opp.playerKey].sort().join('__')}_${Math.floor(pvpSearchState.startedAtMs / 10000)}`;
+            stopPvpSearchLoop();
+
+            if (pvpChannel) {
+                try {
+                    pvpChannel.postMessage({
+                        type: 'match_found',
+                        fromKey: userKey,
+                        fromNick: userNick,
+                        fromPhotoUrl: userPhotoUrl || '',
+                        toKey: opp.playerKey,
+                        matchId
+                    });
+                } catch (_) {}
+            }
+
+            startSnowballMatch('pvp', opp, matchId);
+        }
+
+        function beginPvpSearch() {
+            if (!isVerified) {
+                openGameVerifyGateModal();
+                return;
+            }
+
+            const attState = loadAttemptsState();
+            if (attState.attempts <= 0) {
+                snowballGame.statusKey = 'noAttempts';
+                updateGameUI();
+                return;
+            }
+
+            stopSnowballLoop();
+            stopPvpSearchLoop();
+
+            document.getElementById('game-catalog-view').style.display = 'none';
+            document.getElementById('game-coming-soon-box').style.display = 'none';
+            document.getElementById('snowball-arena-wrap').classList.remove('active');
+            document.getElementById('pvp-searching-box').classList.add('active');
+
+            pvpSearchState.searching = true;
+            pvpSearchState.startedAtMs = Date.now();
+            registerPvpPresence(true);
+            updateGameUI();
+
+            checkPvpMatchFound();
+            if (!pvpSearchState.searching) return;
+
+            pvpSearchState.pollTimerId = setInterval(() => {
+                checkPvpMatchFound();
+            }, 900);
         }
 
         if (pvpChannel) {
             pvpChannel.onmessage = (ev) => {
                 const data = ev.data;
-                if (!data) return;
-                if (data.type === 'presence' && data.playerKey && data.playerKey !== userKey) {
+                if (!data || data.playerKey === userKey || data.fromKey === userKey) return;
+
+                if (data.type === 'presence') {
                     try {
                         const raw = localStorage.getItem(PVP_PRESENCE_KEY);
                         const map = raw ? JSON.parse(raw) : {};
                         map[data.playerKey] = {
-                            nick: data.nick || '@puls_player',
+                            nick: data.nick || '',
                             photoUrl: data.photoUrl || '',
+                            searchingPvp: Boolean(data.searchingPvp),
                             ts: Date.now()
                         };
                         localStorage.setItem(PVP_PRESENCE_KEY, JSON.stringify(map));
                     } catch (_) {}
+                    if (pvpSearchState.searching) {
+                        checkPvpMatchFound();
+                    }
                     return;
                 }
+
+                if (data.type === 'match_found' && data.toKey === userKey && pvpSearchState.searching) {
+                    const opp = {
+                        playerKey: data.fromKey,
+                        nick: data.fromNick,
+                        photoUrl: data.fromPhotoUrl || ''
+                    };
+                    if (isRealOnlinePlayer(opp.playerKey, { nick: opp.nick, searchingPvp: true, ts: Date.now() })) {
+                        stopPvpSearchLoop();
+                        startSnowballMatch('pvp', opp, data.matchId || '');
+                    }
+                    return;
+                }
+
                 if (
                     snowballGame.mode === 'pvp' &&
                     snowballGame.running &&
                     !snowballGame.finished &&
-                    data.playerKey !== userKey &&
                     data.type === 'throw'
                 ) {
                     const sx = snowballGame.botX - 16;
@@ -3816,8 +4016,8 @@
             };
         }
 
-        registerPvpPresence();
-        setInterval(registerPvpPresence, 8000);
+        registerPvpPresence(false);
+        setInterval(() => registerPvpPresence(pvpSearchState.searching), 5000);
 
         function updateSnowballHud() {
             const t = texts[currentLang] || texts.en;
@@ -3878,6 +4078,11 @@
             botBtn.disabled = !hasAttempts;
             pvpBtn.disabled = !hasAttempts;
 
+            const secSearching = Math.max(1, Math.floor((Date.now() - (pvpSearchState.startedAtMs || Date.now())) / 1000));
+            document.getElementById('pvp-search-title').textContent = t.pvpSearchTitle;
+            document.getElementById('pvp-search-sub').textContent = t.pvpSearchSub(secSearching);
+            document.getElementById('pvp-cancel-search-btn').textContent = t.pvpExitBtn;
+
             document.getElementById('game-coming-soon-box').textContent = t.gameComingSoon;
             document.getElementById('game-verify-gate-title').textContent = t.gameVerifyGateTitle;
             document.getElementById('game-verify-gate-msg').textContent = t.gameVerifyGateMsg;
@@ -3894,7 +4099,7 @@
         }, 1000);
 
         function openGameModal() {
-            registerPvpPresence();
+            registerPvpPresence(false);
             updateGameUI();
             document.getElementById('game-modal').classList.add('open');
             if (tg?.HapticFeedback) {
@@ -3911,6 +4116,7 @@
         }
 
         function closeGameModal() {
+            stopPvpSearchLoop();
             stopSnowballLoop();
             document.getElementById('game-modal').classList.remove('open');
         }
@@ -3922,6 +4128,7 @@
         }
 
         function backToGameCatalog() {
+            stopPvpSearchLoop();
             stopSnowballLoop();
             document.getElementById('snowball-arena-wrap').classList.remove('active');
             document.getElementById('game-catalog-view').style.display = 'flex';
@@ -4277,14 +4484,19 @@
             snowballGame.rafId = requestAnimationFrame(stepSnowballFrame);
         }
 
-        function startSnowballMatch(mode = 'bot') {
+        function startSnowballMatch(mode = 'bot', pvpOpponent = null, matchId = '') {
             if (!isVerified) {
                 openGameVerifyGateModal();
                 return;
             }
 
+            if (mode === 'pvp' && (!pvpOpponent || !pvpOpponent.nick)) {
+                beginPvpSearch();
+                return;
+            }
+
             stopSnowballLoop();
-            registerPvpPresence();
+            registerPvpPresence(false);
 
             const consumed = consumeGameAttempt();
             if (!consumed) {
@@ -4293,17 +4505,17 @@
                 return;
             }
 
+            document.getElementById('pvp-searching-box').classList.remove('active');
             document.getElementById('game-catalog-view').style.display = 'none';
             document.getElementById('game-coming-soon-box').style.display = 'none';
             document.getElementById('snowball-arena-wrap').classList.add('active');
 
             snowballGame.mode = mode === 'pvp' ? 'pvp' : 'bot';
-            snowballGame.matchId = `match_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+            snowballGame.matchId = matchId || `match_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
             if (snowballGame.mode === 'pvp') {
-                const opp = findLivePvpOpponent();
-                snowballGame.oppNick = opp.nick;
-                snowballGame.oppPhotoUrl = opp.photoUrl;
-                if (opp.photoUrl) getLoadedAvatarImage(opp.photoUrl);
+                snowballGame.oppNick = pvpOpponent.nick;
+                snowballGame.oppPhotoUrl = pvpOpponent.photoUrl || '';
+                if (pvpOpponent.photoUrl) getLoadedAvatarImage(pvpOpponent.photoUrl);
             } else {
                 snowballGame.oppNick = 'BOT';
                 snowballGame.oppPhotoUrl = '';

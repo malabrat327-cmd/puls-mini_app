@@ -785,7 +785,7 @@
             color: #ff9eb0;
         }
 
-        /* Реферальная ссылка прямо под надписью PULS NETWORK с бегущим по кругу импульсом */
+        /* Реферальная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке */
         .referral-footer-bar {
             position: absolute;
             top: 89.2%;
@@ -1721,7 +1721,7 @@
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
                 verifyWalletPromptMsg: 'Transfer request opened (0.09 GRAM). Confirm in wallet.',
-                verifyTgWalletMsg: 'Opened Telegram Wallet (@wallet). Send 0.09 GRAM, then tap confirm below.',
+                verifyTgWalletMsg: 'Opened @wallet & copied address. Send 0.09 GRAM, then tap confirm below.',
                 verifyFallbackMsg: 'Opened transfer link for 0.09 GRAM. Confirm in Tonkeeper and tap confirm below.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
@@ -1753,7 +1753,7 @@
                 verifyPaidBtn: 'VERIFIED ✓',
                 verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
                 verifyWalletPromptMsg: 'Открыт запрос перевода на 0.09 GRAM. Подтвердите в кошельке.',
-                verifyTgWalletMsg: 'Открыт Telegram Wallet (@wallet). Отправьте 0.09 GRAM и нажмите подтверждение ниже.',
+                verifyTgWalletMsg: 'Открыт @wallet и скопирован адрес. Отправьте 0.09 GRAM и нажмите подтверждение ниже.',
                 verifyFallbackMsg: 'Запущен перевод 0.09 GRAM. Подтвердите в Tonkeeper и нажмите кнопку ниже.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
@@ -2397,38 +2397,45 @@
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
             }
 
+            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
+
             const client = initTonConnect();
-            if (client?.connected && client.wallet?.device?.appName?.toLowerCase().includes('wallet')) {
-                try {
-                    await client.sendTransaction({
-                        validUntil: Math.floor(Date.now() / 1000) + 300,
-                        messages: [
-                            {
-                                address: VERIFY_RECIPIENT_ADDRESS,
-                                amount: VERIFY_AMOUNT_NANO
-                            }
-                        ]
-                    });
-                    confirmExternalPayment();
-                    return;
-                } catch (_) {}
+            if (client) {
+                if (client.connected) {
+                    try {
+                        await client.sendTransaction({
+                            validUntil: Math.floor(Date.now() / 1000) + 300,
+                            messages: [
+                                {
+                                    address: VERIFY_RECIPIENT_ADDRESS,
+                                    amount: VERIFY_AMOUNT_NANO
+                                }
+                            ]
+                        });
+                        confirmExternalPayment();
+                        return;
+                    } catch (_) {}
+                }
             }
 
-            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
-            const tgWalletMiniAppUrl = `https://t.me/wallet?startattach=ton_transfer_${VERIFY_RECIPIENT_ADDRESS}_${VERIFY_AMOUNT_NANO}`;
-
             pendingExternalPayment = true;
-            statusEl.textContent = t.verifyTgWalletMsg;
+            statusEl.textContent = `${t.verifyTgWalletMsg} (${VERIFY_RECIPIENT_ADDRESS})`;
             updateVerifyUI();
 
             try {
                 if (tg?.openTelegramLink) {
-                    tg.openTelegramLink(tgWalletMiniAppUrl);
+                    tg.openTelegramLink('https://t.me/wallet');
                     return;
                 }
             } catch (_) {}
 
-            triggerTransferLink(tgWalletMiniAppUrl);
+            try {
+                window.open('https://t.me/wallet', '_blank', 'noopener,noreferrer');
+            } catch (_) {
+                if (client?.openModal) {
+                    client.openModal();
+                }
+            }
         }
 
         // Оплата через Tonkeeper (оставлено без изменений)

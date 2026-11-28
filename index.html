@@ -253,7 +253,7 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD: верхний ряд и нижний ряд с кубком под юзернеймом напротив LIVE CHAT */
+        /* Верхний HUD */
         .top-hud {
             position: absolute;
             top: 2.3%;
@@ -536,6 +536,50 @@
         }
 
         .live-chat-btn:active {
+            transform: translateX(-50%) scale(0.93);
+        }
+
+        /* Кнопка GAME прямо под кнопкой LIVE CHAT */
+        .game-hub-btn {
+            position: absolute;
+            top: calc(100% + 69px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 24px;
+            border-radius: 8px;
+            border: 1.5px solid #ff4d70;
+            background: linear-gradient(165deg, rgba(95, 10, 32, 0.98), rgba(26, 3, 10, 0.99));
+            color: #ffd6de;
+            font-family: 'Russo One', sans-serif;
+            font-size: 8.2px;
+            line-height: 1;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow:
+                0 0 14px rgba(255, 38, 79, 0.78),
+                inset 0 0 7px rgba(255, 92, 122, 0.35);
+            text-shadow: 0 0 6px rgba(255, 77, 112, 0.8);
+            transition: transform 0.14s ease, box-shadow 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .game-hub-btn .border-runner {
+            inset: -2px;
+            border-radius: 9px;
+            padding: 2px;
+            filter: drop-shadow(0 0 8px rgba(255, 43, 82, 0.95));
+        }
+
+        .game-hub-btn span:not(.border-runner) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .game-hub-btn:active {
             transform: translateX(-50%) scale(0.93);
         }
 
@@ -1486,6 +1530,285 @@
             box-shadow: 0 0 12px rgba(41, 232, 87, 0.6);
             flex-shrink: 0;
         }
+
+        /* Вкладка / модальное окно GAME и игра Метание снежков в снеговиков */
+        .game-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 58;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        .game-modal.open {
+            display: flex;
+        }
+
+        .game-card {
+            position: relative;
+            width: 100%;
+            max-width: 395px;
+            max-height: 86dvh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1b040c, #080104);
+            border: 1px solid rgba(255, 45, 85, 0.86);
+            box-shadow: 0 0 30px rgba(255, 18, 60, 0.58);
+            overflow: visible;
+        }
+
+        .game-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.5) 300deg,
+                #ff2b52 332deg,
+                #ffb3c1 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .game-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-height: 86dvh;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .game-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(255, 42, 82, 0.35);
+            background: rgba(28, 4, 13, 0.88);
+        }
+
+        .game-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13.5px;
+            color: #ff476a;
+            letter-spacing: 0.4px;
+        }
+
+        .game-balance-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 9px;
+            border-radius: 999px;
+            background: rgba(12, 48, 22, 0.9);
+            border: 1px solid rgba(61, 247, 106, 0.8);
+            color: #7dff9e;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10.5px;
+            white-space: nowrap;
+        }
+
+        .game-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
+            color: #ffe2e8;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .game-body {
+            padding: 13px 14px 15px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 11px;
+        }
+
+        .game-banner-slogan {
+            padding: 10px 12px;
+            border-radius: 12px;
+            background: linear-gradient(125deg, rgba(66, 4, 18, 0.92), rgba(24, 4, 11, 0.95));
+            border: 1px solid rgba(255, 102, 132, 0.75);
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            color: #ffe5ea;
+            line-height: 1.35;
+            box-shadow: 0 0 14px rgba(255, 26, 66, 0.32);
+        }
+
+        .game-item-card {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(22, 4, 11, 0.82);
+            border: 1px solid rgba(255, 42, 82, 0.45);
+        }
+
+        .game-item-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .game-item-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            color: #ffffff;
+        }
+
+        .game-reward-tag {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(12, 48, 22, 0.92);
+            border: 1px solid #29e857;
+            color: #7dff9e;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .game-item-desc {
+            font-size: 11.5px;
+            color: #ffd6de;
+            line-height: 1.4;
+        }
+
+        .game-launch-btn {
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid #ff5c7a;
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 12px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(255, 38, 79, 0.55);
+        }
+
+        .game-launch-btn:active {
+            transform: scale(0.98);
+        }
+
+        .snowball-arena-wrap {
+            display: none;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .snowball-arena-wrap.active {
+            display: flex;
+        }
+
+        .snowball-hud-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(14, 2, 7, 0.92);
+            border: 1px solid rgba(255, 42, 82, 0.45);
+            font-size: 11px;
+            font-weight: 800;
+        }
+
+        .snowball-hp-pair {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hp-you { color: #7dff9e; }
+        .hp-bot { color: #ff7b93; }
+        .timer-round { color: #ffd166; font-family: 'Russo One', sans-serif; }
+
+        #snowball-game-canvas {
+            width: 100%;
+            height: 245px;
+            border-radius: 14px;
+            border: 1px solid rgba(255, 58, 96, 0.72);
+            background: linear-gradient(180deg, #1b0612 0%, #0d0309 58%, #24101c 100%);
+            touch-action: none;
+            cursor: crosshair;
+            display: block;
+        }
+
+        .snowball-status-line {
+            min-height: 18px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 800;
+            color: #ffe5ea;
+        }
+
+        .snowball-status-line.win {
+            color: #48f572;
+        }
+
+        .snowball-status-line.lose {
+            color: #ff6b86;
+        }
+
+        .snowball-controls-row {
+            display: flex;
+            gap: 8px;
+        }
+
+        .snowball-secondary-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 68, 106, 0.75);
+            background: rgba(24, 4, 11, 0.92);
+            color: #ffe2e8;
+            font-size: 10.5px;
+            font-weight: 800;
+            cursor: pointer;
+        }
+
+        .snowball-primary-btn {
+            flex: 1;
+            padding: 8px 10px;
+            border-radius: 10px;
+            border: 1px solid #6bff8e;
+            background: linear-gradient(180deg, #29e857, #11822d);
+            color: #031508;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10.5px;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -1513,7 +1836,7 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Верхний HUD: юзернейм, звук, Verify, RU | EN на одной линии; увеличенный кубок под юзернеймом напротив LIVE CHAT -->
+        <!-- Верхний HUD -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -1545,6 +1868,11 @@
                         <span class="border-runner-green" aria-hidden="true"></span>
                         <span>LIVE</span>
                         <span>CHAT</span>
+                    </button>
+
+                    <button type="button" id="game-hub-btn" class="game-hub-btn" onclick="openGameModal()" aria-label="Game">
+                        <span class="border-runner" aria-hidden="true"></span>
+                        <span>GAME</span>
                     </button>
                 </div>
             </div>
@@ -1578,7 +1906,7 @@
             <span id="joined-count-val" class="shimmer-num joined-count-num">0</span>
         </div>
 
-        <!-- Нижняя кнопка присоединения (максимум 3 нажатия на один юзернейм; плашка исчезает через 2 секунды) -->
+        <!-- Нижняя кнопка присоединения -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
@@ -1635,7 +1963,7 @@
         </div>
     </div>
 
-    <!-- Вкладка LIVE CHAT: единая общая переписка всех участников -->
+    <!-- Вкладка LIVE CHAT -->
     <div id="live-chat-modal" class="chat-modal" role="dialog" aria-modal="true" onclick="handleLiveChatBackdropClick(event)">
         <div class="chat-card">
             <span class="chat-border-runner" aria-hidden="true"></span>
@@ -1659,12 +1987,57 @@
         </div>
     </div>
 
+    <!-- Вкладка GAME -->
+    <div id="game-modal" class="game-modal" role="dialog" aria-modal="true" onclick="handleGameBackdropClick(event)">
+        <div class="game-card">
+            <span class="game-border-runner" aria-hidden="true"></span>
+            <div class="game-inner">
+                <div class="game-header">
+                    <div id="game-modal-title" class="game-title">GAME</div>
+                    <div id="game-puls-balance" class="game-balance-pill">0 PULS</div>
+                    <button type="button" class="game-close-btn" onclick="closeGameModal()" aria-label="Close">✕</button>
+                </div>
+                <div class="game-body">
+                    <div id="game-banner-slogan" class="game-banner-slogan">Play and collect extra tokens</div>
+
+                    <div id="game-catalog-view" class="game-item-card">
+                        <div class="game-item-top">
+                            <span id="game-snowball-title" class="game-item-name">Snowball vs Snowmen</span>
+                            <span id="game-snowball-reward" class="game-reward-tag">+20 PULS</span>
+                        </div>
+                        <div id="game-snowball-desc" class="game-item-desc">
+                            Tap or click on the arena to throw snowballs with gravity at the moving snowman bot and dodge incoming snowballs.
+                        </div>
+                        <button type="button" id="game-start-btn" class="game-launch-btn" onclick="startSnowballMatch()">PLAY VS BOT</button>
+                    </div>
+
+                    <div id="snowball-arena-wrap" class="snowball-arena-wrap">
+                        <div class="snowball-hud-bar">
+                            <div class="snowball-hp-pair">
+                                <span id="hud-you-hp" class="hp-you">YOU: 100</span>
+                                <span id="hud-bot-hp" class="hp-bot">BOT: 100</span>
+                            </div>
+                            <span id="hud-round-time" class="timer-round">30s</span>
+                        </div>
+                        <canvas id="snowball-game-canvas" width="360" height="245"></canvas>
+                        <div id="snowball-status-line" class="snowball-status-line">Tap or click on the field to aim and throw!</div>
+                        <div class="snowball-controls-row">
+                            <button type="button" id="snowball-restart-btn" class="snowball-primary-btn" onclick="startSnowballMatch()">RESTART</button>
+                            <button type="button" id="snowball-back-btn" class="snowball-secondary-btn" onclick="backToGameCatalog()">GAMES</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         const MAX_CLICKS_PER_USER = 3;
         const LEADERBOARD_SIZE = 50;
         const VERIFY_RECIPIENT_ADDRESS = 'UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne';
         const VERIFY_AMOUNT_GRAM = '0.09';
-        const VERIFY_AMOUNT_NANO = '90000000'; // 0.09 * 10^9
+        const VERIFY_AMOUNT_NANO = '90000000';
+        const SNOWBALL_WIN_REWARD_PULS = 20;
 
         const texts = {
             en: {
@@ -1691,7 +2064,22 @@
                 chatSub: 'Shared PULS Chat',
                 chatInitialMsg: 'Welcome to the shared PULS chat. All messages appear in one common feed.',
                 chatPlaceholder: 'Write a message...',
-                chatSend: 'SEND'
+                chatSend: 'SEND',
+                gameTitle: 'GAME',
+                gameBalance: (bal) => `${bal} PULS`,
+                gameSlogan: 'Play and collect extra tokens',
+                snowballTitle: 'Snowball vs Snowmen',
+                snowballReward: `+${SNOWBALL_WIN_REWARD_PULS} PULS`,
+                snowballDesc: 'Tap or click on the arena to throw snowballs at the moving snowman bot and dodge its throws.',
+                snowballPlayBtn: 'PLAY VS BOT',
+                snowballRestartBtn: 'PLAY AGAIN',
+                snowballBackBtn: 'ALL GAMES',
+                hudYouHp: (hp) => `YOU: ${hp}`,
+                hudBotHp: (hp) => `BOT: ${hp}`,
+                hudTime: (sec) => `${sec}s`,
+                snowballHint: 'Tap or click on the arena to throw a snowball!',
+                snowballWin: (reward) => `Victory! You earned +${reward} PULS!`,
+                snowballLose: 'Bot snowman won the round. Try again!'
             },
             ru: {
                 loadingCore: 'Загрузка ядра PULS...',
@@ -1717,7 +2105,22 @@
                 chatSub: 'Общий чат PULS',
                 chatInitialMsg: 'Добро пожаловать в общий чат PULS. Здесь видна общая переписка всех участников.',
                 chatPlaceholder: 'Напишите сообщение...',
-                chatSend: 'ОТПРАВИТЬ'
+                chatSend: 'ОТПРАВИТЬ',
+                gameTitle: 'GAME',
+                gameBalance: (bal) => `${bal} PULS`,
+                gameSlogan: 'Играй и собирай дополнительные токены',
+                snowballTitle: 'Снежки в снеговиков',
+                snowballReward: `+${SNOWBALL_WIN_REWARD_PULS} PULS`,
+                snowballDesc: 'Нажимайте по полю, чтобы кидать снежки по траектории в движущегося снеговика-бота и уворачиваться.',
+                snowballPlayBtn: 'ИГРАТЬ С КОМПЬЮТЕРОМ',
+                snowballRestartBtn: 'СЫГРАТЬ ЕЩЁ',
+                snowballBackBtn: 'К ИГРАМ',
+                hudYouHp: (hp) => `ВЫ: ${hp}`,
+                hudBotHp: (hp) => `БОТ: ${hp}`,
+                hudTime: (sec) => `${sec}с`,
+                snowballHint: 'Нажмите по полю, чтобы метнуть снежок!',
+                snowballWin: (reward) => `Победа! Начислено +${reward} монет PULS!`,
+                snowballLose: 'Снеговик-бот победил в этом раунде. Попробуйте снова!'
             }
         };
 
@@ -1871,6 +2274,54 @@
             triggerSingleThump(ctx, 0.19, 138, 48, 0.25, 0.14);
         }
 
+        // Звук попадания снежка (хруст снега + мягкий глухой удар)
+        function playSnowballHitSound() {
+            const ctx = ensureHeartbeatAudioCtx();
+            if (!ctx) return;
+
+            const t0 = ctx.currentTime;
+            const bufferSize = Math.floor(ctx.sampleRate * 0.14);
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < bufferSize; i++) {
+                const env = Math.pow(1 - i / bufferSize, 1.8);
+                data[i] = (Math.random() * 2 - 1) * env;
+            }
+
+            const noiseSource = ctx.createBufferSource();
+            noiseSource.buffer = noiseBuffer;
+
+            const bandpass = ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.setValueAtTime(1900, t0);
+            bandpass.frequency.exponentialRampToValueAtTime(620, t0 + 0.13);
+            bandpass.Q.setValueAtTime(1.4, t0);
+
+            const noiseGain = ctx.createGain();
+            noiseGain.gain.setValueAtTime(0.35, t0);
+            noiseGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.14);
+
+            noiseSource.connect(bandpass);
+            bandpass.connect(noiseGain);
+            noiseGain.connect(ctx.destination);
+            noiseSource.start(t0);
+            noiseSource.stop(t0 + 0.14);
+
+            const thudOsc = ctx.createOscillator();
+            const thudGain = ctx.createGain();
+            thudOsc.type = 'triangle';
+            thudOsc.frequency.setValueAtTime(175, t0);
+            thudOsc.frequency.exponentialRampToValueAtTime(55, t0 + 0.09);
+
+            thudGain.gain.setValueAtTime(0.24, t0);
+            thudGain.gain.exponentialRampToValueAtTime(0.001, t0 + 0.095);
+
+            thudOsc.connect(thudGain);
+            thudGain.connect(ctx.destination);
+            thudOsc.start(t0);
+            thudOsc.stop(t0 + 0.1);
+        }
+
         function toggleHeartbeatSound() {
             heartbeatEnabled = !heartbeatEnabled;
             localStorage.setItem('puls_sound_enabled', heartbeatEnabled ? '1' : '0');
@@ -2005,7 +2456,20 @@
             }
         }
 
-        // Общий список лидеров по приглашённым друзьям (виден всем без исключений + обновляется реальными приглашениями)
+        // Баланс монет PULS за победы в играх
+        function getPulsCoinsBalance() {
+            const val = Number(localStorage.getItem(`puls_coins_${userKey}`) || '0');
+            return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
+        }
+
+        function addPulsCoinsBalance(amount) {
+            const next = getPulsCoinsBalance() + Math.max(0, Math.floor(amount));
+            localStorage.setItem(`puls_coins_${userKey}`, String(next));
+            updateGameUI();
+            return next;
+        }
+
+        // Общий список лидеров по приглашённым друзьям
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
         const DEFAULT_TOP_50_LEADERS = [
             ['@alex_ton', 148], ['@crypto_whale', 132], ['@sol_master', 119], ['@marina_v', 107],
@@ -2337,6 +2801,425 @@
             }
         });
 
+        // Игра: Метание снежков в снеговиков (против компьютера, +20 PULS за победу)
+        const snowballCanvas = document.getElementById('snowball-game-canvas');
+        const snowballCtx = snowballCanvas?.getContext('2d');
+
+        const snowballGame = {
+            running: false,
+            finished: false,
+            won: false,
+            rewardGranted: false,
+            youHp: 100,
+            botHp: 100,
+            timeLeft: 30,
+            lastTickMs: 0,
+            rafId: null,
+            playerX: 48,
+            playerY: 145,
+            botX: 308,
+            botY: 135,
+            botDir: 1,
+            botThrowCooldown: 1.35,
+            playerThrowCooldown: 0,
+            hitFlashBot: 0,
+            hitFlashYou: 0,
+            snowballs: [],
+            particles: [],
+            statusKey: 'hint'
+        };
+
+        function updateSnowballHud() {
+            const t = texts[currentLang] || texts.en;
+            document.getElementById('hud-you-hp').textContent = t.hudYouHp(Math.max(0, snowballGame.youHp));
+            document.getElementById('hud-bot-hp').textContent = t.hudBotHp(Math.max(0, snowballGame.botHp));
+            document.getElementById('hud-round-time').textContent = t.hudTime(Math.max(0, Math.ceil(snowballGame.timeLeft)));
+
+            const statusEl = document.getElementById('snowball-status-line');
+            statusEl.classList.remove('win', 'lose');
+            if (snowballGame.statusKey === 'win') {
+                statusEl.classList.add('win');
+                statusEl.textContent = t.snowballWin(SNOWBALL_WIN_REWARD_PULS);
+            } else if (snowballGame.statusKey === 'lose') {
+                statusEl.classList.add('lose');
+                statusEl.textContent = t.snowballLose;
+            } else {
+                statusEl.textContent = t.snowballHint;
+            }
+        }
+
+        function updateGameUI() {
+            const t = texts[currentLang] || texts.en;
+            document.getElementById('game-modal-title').textContent = t.gameTitle;
+            document.getElementById('game-puls-balance').textContent = t.gameBalance(getPulsCoinsBalance());
+            document.getElementById('game-banner-slogan').textContent = t.gameSlogan;
+            document.getElementById('game-snowball-title').textContent = t.snowballTitle;
+            document.getElementById('game-snowball-reward').textContent = t.snowballReward;
+            document.getElementById('game-snowball-desc').textContent = t.snowballDesc;
+            document.getElementById('game-start-btn').textContent = t.snowballPlayBtn;
+            document.getElementById('snowball-restart-btn').textContent = t.snowballRestartBtn;
+            document.getElementById('snowball-back-btn').textContent = t.snowballBackBtn;
+            updateSnowballHud();
+        }
+
+        function openGameModal() {
+            updateGameUI();
+            document.getElementById('game-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function stopSnowballLoop() {
+            snowballGame.running = false;
+            if (snowballGame.rafId) {
+                cancelAnimationFrame(snowballGame.rafId);
+                snowballGame.rafId = null;
+            }
+        }
+
+        function closeGameModal() {
+            stopSnowballLoop();
+            document.getElementById('game-modal').classList.remove('open');
+        }
+
+        function handleGameBackdropClick(event) {
+            if (event.target.id === 'game-modal') {
+                closeGameModal();
+            }
+        }
+
+        function backToGameCatalog() {
+            stopSnowballLoop();
+            document.getElementById('snowball-arena-wrap').classList.remove('active');
+            document.getElementById('game-catalog-view').style.display = 'flex';
+            updateGameUI();
+        }
+
+        function spawnSnowBurst(x, y, color = '#ffffff') {
+            for (let i = 0; i < 12; i++) {
+                const angle = (Math.PI * 2 * i) / 12 + (Math.random() - 0.5) * 0.4;
+                const speed = 35 + Math.random() * 85;
+                snowballGame.particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed - 20,
+                    r: 2 + Math.random() * 2.5,
+                    life: 0.45 + Math.random() * 0.2,
+                    color
+                });
+            }
+        }
+
+        function finishSnowballMatch(won) {
+            if (snowballGame.finished) return;
+            snowballGame.finished = true;
+            snowballGame.won = won;
+            snowballGame.running = false;
+            snowballGame.statusKey = won ? 'win' : 'lose';
+
+            if (won && !snowballGame.rewardGranted) {
+                snowballGame.rewardGranted = true;
+                addPulsCoinsBalance(SNOWBALL_WIN_REWARD_PULS);
+                if (tg?.HapticFeedback) {
+                    try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
+                }
+            } else if (!won && tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+            }
+
+            updateSnowballHud();
+        }
+
+        function throwPlayerSnowballAt(targetX, targetY) {
+            if (!snowballGame.running || snowballGame.finished) return;
+            if (snowballGame.playerThrowCooldown > 0) return;
+
+            const sx = snowballGame.playerX + 16;
+            const sy = snowballGame.playerY - 12;
+            const flightTime = 0.56;
+            const gravity = 240;
+
+            const clampedX = Math.max(130, Math.min(snowballCanvas.width - 14, targetX));
+            const clampedY = Math.max(36, Math.min(snowballCanvas.height - 28, targetY));
+
+            const vx = (clampedX - sx) / flightTime;
+            const vy = (clampedY - sy - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+            snowballGame.snowballs.push({
+                from: 'player',
+                x: sx,
+                y: sy,
+                vx,
+                vy,
+                gravity,
+                r: 6
+            });
+            snowballGame.playerThrowCooldown = 0.28;
+
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.impactOccurred('light'); } catch (_) {}
+            }
+        }
+
+        function throwBotSnowball() {
+            const sx = snowballGame.botX - 16;
+            const sy = snowballGame.botY - 10;
+            const aimY = snowballGame.playerY + (Math.random() - 0.5) * 44;
+            const flightTime = 0.78;
+            const gravity = 210;
+
+            const vx = (snowballGame.playerX - sx) / flightTime;
+            const vy = (aimY - sy - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+            snowballGame.snowballs.push({
+                from: 'bot',
+                x: sx,
+                y: sy,
+                vx,
+                vy,
+                gravity,
+                r: 5.5
+            });
+        }
+
+        function drawSnowmanEntity(ctx, x, y, isBot, flashAlpha) {
+            ctx.save();
+            ctx.translate(x, y);
+
+            // Тень на снегу
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
+            ctx.beginPath();
+            ctx.ellipse(0, 26, 18, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Нижний шар снеговика
+            ctx.fillStyle = flashAlpha > 0 ? '#ff9eb0' : '#f4f8ff';
+            ctx.beginPath();
+            ctx.arc(0, 13, 14, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Верхний шар
+            ctx.beginPath();
+            ctx.arc(0, -5, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Шляпа или пулевой акцент PULS
+            if (isBot) {
+                ctx.fillStyle = '#ff264f';
+                ctx.fillRect(-10, -16, 20, 3);
+                ctx.fillRect(-7, -24, 14, 8);
+            } else {
+                ctx.fillStyle = '#29e857';
+                ctx.fillRect(-9, -15, 18, 3);
+                ctx.fillRect(-6, -22, 12, 7);
+            }
+
+            // Глаза и нос-морковка
+            ctx.fillStyle = '#111827';
+            const dir = isBot ? -1 : 1;
+            ctx.beginPath();
+            ctx.arc(dir * 3 - 2, -7, 1.6, 0, Math.PI * 2);
+            ctx.arc(dir * 3 + 3, -7, 1.6, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff7b29';
+            ctx.beginPath();
+            ctx.moveTo(dir * 4, -4);
+            ctx.lineTo(dir * 13, -2.5);
+            ctx.lineTo(dir * 4, -1);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function renderSnowballScene() {
+            if (!snowballCtx || !snowballCanvas) return;
+            const w = snowballCanvas.width;
+            const h = snowballCanvas.height;
+
+            snowballCtx.clearRect(0, 0, w, h);
+
+            // Сугроб / линия земли
+            snowballCtx.fillStyle = 'rgba(235, 245, 255, 0.14)';
+            snowballCtx.fillRect(0, h - 26, w, 26);
+
+            // Разделительная линия арены
+            snowballCtx.save();
+            snowballCtx.setLineDash([4, 5]);
+            snowballCtx.strokeStyle = 'rgba(255, 77, 112, 0.35)';
+            snowballCtx.beginPath();
+            snowballCtx.moveTo(w * 0.5, 16);
+            snowballCtx.lineTo(w * 0.5, h - 26);
+            snowballCtx.stroke();
+            snowballCtx.restore();
+
+            drawSnowmanEntity(snowballCtx, snowballGame.playerX, snowballGame.playerY, false, snowballGame.hitFlashYou);
+            drawSnowmanEntity(snowballCtx, snowballGame.botX, snowballGame.botY, true, snowballGame.hitFlashBot);
+
+            for (const sb of snowballGame.snowballs) {
+                snowballCtx.save();
+                snowballCtx.shadowColor = sb.from === 'player' ? 'rgba(72, 245, 114, 0.8)' : 'rgba(255, 56, 88, 0.8)';
+                snowballCtx.shadowBlur = 7;
+                snowballCtx.fillStyle = sb.from === 'player' ? '#ffffff' : '#ffd6de';
+                snowballCtx.beginPath();
+                snowballCtx.arc(sb.x, sb.y, sb.r, 0, Math.PI * 2);
+                snowballCtx.fill();
+                snowballCtx.restore();
+            }
+
+            for (const p of snowballGame.particles) {
+                snowballCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+                snowballCtx.fillStyle = p.color;
+                snowballCtx.beginPath();
+                snowballCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                snowballCtx.fill();
+            }
+            snowballCtx.globalAlpha = 1;
+        }
+
+        function stepSnowballFrame(now) {
+            if (!snowballGame.running) return;
+            const dt = Math.min(0.05, (now - snowballGame.lastTickMs) / 1000 || 0.016);
+            snowballGame.lastTickMs = now;
+
+            snowballGame.timeLeft = Math.max(0, snowballGame.timeLeft - dt);
+            snowballGame.playerThrowCooldown = Math.max(0, snowballGame.playerThrowCooldown - dt);
+            snowballGame.hitFlashBot = Math.max(0, snowballGame.hitFlashBot - dt);
+            snowballGame.hitFlashYou = Math.max(0, snowballGame.hitFlashYou - dt);
+
+            // Движение снеговика-бота вверх-вниз
+            const minY = 54;
+            const maxY = snowballCanvas.height - 46;
+            snowballGame.botY += snowballGame.botDir * 68 * dt;
+            if (snowballGame.botY >= maxY) {
+                snowballGame.botY = maxY;
+                snowballGame.botDir = -1;
+            } else if (snowballGame.botY <= minY) {
+                snowballGame.botY = minY;
+                snowballGame.botDir = 1;
+            }
+
+            // Плавный ответный бросок компьютера
+            snowballGame.botThrowCooldown -= dt;
+            if (snowballGame.botThrowCooldown <= 0) {
+                throwBotSnowball();
+                snowballGame.botThrowCooldown = 1.15 + Math.random() * 0.55;
+            }
+
+            // Обновление снежков и проверка попаданий
+            const nextBalls = [];
+            for (const sb of snowballGame.snowballs) {
+                sb.x += sb.vx * dt;
+                sb.y += sb.vy * dt;
+                sb.vy += sb.gravity * dt;
+
+                if (sb.from === 'player') {
+                    const dx = sb.x - snowballGame.botX;
+                    const dy = sb.y - (snowballGame.botY + 2);
+                    if (Math.hypot(dx, dy) <= 22) {
+                        snowballGame.botHp = Math.max(0, snowballGame.botHp - 20);
+                        snowballGame.hitFlashBot = 0.22;
+                        spawnSnowBurst(sb.x, sb.y, '#ffffff');
+                        playSnowballHitSound();
+                        updateSnowballHud();
+                        continue;
+                    }
+                } else {
+                    const dx = sb.x - snowballGame.playerX;
+                    const dy = sb.y - (snowballGame.playerY + 2);
+                    if (Math.hypot(dx, dy) <= 21) {
+                        snowballGame.youHp = Math.max(0, snowballGame.youHp - 15);
+                        snowballGame.hitFlashYou = 0.22;
+                        spawnSnowBurst(sb.x, sb.y, '#ffb3c1');
+                        playSnowballHitSound();
+                        updateSnowballHud();
+                        continue;
+                    }
+                }
+
+                if (sb.x >= -12 && sb.x <= snowballCanvas.width + 12 && sb.y <= snowballCanvas.height - 14) {
+                    nextBalls.push(sb);
+                }
+            }
+            snowballGame.snowballs = nextBalls;
+
+            // Частицы разлёта снега
+            const nextParticles = [];
+            for (const p of snowballGame.particles) {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 150 * dt;
+                p.life -= dt;
+                if (p.life > 0) nextParticles.push(p);
+            }
+            snowballGame.particles = nextParticles;
+
+            updateSnowballHud();
+            renderSnowballScene();
+
+            if (snowballGame.botHp <= 0) {
+                finishSnowballMatch(true);
+                return;
+            }
+            if (snowballGame.youHp <= 0) {
+                finishSnowballMatch(false);
+                return;
+            }
+            if (snowballGame.timeLeft <= 0) {
+                finishSnowballMatch(snowballGame.botHp < snowballGame.youHp);
+                return;
+            }
+
+            snowballGame.rafId = requestAnimationFrame(stepSnowballFrame);
+        }
+
+        function startSnowballMatch() {
+            stopSnowballLoop();
+            document.getElementById('game-catalog-view').style.display = 'none';
+            document.getElementById('snowball-arena-wrap').classList.add('active');
+
+            snowballGame.running = true;
+            snowballGame.finished = false;
+            snowballGame.won = false;
+            snowballGame.rewardGranted = false;
+            snowballGame.youHp = 100;
+            snowballGame.botHp = 100;
+            snowballGame.timeLeft = 30;
+            snowballGame.playerX = 48;
+            snowballGame.playerY = 135;
+            snowballGame.botX = snowballCanvas.width - 48;
+            snowballGame.botY = 125;
+            snowballGame.botDir = 1;
+            snowballGame.botThrowCooldown = 1.25;
+            snowballGame.playerThrowCooldown = 0;
+            snowballGame.hitFlashBot = 0;
+            snowballGame.hitFlashYou = 0;
+            snowballGame.snowballs = [];
+            snowballGame.particles = [];
+            snowballGame.statusKey = 'hint';
+            snowballGame.lastTickMs = performance.now();
+
+            updateGameUI();
+            renderSnowballScene();
+            snowballGame.rafId = requestAnimationFrame(stepSnowballFrame);
+        }
+
+        if (snowballCanvas) {
+            snowballCanvas.addEventListener('pointerdown', (event) => {
+                const rect = snowballCanvas.getBoundingClientRect();
+                const scaleX = snowballCanvas.width / Math.max(1, rect.width);
+                const scaleY = snowballCanvas.height / Math.max(1, rect.height);
+                const x = (event.clientX - rect.left) * scaleX;
+                const y = (event.clientY - rect.top) * scaleY;
+
+                snowballGame.playerY = Math.max(54, Math.min(snowballCanvas.height - 46, y));
+                throwPlayerSnowballAt(x, y);
+            });
+        }
+
         function triggerTransferLink(url) {
             try {
                 if (tg?.openLink) {
@@ -2484,6 +3367,7 @@
             updateVerifyUI();
             updateReferralUI();
             updateChatUI();
+            updateGameUI();
             if (!appFullyLoaded) {
                 setPreloaderProgress(
                     Number((document.getElementById('preloader-percent')?.textContent || '20').replace('%', '')) || 20,
@@ -2574,6 +3458,7 @@
         updateVerifyUI();
         updateReferralUI();
         updateChatUI();
+        updateGameUI();
         renderChatMessages();
         runInitialPreloader();
 

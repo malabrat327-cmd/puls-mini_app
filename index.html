@@ -2531,6 +2531,9 @@
         const SNOWBALL_WIN_REWARD_PULS = 20;
         const MAX_GAME_ATTEMPTS = 10;
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
+        // Опциональный серверный URL для общего счётчика JOIN PULS между всеми устройствами:
+        // GET возвращает { "playersCount": число } или { "count": число }, POST принимает { "playersCount": число, "delta": 1, "userKey": "..." }
+        const PULS_SHARED_STATE_ENDPOINT = window.PULS_SHARED_STATE_ENDPOINT || '';
 
         const texts = {
             en: {
@@ -2559,7 +2562,7 @@
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
                 lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
-                lbEmpty: 'No live inviters recorded yet.',
+                lbEmpty: 'No real users with referrals yet.',
                 chatSub: 'Shared PULS Chat',
                 chatInitialMsg: 'Welcome to the shared PULS chat. All messages appear in one common feed.',
                 chatPlaceholder: 'Write a message...',
@@ -2618,7 +2621,7 @@
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
                 lbInvitesUnit: (n) => `${n} др.`,
-                lbEmpty: 'Живых пригласителей с приглашениями пока нет.',
+                lbEmpty: 'Реальных пользователей с приглашениями пока нет.',
                 chatSub: 'Общий чат PULS',
                 chatInitialMsg: 'Добро пожаловать в общий чат PULS. Здесь видна общая переписка всех участников.',
                 chatPlaceholder: 'Напишите сообщение...',
@@ -3191,25 +3194,51 @@
             return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
-        // Общий список лидеров: только живые пригласители с приглашениями (виден всем)
+        // Общий список лидеров: строго реальные пользователи с рефералами (никаких ботов и моковых записей)
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
         const leaderboardChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_invites_channel') : null;
+
+        function isRealReferralNick(nick) {
+            const clean = String(nick || '').trim();
+            if (!clean || clean.toLowerCase() === '@guest' || clean.toLowerCase() === 'guest') {
+                return false;
+            }
+            if (/bot\b|_bot\b|bot_/i.test(clean)) {
+                return false;
+            }
+            return true;
+        }
 
         function loadInviteCountsMap() {
             try {
                 const raw = localStorage.getItem(INVITES_STORAGE_KEY);
                 const parsed = raw ? JSON.parse(raw) : {};
-                return parsed && typeof parsed === 'object' ? parsed : {};
+                if (!parsed || typeof parsed !== 'object') return {};
+                const cleaned = {};
+                for (const [nick, count] of Object.entries(parsed)) {
+                    const num = Number(count) || 0;
+                    if (isRealReferralNick(nick) && num > 0) {
+                        cleaned[nick] = Math.floor(num);
+                    }
+                }
+                return cleaned;
             } catch (_) {
                 return {};
             }
         }
 
         function saveInviteCountsMap(map, broadcast = true) {
-            localStorage.setItem(INVITES_STORAGE_KEY, JSON.stringify(map));
+            const cleaned = {};
+            for (const [nick, count] of Object.entries(map || {})) {
+                const num = Number(count) || 0;
+                if (isRealReferralNick(nick) && num > 0) {
+                    cleaned[nick] = Math.floor(num);
+                }
+            }
+            localStorage.setItem(INVITES_STORAGE_KEY, JSON.stringify(cleaned));
             if (broadcast && leaderboardChannel) {
                 try {
-                    leaderboardChannel.postMessage({ type: 'invites_sync', map });
+                    leaderboardChannel.postMessage({ type: 'invites_sync', map: cleaned });
                 } catch (_) {}
             }
         }
@@ -3219,7 +3248,8 @@
             const current = loadInviteCountsMap();
             let changed = false;
             for (const [nick, count] of Object.entries(incomingMap)) {
-                const num = Number(count) || 0;
+                const num = Math.floor(Number(count) || 0);
+                if (!isRealReferralNick(nick) || num <= 0) continue;
                 if ((Number(current[nick]) || 0) < num) {
                     current[nick] = num;
                     changed = true;
@@ -3249,7 +3279,7 @@
             const creditedFlagKey = `puls_ref_credited_${userKey}`;
             if (referredBy && referredBy !== 'guest' && !localStorage.getItem(creditedFlagKey)) {
                 const inviterNick = referredBy.startsWith('@') ? referredBy : `@${referredBy}`;
-                if (inviterNick.toLowerCase() !== userNick.toLowerCase()) {
+                if (isRealReferralNick(inviterNick) && inviterNick.toLowerCase() !== userNick.toLowerCase()) {
                     map[inviterNick] = (typeof map[inviterNick] === 'number' ? map[inviterNick] : 0) + 1;
                     localStorage.setItem(creditedFlagKey, '1');
                     changed = true;
@@ -3266,7 +3296,7 @@
             const map = ensureLeaderboardInitialized();
             return Object.entries(map)
                 .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
-                .filter((entry) => entry.nick && entry.nick !== '@guest' && entry.invites > 0)
+                .filter((entry) => isRealReferralNick(entry.nick) && entry.invites > 0)
                 .sort((a, b) => {
                     if (b.invites !== a.invites) return b.invites - a.invites;
                     if (a.nick === userNick) return -1;
@@ -3615,6 +3645,12 @@
             } else if (ev.key === INVITES_STORAGE_KEY) {
                 if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                     renderLeaderboard();
+                }
+            } else if (ev.key === 'puls_players_count') {
+                const remoteVal = Number(ev.newValue || '0');
+                if (Number.isFinite(remoteVal) && remoteVal > playersCount) {
+                    playersCount = Math.floor(remoteVal);
+                    refreshUI(userClicks > 0);
                 }
             } else if (ev.key === getAttemptsStorageKey()) {
                 updateGameUI();
@@ -4417,7 +4453,14 @@
             localStorage.setItem(`puls_clicks_${userKey}`, String(Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER)));
         }
 
+        const joinSharedChannel = typeof BroadcastChannel !== 'undefined'
+            ? new BroadcastChannel('puls_shared_join_channel')
+            : null;
+
         let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
+        if (!Number.isFinite(playersCount) || playersCount < 0) playersCount = 0;
+        playersCount = Math.floor(playersCount);
+
         let userClicks = getUserClicks();
         let flashTimeout = null;
 
@@ -4425,6 +4468,63 @@
         const badgeTextEl = document.getElementById('joined-badge-text');
         const countEl = document.getElementById('joined-count-val');
         const tickerTrack = document.getElementById('neon-ticker-track');
+
+        function persistSharedPlayersCount(nextCount, delta = 0, broadcast = true) {
+            const normalized = Math.max(0, Math.floor(Number(nextCount) || 0));
+            playersCount = normalized;
+            localStorage.setItem('puls_players_count', String(playersCount));
+            countEl.textContent = playersCount.toLocaleString('en-US');
+
+            if (broadcast && joinSharedChannel) {
+                try {
+                    joinSharedChannel.postMessage({
+                        type: 'players_count_sync',
+                        playersCount,
+                        delta,
+                        userKey
+                    });
+                } catch (_) {}
+            }
+
+            if (PULS_SHARED_STATE_ENDPOINT) {
+                fetch(PULS_SHARED_STATE_ENDPOINT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        playersCount,
+                        delta,
+                        userKey,
+                        userNick
+                    })
+                }).catch(() => {});
+            }
+        }
+
+        async function fetchRemoteSharedPlayersCount() {
+            if (!PULS_SHARED_STATE_ENDPOINT) return;
+            try {
+                const res = await fetch(PULS_SHARED_STATE_ENDPOINT, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const remoteVal = Number(data?.playersCount ?? data?.count);
+                if (Number.isFinite(remoteVal) && remoteVal >= playersCount) {
+                    persistSharedPlayersCount(remoteVal, 0, true);
+                }
+            } catch (_) {}
+        }
+
+        if (joinSharedChannel) {
+            joinSharedChannel.onmessage = (ev) => {
+                if (ev.data?.type === 'players_count_sync') {
+                    const incoming = Number(ev.data.playersCount);
+                    if (Number.isFinite(incoming) && incoming > playersCount) {
+                        playersCount = Math.floor(incoming);
+                        localStorage.setItem('puls_players_count', String(playersCount));
+                        countEl.textContent = playersCount.toLocaleString('en-US');
+                    }
+                }
+            };
+        }
 
         function updateBadgeLabel() {
             if (userClicks >= MAX_CLICKS_PER_USER) {
@@ -4491,25 +4591,22 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
-        const onlineList = [
-            '@alex_ton', '@crypto_whale', '@sol_master', '@marina_v',
-            '@ivan_1985', '@elena_k', '@tomas_r', '@crypto_hunter',
-            '@anastasia_x', '@vitalik_eth', '@max_miner', '@kate_moon'
-        ];
-
         function refreshUI(highlightSelf = false) {
             countEl.textContent = playersCount.toLocaleString('en-US');
             joinBtn.classList.toggle('maxed', userClicks >= MAX_CLICKS_PER_USER);
             updateBadgeLabel();
 
-            const names = [...onlineList];
-            if ((highlightSelf || userClicks > 0) && !names.includes(userNick)) {
-                names.unshift(userNick);
+            const names = [];
+            if ((highlightSelf || userClicks > 0) && isRealReferralNick(userNick)) {
+                names.push(userNick);
+            }
+            if (names.length === 0) {
+                names.push('PULS NETWORK');
             }
             const doubled = [...names, ...names];
             tickerTrack.innerHTML = doubled.map(nick => {
                 const isSelf = (highlightSelf || userClicks > 0) && nick === userNick;
-                return `<div class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${nick}</span></div>`;
+                return `<div class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${escapeHtmlText(nick)}</span></div>`;
             }).join('');
         }
 
@@ -4524,11 +4621,10 @@
             userClicks += 1;
             setUserClicks(userClicks);
 
-            playersCount += 1;
-            localStorage.setItem('puls_players_count', String(playersCount));
+            persistSharedPlayersCount(playersCount + 1, 1, true);
 
             const inviteMap = ensureLeaderboardInitialized();
-            if (userNick && userNick !== '@guest' && typeof inviteMap[userNick] === 'number') {
+            if (isRealReferralNick(userNick) && typeof inviteMap[userNick] === 'number' && inviteMap[userNick] > 0) {
                 saveInviteCountsMap(inviteMap, true);
             }
 
@@ -4544,6 +4640,10 @@
         loadAttemptsState();
         switchLang(currentLang);
         refreshUI(userClicks > 0);
+        fetchRemoteSharedPlayersCount();
+        if (PULS_SHARED_STATE_ENDPOINT) {
+            setInterval(fetchRemoteSharedPlayersCount, 10000);
+        }
         updateVerifyUI();
         updateReferralUI();
         updateHoldUI();

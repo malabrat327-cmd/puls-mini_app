@@ -914,7 +914,7 @@
             box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
         }
 
-        /* Переливающаяся надпись «Ваша реферальная ссылка» под реферальной ссылкой */
+        /* Переливающаяся надпись под реферальной ссылкой */
         .referral-caption-shimmer {
             position: absolute;
             top: 93.8%;
@@ -2250,7 +2250,7 @@
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
         </div>
 
-        <!-- Переливающаяся надпись под пригласительной ссылкой -->
+        <!-- Переливающаяся надпись под реферальной ссылкой -->
         <div id="ref-caption-shimmer" class="referral-caption-shimmer">Ваша реферальная ссылка</div>
     </div>
 
@@ -2426,9 +2426,9 @@
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
-                refCaption: 'Ваша реферальная ссылка',
+                refCaption: 'Your referral link',
                 holdTitle: 'HOLD',
-                holdListingBanner: 'Листинг нашей монеты состоится скоро',
+                holdListingBanner: 'Listing of our coin will take place soon',
                 tokenAddressLabel: 'Coin token address',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
@@ -2673,6 +2673,52 @@
             triggerSingleThump(ctx, 0.19, 138, 48, 0.25, 0.14);
         }
 
+        // Звук хруста снега при нажатии на кнопки
+        function playSnowCrunchClickSound() {
+            if (!heartbeatEnabled) return;
+            const ctx = ensureHeartbeatAudioCtx();
+            if (!ctx) return;
+
+            const t0 = ctx.currentTime;
+            const duration = 0.085;
+            const bufferSize = Math.floor(ctx.sampleRate * duration);
+            const noiseBuffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+            const data = noiseBuffer.getChannelData(0);
+
+            for (let i = 0; i < bufferSize; i++) {
+                const progress = i / bufferSize;
+                const env = Math.pow(1 - progress, 1.9);
+                const grain = Math.sin(i * 0.65) * 0.25 + (Math.random() * 2 - 1) * 0.75;
+                data[i] = grain * env;
+            }
+
+            const source = ctx.createBufferSource();
+            source.buffer = noiseBuffer;
+
+            const highpass = ctx.createBiquadFilter();
+            highpass.type = 'highpass';
+            highpass.frequency.setValueAtTime(950, t0);
+
+            const bandpass = ctx.createBiquadFilter();
+            bandpass.type = 'bandpass';
+            bandpass.frequency.setValueAtTime(2400, t0);
+            bandpass.frequency.exponentialRampToValueAtTime(1150, t0 + duration);
+            bandpass.Q.setValueAtTime(1.6, t0);
+
+            const gain = ctx.createGain();
+            gain.gain.setValueAtTime(0.001, t0);
+            gain.gain.linearRampToValueAtTime(0.26, t0 + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+
+            source.connect(highpass);
+            highpass.connect(bandpass);
+            bandpass.connect(gain);
+            gain.connect(ctx.destination);
+
+            source.start(t0);
+            source.stop(t0 + duration + 0.01);
+        }
+
         // Звук попадания снежка (хруст снега + мягкий глухой удар)
         function playSnowballHitSound() {
             const ctx = ensureHeartbeatAudioCtx();
@@ -2786,6 +2832,12 @@
                 osc.stop(start + dur + 0.02);
             });
         }
+
+        document.addEventListener('pointerdown', (event) => {
+            const btn = event.target?.closest?.('button, [role="button"]');
+            if (!btn || btn.disabled) return;
+            playSnowCrunchClickSound();
+        }, { passive: true });
 
         function toggleHeartbeatSound() {
             heartbeatEnabled = !heartbeatEnabled;

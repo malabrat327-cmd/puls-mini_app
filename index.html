@@ -109,7 +109,6 @@
             animation: refOrbitPulse 2.4s linear infinite;
         }
 
-        /* Начальное окно загрузки в стиле PULS */
         .preloader-screen {
             position: fixed;
             inset: 0;
@@ -253,7 +252,6 @@
             color: #ff6b86;
         }
 
-        /* Верхний HUD */
         .top-hud {
             position: absolute;
             top: 2.3%;
@@ -319,7 +317,6 @@
             white-space: nowrap;
         }
 
-        /* Увеличенная переливающаяся кнопка кубка под юзернеймом напротив чата */
         .trophy-btn {
             position: absolute;
             top: calc(100% + 19px);
@@ -524,7 +521,6 @@
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.75);
         }
 
-        /* Увеличенная квадратная кнопка LIVE CHAT */
         .live-chat-btn {
             position: absolute;
             top: calc(100% + 19px);
@@ -570,7 +566,6 @@
             transform: translateX(-50%) scale(0.93);
         }
 
-        /* Кнопка GAME по размеру и зелёному свечению как кнопка LIVE CHAT */
         .game-hub-btn {
             position: absolute;
             top: calc(100% + 73px);
@@ -614,7 +609,6 @@
             transform: translateX(-50%) scale(0.93);
         }
 
-        /* Пульсирующая линия точно по контуру и цвету линии на bg.jpg */
         .puls-circle-ecg {
             position: absolute;
             top: 12.6%;
@@ -662,7 +656,6 @@
             100% { stroke-dashoffset: 0; }
         }
 
-        /* Переливающийся стиль цифр для таймера и счётчика */
         .shimmer-num {
             font-family: 'Russo One', 'Arial Black', Impact, sans-serif;
             font-weight: 400;
@@ -697,7 +690,6 @@
             }
         }
 
-        /* Цифры таймера стоят прямо над словами DAYS / HOURS / MINUTES */
         .timer-values-row {
             position: absolute;
             top: 36.1%;
@@ -722,7 +714,6 @@
             letter-spacing: 2px;
         }
 
-        /* Бегущая строка в неоновом свете под TOGETHER WE GROW */
         .neon-ticker-under-timer {
             position: absolute;
             top: 46.8%;
@@ -788,7 +779,6 @@
             100% { transform: translateX(-50%); }
         }
 
-        /* Нижняя цифра счётчика внутри рамки JOINED PLAYERS */
         .joined-count-box {
             position: absolute;
             top: 65.8%;
@@ -807,7 +797,6 @@
             letter-spacing: 1.2px;
         }
 
-        /* Кликабельная нижняя кнопка поверх JOIN PULS >> */
         .bottom-join-btn {
             position: absolute;
             top: 81.4%;
@@ -860,7 +849,6 @@
             color: #ff9eb0;
         }
 
-        /* Реферальная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке */
         .referral-footer-bar {
             position: absolute;
             top: 89.2%;
@@ -921,7 +909,6 @@
             box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
         }
 
-        /* Переливающаяся надпись под реферальной ссылкой */
         .referral-caption-shimmer {
             position: absolute;
             top: 93.8%;
@@ -947,7 +934,6 @@
             animation: shimmerShift 2.6s ease-in-out infinite, glowPulse 2.6s ease-in-out infinite;
         }
 
-        /* Модальное окно HOLD (листинг и адрес жетона монеты) */
         .hold-modal {
             position: fixed;
             inset: 0;
@@ -1118,7 +1104,6 @@
             box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
         }
 
-        /* Вкладка / модальное окно ТОП-50 по приглашённым друзьям */
         .leaderboard-modal {
             position: fixed;
             inset: 0;
@@ -1311,7 +1296,6 @@
             color: #48f572;
         }
 
-        /* Вкладка / модальное окно верификации (оплата 0.09 GRAM) */
         .verify-modal {
             position: fixed;
             inset: 0;
@@ -1580,7 +1564,6 @@
             transform: scale(0.98);
         }
 
-        /* Вкладка LIVE CHAT: единая общая переписка */
         .chat-modal {
             position: fixed;
             inset: 0;
@@ -1785,7 +1768,6 @@
             flex-shrink: 0;
         }
 
-        /* Вкладка / модальное окно GAME: приподнято выше, заметный счёт PULS по центру и блок «Новые игры скоро» */
         .game-modal {
             position: fixed;
             inset: 0;
@@ -1890,7 +1872,6 @@
             gap: 10px;
         }
 
-        /* Заметная рамка общего счёта заработанных монет PULS сверху по центру */
         .game-total-puls-box {
             position: relative;
             align-self: center;
@@ -2075,7 +2056,6 @@
             color: #ffb3c1;
         }
 
-        /* Экран поиска реального онлайн-игрока в PVP */
         .pvp-searching-box {
             display: none;
             flex-direction: column;
@@ -2133,7 +2113,6 @@
             cursor: pointer;
         }
 
-        /* Модальное окно требования верификации для участия в играх */
         .game-verify-gate-modal {
             position: fixed;
             inset: 0;
@@ -2317,7 +2296,6 @@
     </style>
 </head>
 <body>
-    <!-- Начальное окно загрузки в стиле PULS -->
     <div id="preloader-screen" class="preloader-screen" role="status" aria-live="polite">
         <div class="preloader-card">
             <span class="preloader-border-runner" aria-hidden="true"></span>
@@ -2341,7 +2319,6 @@
     <div class="stage" id="stage">
         <canvas id="snow-canvas" aria-hidden="true"></canvas>
 
-        <!-- Верхний HUD -->
         <div class="top-hud">
             <div class="left-hud-group">
                 <div class="player-badge">
@@ -2388,7 +2365,6 @@
             </div>
         </div>
 
-        <!-- Пульсирующая линия точно по контуру и цвету линии на bg.jpg -->
         <div class="puls-circle-ecg" aria-hidden="true">
             <svg viewBox="0 0 200 60" preserveAspectRatio="none">
                 <path class="ecg-pulse-glow" d="M 4 49 L 48 49 L 65 25 L 77 49 L 100 5 L 122 49 L 136 22 L 151 49 L 196 49" />
@@ -2396,14 +2372,12 @@
             </svg>
         </div>
 
-        <!-- Цифры таймера обратного отсчёта до 10 декабря 2026 года -->
         <div class="timer-values-row">
             <div class="timer-digit-cell"><span id="val-days" class="shimmer-num timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-hours" class="shimmer-num timer-digit-val">00</span></div>
             <div class="timer-digit-cell"><span id="val-mins" class="shimmer-num timer-digit-val">00</span></div>
         </div>
 
-        <!-- Бегущая строка в неоновом свете с зелёным пульсаром по кругу -->
         <div class="neon-ticker-under-timer">
             <span class="border-runner-green" aria-hidden="true"></span>
             <div class="neon-ticker-clip">
@@ -2411,28 +2385,23 @@
             </div>
         </div>
 
-        <!-- Счётчик игроков (начинается с 1 118 и растёт при присоединении) -->
         <div class="joined-count-box">
             <span id="joined-count-val" class="shimmer-num joined-count-num">1,118</span>
         </div>
 
-        <!-- Нижняя кнопка присоединения -->
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
             <span id="joined-badge-text" class="btn-flash-badge">IN PULS LIST ✓</span>
         </button>
 
-        <!-- Пригласительная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке -->
         <div class="referral-footer-bar">
             <span class="border-runner" aria-hidden="true"></span>
             <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls_network?startapp=guest</span>
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
         </div>
 
-        <!-- Переливающаяся надпись под реферальной ссылкой -->
         <div id="ref-caption-shimmer" class="referral-caption-shimmer">Ваша реферальная ссылка</div>
     </div>
 
-    <!-- Модальное окно HOLD -->
     <div id="hold-modal" class="hold-modal" role="dialog" aria-modal="true" onclick="handleHoldBackdropClick(event)">
         <div class="hold-card">
             <span class="hold-border-runner" aria-hidden="true"></span>
@@ -2449,7 +2418,6 @@
         </div>
     </div>
 
-    <!-- Вкладка / модальное окно ТОП-50 по приглашённым друзьям -->
     <div id="leaderboard-modal" class="leaderboard-modal" role="dialog" aria-modal="true" onclick="handleLeaderboardBackdropClick(event)">
         <div class="leaderboard-card">
             <span class="leaderboard-border-runner" aria-hidden="true"></span>
@@ -2469,7 +2437,6 @@
         </div>
     </div>
 
-    <!-- Вкладка верификации: оплата 0.09 GRAM через Tonkeeper -->
     <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
         <div class="verify-card">
             <span class="verify-border-runner" aria-hidden="true"></span>
@@ -2494,7 +2461,6 @@
         </div>
     </div>
 
-    <!-- Вкладка LIVE CHAT -->
     <div id="live-chat-modal" class="chat-modal" role="dialog" aria-modal="true" onclick="handleLiveChatBackdropClick(event)">
         <div class="chat-card">
             <span class="chat-border-runner" aria-hidden="true"></span>
@@ -2518,7 +2484,6 @@
         </div>
     </div>
 
-    <!-- Вкладка GAME -->
     <div id="game-modal" class="game-modal" role="dialog" aria-modal="true" onclick="handleGameBackdropClick(event)">
         <div class="game-card">
             <span class="game-border-runner" aria-hidden="true"></span>
@@ -2584,7 +2549,6 @@
         </div>
     </div>
 
-    <!-- Окно требования верификации при попытке войти в игру без верификации -->
     <div id="game-verify-gate-modal" class="game-verify-gate-modal" role="dialog" aria-modal="true" onclick="handleGameVerifyGateBackdropClick(event)">
         <div class="game-verify-gate-card">
             <span class="game-border-runner" aria-hidden="true"></span>
@@ -2608,6 +2572,10 @@
         const MAX_GAME_ATTEMPTS = 10;
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
+
+        // Укажите URL вашей Firebase Realtime Database (например: 'https://puls-network-default-rtdb.firebaseio.com')
+        // чтобы сообщения и вся переписка мгновенно синхронизировались между всеми пользователями и аккаунтами.
+        const PULS_CHAT_DB_URL = '';
 
         const texts = {
             en: {
@@ -2820,7 +2788,6 @@
             }, 220);
         }
 
-        // Чёткий двойной звук биения сердца ("lub-dub") в такт бегущему пульсу (2.4s)
         const PULSE_CYCLE_MS = 2400;
         let heartbeatEnabled = localStorage.getItem('puls_sound_enabled') !== '0';
         let heartbeatAudioCtx = null;
@@ -2888,7 +2855,6 @@
             triggerSingleThump(ctx, 0.19, 138, 48, 0.25, 0.14);
         }
 
-        // Звук хруста снега при нажатии на кнопки
         function playSnowCrunchClickSound() {
             if (!heartbeatEnabled) return;
             const ctx = ensureHeartbeatAudioCtx();
@@ -2934,7 +2900,6 @@
             source.stop(t0 + duration + 0.01);
         }
 
-        // Звук попадания снежка (хруст снега + мягкий глухой удар)
         function playSnowballHitSound() {
             const ctx = ensureHeartbeatAudioCtx();
             if (!ctx) return;
@@ -2982,7 +2947,6 @@
             thudOsc.stop(t0 + 0.1);
         }
 
-        // Звуковой сигнал победы в мини-игре
         function playSnowballWinSound() {
             const ctx = ensureHeartbeatAudioCtx();
             if (!ctx) return;
@@ -3012,7 +2976,6 @@
             });
         }
 
-        // Звуковой сигнал проигрыша в мини-игре
         function playSnowballLoseSound() {
             const ctx = ensureHeartbeatAudioCtx();
             if (!ctx) return;
@@ -3087,7 +3050,6 @@
         updateSoundButtonUI();
         requestAnimationFrame(tickHeartbeatAudio);
 
-        // Резервная загрузка TON Connect UI через jsDelivr, если unpkg недоступен
         let fallbackSdkPromise = null;
         function loadFallbackTonSdk() {
             if (window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI) {
@@ -3148,7 +3110,6 @@
 
         initTonConnect();
 
-        // Данные пользователя Telegram WebApp
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
         let userKey = 'guest';
@@ -3190,7 +3151,6 @@
             }
         }
 
-        // Баланс монет PULS за победы в играх
         function getPulsCoinsBalance() {
             const val = Number(localStorage.getItem(`puls_coins_${userKey}`) || '0');
             return Number.isFinite(val) && val >= 0 ? Math.floor(val) : 0;
@@ -3203,7 +3163,6 @@
             return next;
         }
 
-        // Система попыток: максимум 10 подряд, +1 попытка каждые 10 минут
         function getAttemptsStorageKey() {
             return `puls_game_attempts_v1_${userKey}`;
         }
@@ -3274,7 +3233,6 @@
             return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
-        // ТОП-50: только реальные пользователи с рефералами (без ботов и системных аккаунтов)
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
         const leaderboardChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_invites_channel') : null;
 
@@ -3441,7 +3399,6 @@
             }
         }
 
-        // Модальное окно HOLD и копирование адреса жетона монеты
         function updateHoldUI() {
             const t = texts[currentLang] || texts.en;
             document.getElementById('hold-modal-title').textContent = t.holdTitle;
@@ -3581,9 +3538,15 @@
             startSnowballMatch('bot');
         }
 
-        // Общая переписка LIVE CHAT для всех участников
+        // Общий онлайн-чат с синхронизацией через Firebase Realtime Database (если задан PULS_CHAT_DB_URL) + BroadcastChannel/localStorage
         const CHAT_STORAGE_KEY = 'puls_shared_live_chat_v1';
         const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_shared_live_chat_channel') : null;
+        let chatSyncTimerId = null;
+        let chatEventSource = null;
+
+        function getNormalizedChatDbBaseUrl() {
+            return String(PULS_CHAT_DB_URL || '').trim().replace(/\/+$/, '');
+        }
 
         function escapeHtmlText(str) {
             return String(str || '')
@@ -3631,7 +3594,88 @@
         }
 
         function saveChatMessages(msgs) {
-            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-120)));
+            localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(msgs.slice(-150)));
+        }
+
+        function mergeChatMessages(incomingList) {
+            if (!Array.isArray(incomingList) || incomingList.length === 0) return false;
+            const current = loadChatMessages();
+            const byId = new Map(current.map((m) => [String(m.id), m]));
+            let changed = false;
+
+            for (const item of incomingList) {
+                if (!item || !item.text) continue;
+                const id = String(item.id || `${item.ts || 0}_${item.authorKey || ''}_${String(item.text).slice(0, 12)}`);
+                if (!byId.has(id)) {
+                    byId.set(id, {
+                        id,
+                        author: item.author || '@guest',
+                        authorKey: item.authorKey || 'guest',
+                        text: String(item.text),
+                        ts: Number(item.ts) || Date.now()
+                    });
+                    changed = true;
+                }
+            }
+
+            if (changed) {
+                const sorted = Array.from(byId.values())
+                    .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
+                    .slice(-150);
+                saveChatMessages(sorted);
+                renderChatMessages();
+            }
+            return changed;
+        }
+
+        async function fetchCloudChatMessages() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const res = await fetch(`${baseUrl}/puls_live_chat.json`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || typeof data !== 'object') return;
+                const list = Object.entries(data).map(([firebaseKey, val]) => ({
+                    ...(val && typeof val === 'object' ? val : {}),
+                    id: val?.id || firebaseKey
+                }));
+                mergeChatMessages(list);
+            } catch (_) {}
+        }
+
+        async function pushCloudChatMessage(msg) {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            try {
+                await fetch(`${baseUrl}/puls_live_chat.json`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(msg)
+                });
+                await fetchCloudChatMessages();
+            } catch (_) {}
+        }
+
+        function startLiveChatRealtimeSync() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            fetchCloudChatMessages();
+
+            if (!chatSyncTimerId) {
+                chatSyncTimerId = setInterval(() => {
+                    fetchCloudChatMessages();
+                }, 2000);
+            }
+
+            if (baseUrl && typeof EventSource !== 'undefined' && !chatEventSource) {
+                try {
+                    chatEventSource = new EventSource(`${baseUrl}/puls_live_chat.json`);
+                    chatEventSource.addEventListener('put', () => fetchCloudChatMessages());
+                    chatEventSource.addEventListener('patch', () => fetchCloudChatMessages());
+                } catch (_) {
+                    chatEventSource = null;
+                }
+            }
         }
 
         function renderChatMessages() {
@@ -3663,6 +3707,7 @@
         function openLiveChatModal() {
             updateChatUI();
             renderChatMessages();
+            startLiveChatRealtimeSync();
             document.getElementById('live-chat-modal').classList.add('open');
             setTimeout(() => {
                 document.getElementById('chat-input')?.focus();
@@ -3706,6 +3751,7 @@
             if (chatChannel) {
                 try { chatChannel.postMessage({ type: 'new_msg', msg }); } catch (_) {}
             }
+            pushCloudChatMessage(msg);
 
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.impactOccurred('light');
@@ -3715,12 +3761,7 @@
         if (chatChannel) {
             chatChannel.onmessage = (ev) => {
                 if (ev.data?.type === 'new_msg' && ev.data?.msg) {
-                    const msgs = loadChatMessages();
-                    if (!msgs.some((item) => item.id === ev.data.msg.id)) {
-                        msgs.push(ev.data.msg);
-                        saveChatMessages(msgs);
-                        renderChatMessages();
-                    }
+                    mergeChatMessages([ev.data.msg]);
                 }
             };
         }
@@ -3743,7 +3784,6 @@
             }
         });
 
-        // Игра: Метание снежков в снеговиков (против компьютера или PVP онлайн ТОЛЬКО с реальными игроками)
         const snowballCanvas = document.getElementById('snowball-game-canvas');
         const snowballCtx = snowballCanvas?.getContext('2d');
         const pvpChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_snowball_pvp_channel') : null;
@@ -4574,7 +4614,6 @@
             }
         }
 
-        // Оплата через Tonkeeper
         async function payForVerification() {
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
@@ -4674,7 +4713,6 @@
             localStorage.setItem(`puls_clicks_${userKey}`, String(Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER)));
         }
 
-        // Реальные пользователи, присоединившиеся к игре (показываются в бегущей строке среди ботов)
         const TICKER_BOT_NICKS = [
             '@frost_pulse',
             '@neon_wave',
@@ -4813,7 +4851,6 @@
             }
         }
 
-        // Таймер обратного отсчёта до 10 декабря 2026 года
         const targetTime = new Date('2026-12-10T00:00:00').getTime();
 
         function updateTimer() {
@@ -4928,9 +4965,9 @@
         updateChatUI();
         updateGameUI();
         renderChatMessages();
+        startLiveChatRealtimeSync();
         runInitialPreloader();
 
-        // Красные крупные заметные снежинки поверх фона
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
         const stage = document.getElementById('stage');

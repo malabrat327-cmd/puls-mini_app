@@ -2573,9 +2573,8 @@
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
-        // Укажите URL вашей Firebase Realtime Database (например: 'https://puls-network-default-rtdb.firebaseio.com')
-        // чтобы сообщения и вся переписка мгновенно синхронизировались между всеми пользователями и аккаунтами.
-        const PULS_CHAT_DB_URL = '';
+        // Подключённая Firebase Realtime Database для общего онлайн-чата всех пользователей
+        const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
         const texts = {
             en: {
@@ -3538,7 +3537,7 @@
             startSnowballMatch('bot');
         }
 
-        // Общий онлайн-чат с синхронизацией через Firebase Realtime Database (если задан PULS_CHAT_DB_URL) + BroadcastChannel/localStorage
+        // Общий онлайн-чат с синхронизацией через Firebase Realtime Database + BroadcastChannel/localStorage
         const CHAT_STORAGE_KEY = 'puls_shared_live_chat_v1';
         const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_shared_live_chat_channel') : null;
         let chatSyncTimerId = null;

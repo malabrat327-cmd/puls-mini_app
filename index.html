@@ -2366,7 +2366,7 @@
         <!-- Пригласительная ссылка прямо под надписью PULS NETWORK с бегущим импульсом по рамке -->
         <div class="referral-footer-bar">
             <span class="border-runner" aria-hidden="true"></span>
-            <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls?startapp=guest</span>
+            <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls_network?startapp=guest</span>
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
         </div>
 
@@ -2542,6 +2542,7 @@
         const SNOWBALL_WIN_REWARD_PULS = 20;
         const MAX_GAME_ATTEMPTS = 10;
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
+        const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
         const texts = {
             en: {
@@ -3065,7 +3066,7 @@
                         }
                     },
                     actionsConfiguration: {
-                        twaReturnUrl: 'https://t.me/PulsNetworkBot/puls'
+                        twaReturnUrl: MINI_APP_DIRECT_LINK
                     }
                 });
             } catch (_) {
@@ -4400,7 +4401,7 @@
         }
 
         function getReferralUrl() {
-            return `https://t.me/PulsNetworkBot/puls?startapp=${refCode}`;
+            return `${MINI_APP_DIRECT_LINK}?startapp=${refCode}`;
         }
 
         function updateReferralUI() {

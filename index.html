@@ -263,14 +263,14 @@
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 5px;
+            gap: 4px;
         }
 
         .left-hud-group {
             position: relative;
             display: inline-flex;
             align-items: center;
-            max-width: 44%;
+            max-width: 36%;
             min-width: 0;
             height: 25px;
         }
@@ -279,9 +279,9 @@
             position: relative;
             display: inline-flex;
             align-items: center;
-            gap: 5px;
+            gap: 4px;
             height: 25px;
-            padding: 3px 7px 3px 3px;
+            padding: 3px 6px 3px 3px;
             border-radius: 999px;
             background: rgba(10, 2, 6, 0.88);
             border: 1px solid rgba(255, 36, 77, 0.78);
@@ -293,13 +293,13 @@
         .player-badge .avatar-fallback {
             position: relative;
             z-index: 1;
-            width: 19px;
-            height: 19px;
+            width: 18px;
+            height: 18px;
             border-radius: 50%;
             object-fit: cover;
             background: #2a040c;
             color: #ff758f;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
             display: inline-flex;
             align-items: center;
@@ -310,7 +310,7 @@
         .player-badge .handle {
             position: relative;
             z-index: 1;
-            font-size: 10px;
+            font-size: 9.5px;
             font-weight: 700;
             color: #ffe2e8;
             overflow: hidden;
@@ -368,6 +368,30 @@
             height: 25px;
         }
 
+        .hold-action-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            height: 25px;
+            padding: 0 7px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 102, 132, 0.92);
+            background: linear-gradient(180deg, rgba(56, 6, 19, 0.95), rgba(16, 2, 8, 0.96));
+            color: #ffd166;
+            font-family: 'Russo One', sans-serif;
+            font-size: 8.8px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 10px rgba(255, 36, 77, 0.5);
+            transition: transform 0.14s ease, box-shadow 0.18s ease;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .hold-action-btn:active {
+            transform: scale(0.94);
+        }
+
         .sound-toggle-btn {
             display: inline-flex;
             align-items: center;
@@ -409,14 +433,14 @@
             align-items: center;
             gap: 4px;
             height: 25px;
-            padding: 0 8px;
+            padding: 0 7px;
             border-radius: 999px;
             border: 1px solid rgba(255, 42, 82, 0.9);
             background: linear-gradient(180deg, rgba(42, 4, 14, 0.94), rgba(14, 2, 7, 0.94));
             color: #ffe2e8;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
-            letter-spacing: 0.4px;
+            letter-spacing: 0.3px;
             cursor: pointer;
             box-shadow: 0 0 12px rgba(255, 18, 60, 0.5);
             transition: all 0.18s ease;
@@ -479,9 +503,9 @@
             border: none;
             background: transparent;
             color: #b8b8c2;
-            font-size: 9.5px;
+            font-size: 9px;
             font-weight: 800;
-            padding: 3px 5.5px;
+            padding: 3px 5px;
             border-radius: 999px;
             cursor: pointer;
             transition: all 0.18s ease;
@@ -890,6 +914,203 @@
             box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
         }
 
+        /* Переливающаяся надпись «Ваша реферальная ссылка» под реферальной ссылкой */
+        .referral-caption-shimmer {
+            position: absolute;
+            top: 93.8%;
+            left: 5.5%;
+            right: 5.5%;
+            z-index: 12;
+            text-align: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: clamp(9.5px, 2.7vw, 11.5px);
+            letter-spacing: 0.6px;
+            pointer-events: none;
+            background: linear-gradient(
+                115deg,
+                #9e001c 0%,
+                #ff264f 24%,
+                #ffd166 50%,
+                #ff264f 76%,
+                #8f0018 100%
+            );
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerShift 2.6s ease-in-out infinite, glowPulse 2.6s ease-in-out infinite;
+        }
+
+        /* Модальное окно HOLD (листинг и адрес жетона монеты) */
+        .hold-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 52;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(5px);
+        }
+
+        .hold-modal.open {
+            display: flex;
+        }
+
+        .hold-card {
+            position: relative;
+            width: 100%;
+            max-width: 360px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1b040c, #080104);
+            border: 1px solid rgba(255, 45, 85, 0.88);
+            box-shadow: 0 0 28px rgba(255, 18, 60, 0.58);
+            padding: 16px;
+            overflow: visible;
+        }
+
+        .hold-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.5) 300deg,
+                #ff2b52 332deg,
+                #ffd166 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .hold-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .hold-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 14px;
+            color: #ffd166;
+            letter-spacing: 0.5px;
+        }
+
+        .hold-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
+            color: #ffe2e8;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .hold-listing-banner {
+            position: relative;
+            z-index: 1;
+            padding: 12px 12px;
+            border-radius: 13px;
+            background: rgba(28, 4, 13, 0.9);
+            border: 1px solid rgba(255, 102, 132, 0.65);
+            text-align: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            line-height: 1.4;
+            letter-spacing: 0.4px;
+            margin-bottom: 12px;
+            background-image: linear-gradient(
+                115deg,
+                #ff335c 0%,
+                #ffd166 45%,
+                #ff5c7a 75%,
+                #ffd166 100%
+            );
+            background-size: 240% 240%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: shimmerShift 2.6s ease-in-out infinite;
+        }
+
+        .token-address-label {
+            position: relative;
+            z-index: 1;
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #ffb3c1;
+            margin-bottom: 6px;
+            letter-spacing: 0.3px;
+        }
+
+        .token-address-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 6px 8px 6px 10px;
+            border-radius: 12px;
+            background: rgba(10, 2, 6, 0.96);
+            border: 1px solid rgba(255, 45, 85, 0.78);
+            box-shadow: inset 0 0 10px rgba(255, 24, 62, 0.25);
+        }
+
+        .token-address-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-size: 11px;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+        }
+
+        .token-copy-btn {
+            flex-shrink: 0;
+            border: 1px solid rgba(255, 68, 106, 0.9);
+            border-radius: 9px;
+            padding: 6px 10px;
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            color: #ffffff;
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(255, 38, 79, 0.65);
+            transition: transform 0.12s ease, background 0.18s ease;
+        }
+
+        .token-copy-btn:active {
+            transform: scale(0.96);
+        }
+
+        .token-copy-btn.copied {
+            background: linear-gradient(180deg, #24c94b, #117a2a);
+            border-color: #5cf580;
+            box-shadow: 0 0 10px rgba(41, 232, 87, 0.75);
+        }
+
         /* Вкладка / модальное окно ТОП-50 по приглашённым друзьям */
         .leaderboard-modal {
             position: fixed;
@@ -1019,6 +1240,14 @@
             display: flex;
             flex-direction: column;
             gap: 5px;
+        }
+
+        .leaderboard-empty {
+            padding: 18px 12px;
+            text-align: center;
+            font-size: 11.5px;
+            font-weight: 700;
+            color: #ffb3c1;
         }
 
         .leaderboard-row {
@@ -1951,6 +2180,8 @@
             </div>
 
             <div class="right-controls">
+                <button type="button" id="hold-btn" class="hold-action-btn" onclick="openHoldModal()" aria-label="HOLD">HOLD</button>
+
                 <button type="button" id="sound-toggle-btn" class="sound-toggle-btn active" onclick="toggleHeartbeatSound()" aria-label="Toggle heartbeat sound">♥</button>
 
                 <button type="button" id="verify-btn" class="verify-action-btn" onclick="openVerifyModal()">
@@ -2017,6 +2248,26 @@
             <span class="border-runner" aria-hidden="true"></span>
             <span id="ref-link-text" class="referral-link-text">https://t.me/PulsNetworkBot/puls?startapp=guest</span>
             <button type="button" id="ref-copy-btn" class="referral-copy-btn" onclick="copyReferralLink()">COPY</button>
+        </div>
+
+        <!-- Переливающаяся надпись под пригласительной ссылкой -->
+        <div id="ref-caption-shimmer" class="referral-caption-shimmer">Ваша реферальная ссылка</div>
+    </div>
+
+    <!-- Модальное окно HOLD -->
+    <div id="hold-modal" class="hold-modal" role="dialog" aria-modal="true" onclick="handleHoldBackdropClick(event)">
+        <div class="hold-card">
+            <span class="hold-border-runner" aria-hidden="true"></span>
+            <div class="hold-header">
+                <div id="hold-modal-title" class="hold-title">HOLD</div>
+                <button type="button" class="hold-close-btn" onclick="closeHoldModal()" aria-label="Close">✕</button>
+            </div>
+            <div id="hold-listing-banner" class="hold-listing-banner">Листинг нашей монеты состоится скоро</div>
+            <div id="token-address-label" class="token-address-label">Адрес жетона монеты</div>
+            <div class="token-address-box">
+                <input id="token-address-input" class="token-address-input" type="text" value="" placeholder="" aria-label="Token address" />
+                <button type="button" id="token-copy-btn" class="token-copy-btn" onclick="copyTokenAddress()">COPY</button>
+            </div>
         </div>
     </div>
 
@@ -2155,7 +2406,7 @@
         const VERIFY_AMOUNT_NANO = '90000000';
         const SNOWBALL_WIN_REWARD_PULS = 20;
         const MAX_GAME_ATTEMPTS = 10;
-        const ATTEMPT_REGEN_MS = 10 * 60 * 1000; // 1 попытка каждые 10 минут
+        const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
 
         const texts = {
             en: {
@@ -2175,10 +2426,15 @@
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
+                refCaption: 'Ваша реферальная ссылка',
+                holdTitle: 'HOLD',
+                holdListingBanner: 'Листинг нашей монеты состоится скоро',
+                tokenAddressLabel: 'Coin token address',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
-                lbRank: (rank) => rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
+                lbRank: (rank, total) => total > 0 && rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
                 lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
+                lbEmpty: 'No live inviters recorded yet.',
                 chatSub: 'Shared PULS Chat',
                 chatInitialMsg: 'Welcome to the shared PULS chat. All messages appear in one common feed.',
                 chatPlaceholder: 'Write a message...',
@@ -2225,10 +2481,15 @@
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
+                refCaption: 'Ваша реферальная ссылка',
+                holdTitle: 'HOLD',
+                holdListingBanner: 'Листинг нашей монеты состоится скоро',
+                tokenAddressLabel: 'Адрес жетона монеты',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
-                lbRank: (rank) => rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
+                lbRank: (rank, total) => total > 0 && rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
                 lbInvitesUnit: (n) => `${n} др.`,
+                lbEmpty: 'Живых пригласителей с приглашениями пока нет.',
                 chatSub: 'Общий чат PULS',
                 chatInitialMsg: 'Добро пожаловать в общий чат PULS. Здесь видна общая переписка всех участников.',
                 chatPlaceholder: 'Напишите сообщение...',
@@ -2265,6 +2526,8 @@
         let pendingExternalPayment = false;
         let refCopiedTimer = null;
         let isRefCopied = false;
+        let tokenCopiedTimer = null;
+        let isTokenCopied = false;
         let appFullyLoaded = false;
 
         function setPreloaderProgress(pct, statusText) {
@@ -2744,23 +3007,9 @@
             return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
-        // Общий список лидеров по приглашённым друзьям
+        // Общий список лидеров: только живые пригласители с приглашениями (виден всем)
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
-        const DEFAULT_TOP_50_LEADERS = [
-            ['@alex_ton', 148], ['@crypto_whale', 132], ['@sol_master', 119], ['@marina_v', 107],
-            ['@ivan_1985', 96], ['@elena_k', 89], ['@tomas_r', 82], ['@crypto_hunter', 77],
-            ['@anastasia_x', 71], ['@vitalik_eth', 66], ['@max_miner', 61], ['@kate_moon', 58],
-            ['@denis_puls', 54], ['@daria_ton', 51], ['@artem_block', 48], ['@polina_v', 45],
-            ['@roman_chain', 42], ['@vika_star', 40], ['@kirill_01', 38], ['@sofia_web3', 36],
-            ['@nikita_gem', 34], ['@alina_flow', 32], ['@egor_alpha', 30], ['@milana_sky', 28],
-            ['@pavel_node', 27], ['@yulia_mint', 25], ['@sergey_pro', 24], ['@valeria_k', 23],
-            ['@oleg_pulse', 22], ['@kristina_m', 21], ['@anton_hash', 20], ['@veronika_t', 19],
-            ['@gleb_crypto', 18], ['@oksana_d', 17], ['@timur_v', 16], ['@irina_s', 15],
-            ['@vadim_ton', 14], ['@nadezhda_p', 13], ['@yaroslav_x', 12], ['@tatiana_r', 11],
-            ['@arseniy_k', 10], ['@margarita_l', 9], ['@roman_b', 8], ['@elza_n', 7],
-            ['@maksim_z', 6], ['@ksenia_o', 5], ['@danil_w', 4], ['@mariya_c', 3],
-            ['@stepan_q', 2], ['@alla_e', 1]
-        ];
+        const leaderboardChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_invites_channel') : null;
 
         function loadInviteCountsMap() {
             try {
@@ -2772,25 +3021,45 @@
             }
         }
 
-        function saveInviteCountsMap(map) {
+        function saveInviteCountsMap(map, broadcast = true) {
             localStorage.setItem(INVITES_STORAGE_KEY, JSON.stringify(map));
+            if (broadcast && leaderboardChannel) {
+                try {
+                    leaderboardChannel.postMessage({ type: 'invites_sync', map });
+                } catch (_) {}
+            }
+        }
+
+        function syncIncomingInvitesMap(incomingMap) {
+            if (!incomingMap || typeof incomingMap !== 'object') return;
+            const current = loadInviteCountsMap();
+            let changed = false;
+            for (const [nick, count] of Object.entries(incomingMap)) {
+                const num = Number(count) || 0;
+                if ((Number(current[nick]) || 0) < num) {
+                    current[nick] = num;
+                    changed = true;
+                }
+            }
+            if (changed) {
+                saveInviteCountsMap(current, false);
+                if (document.getElementById('leaderboard-modal').classList.contains('open')) {
+                    renderLeaderboard();
+                }
+            }
+        }
+
+        if (leaderboardChannel) {
+            leaderboardChannel.onmessage = (ev) => {
+                if (ev.data?.type === 'invites_sync' && ev.data?.map) {
+                    syncIncomingInvitesMap(ev.data.map);
+                }
+            };
         }
 
         function ensureLeaderboardInitialized() {
             const map = loadInviteCountsMap();
             let changed = false;
-
-            for (const [nick, defaultInvites] of DEFAULT_TOP_50_LEADERS) {
-                if (typeof map[nick] !== 'number') {
-                    map[nick] = defaultInvites;
-                    changed = true;
-                }
-            }
-
-            if (typeof map[userNick] !== 'number') {
-                map[userNick] = 0;
-                changed = true;
-            }
 
             const referredBy = localStorage.getItem('puls_ref_by');
             const creditedFlagKey = `puls_ref_credited_${userKey}`;
@@ -2804,15 +3073,16 @@
             }
 
             if (changed) {
-                saveInviteCountsMap(map);
+                saveInviteCountsMap(map, true);
             }
             return map;
         }
 
-        function getSortedLeaderboard() {
+        function getSortedLiveLeaderboard() {
             const map = ensureLeaderboardInitialized();
             return Object.entries(map)
                 .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
+                .filter((entry) => entry.nick && entry.nick !== '@guest' && entry.invites > 0)
                 .sort((a, b) => {
                     if (b.invites !== a.invites) return b.invites - a.invites;
                     if (a.nick === userNick) return -1;
@@ -2831,13 +3101,18 @@
 
             const map = ensureLeaderboardInitialized();
             const selfInvites = Number(map[userNick] || 0);
-            const sorted = getSortedLeaderboard();
-            const selfIndex = sorted.findIndex((item) => item.nick === userNick);
-            const selfRank = selfIndex >= 0 ? selfIndex + 1 : sorted.length + 1;
+            const liveSorted = getSortedLiveLeaderboard();
+            const selfIndex = liveSorted.findIndex((item) => item.nick === userNick);
+            const selfRank = selfIndex >= 0 ? selfIndex + 1 : liveSorted.length + 1;
 
-            subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank));
+            subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank, liveSorted.length));
 
-            const top50 = sorted.slice(0, LEADERBOARD_SIZE);
+            const top50 = liveSorted.slice(0, LEADERBOARD_SIZE);
+            if (top50.length === 0) {
+                listEl.innerHTML = `<div class="leaderboard-empty">${escapeHtmlText(t.lbEmpty)}</div>`;
+                return;
+            }
+
             listEl.innerHTML = top50.map((entry, idx) => {
                 const rank = idx + 1;
                 const isSelf = entry.nick === userNick;
@@ -2867,6 +3142,51 @@
         function handleLeaderboardBackdropClick(event) {
             if (event.target.id === 'leaderboard-modal') {
                 closeLeaderboardModal();
+            }
+        }
+
+        // Модальное окно HOLD и копирование адреса жетона монеты
+        function updateHoldUI() {
+            const t = texts[currentLang] || texts.en;
+            document.getElementById('hold-modal-title').textContent = t.holdTitle;
+            document.getElementById('hold-listing-banner').textContent = t.holdListingBanner;
+            document.getElementById('token-address-label').textContent = t.tokenAddressLabel;
+            const copyBtn = document.getElementById('token-copy-btn');
+            copyBtn.classList.toggle('copied', isTokenCopied);
+            copyBtn.textContent = isTokenCopied ? t.copied : t.copy;
+        }
+
+        function openHoldModal() {
+            updateHoldUI();
+            document.getElementById('hold-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
+        }
+
+        function closeHoldModal() {
+            document.getElementById('hold-modal').classList.remove('open');
+        }
+
+        function handleHoldBackdropClick(event) {
+            if (event.target.id === 'hold-modal') {
+                closeHoldModal();
+            }
+        }
+
+        async function copyTokenAddress() {
+            const inputEl = document.getElementById('token-address-input');
+            const addr = inputEl ? inputEl.value.trim() : '';
+            await copyTextToClipboard(addr);
+            isTokenCopied = true;
+            updateHoldUI();
+            clearTimeout(tokenCopiedTimer);
+            tokenCopiedTimer = setTimeout(() => {
+                isTokenCopied = false;
+                updateHoldUI();
+            }, 2000);
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
             }
         }
 
@@ -3071,8 +3391,10 @@
         window.addEventListener('storage', (ev) => {
             if (ev.key === CHAT_STORAGE_KEY) {
                 renderChatMessages();
-            } else if (ev.key === INVITES_STORAGE_KEY && document.getElementById('leaderboard-modal').classList.contains('open')) {
-                renderLeaderboard();
+            } else if (ev.key === INVITES_STORAGE_KEY) {
+                if (document.getElementById('leaderboard-modal').classList.contains('open')) {
+                    renderLeaderboard();
+                }
             } else if (ev.key === getAttemptsStorageKey()) {
                 updateGameUI();
             }
@@ -3181,13 +3503,7 @@
                 }
             } catch (_) {}
 
-            const fallbackPool = [
-                { nick: '@alex_ton', photoUrl: '' },
-                { nick: '@marina_v', photoUrl: '' },
-                { nick: '@sol_master', photoUrl: '' },
-                { nick: '@anastasia_x', photoUrl: '' }
-            ];
-            return fallbackPool[Math.floor(Math.random() * fallbackPool.length)];
+            return { nick: 'BOT', photoUrl: '' };
         }
 
         if (pvpChannel) {
@@ -3814,11 +4130,14 @@
         }
 
         function updateReferralUI() {
+            const t = texts[currentLang] || texts.en;
             const linkEl = document.getElementById('ref-link-text');
             const btnEl = document.getElementById('ref-copy-btn');
+            const capEl = document.getElementById('ref-caption-shimmer');
             linkEl.textContent = getReferralUrl();
             btnEl.classList.toggle('copied', isRefCopied);
-            btnEl.textContent = isRefCopied ? texts[currentLang].copied : texts[currentLang].copy;
+            btnEl.textContent = isRefCopied ? t.copied : t.copy;
+            if (capEl) capEl.textContent = t.refCaption;
         }
 
         async function copyTextToClipboard(text) {
@@ -3903,6 +4222,7 @@
             updateBadgeLabel();
             updateVerifyUI();
             updateReferralUI();
+            updateHoldUI();
             updateChatUI();
             updateGameUI();
             if (!appFullyLoaded) {
@@ -3978,8 +4298,9 @@
             localStorage.setItem('puls_players_count', String(playersCount));
 
             const inviteMap = ensureLeaderboardInitialized();
-            inviteMap[userNick] = Number(inviteMap[userNick] || 0);
-            saveInviteCountsMap(inviteMap);
+            if (userNick && userNick !== '@guest' && typeof inviteMap[userNick] === 'number') {
+                saveInviteCountsMap(inviteMap, true);
+            }
 
             refreshUI(true);
             showJoinBadgeTemporarily(2000);
@@ -3995,6 +4316,7 @@
         refreshUI(userClicks > 0);
         updateVerifyUI();
         updateReferralUI();
+        updateHoldUI();
         updateChatUI();
         updateGameUI();
         renderChatMessages();

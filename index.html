@@ -1263,27 +1263,6 @@
             box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
         }
 
-        .verify-tg-wallet-btn {
-            position: relative;
-            z-index: 1;
-            width: 100%;
-            padding: 9px 14px;
-            border-radius: 12px;
-            border: 1px solid #38bdf8;
-            background: linear-gradient(180deg, #0284c7, #0369a1);
-            color: #ffffff;
-            font-family: 'Russo One', sans-serif;
-            font-size: 11px;
-            letter-spacing: 0.5px;
-            cursor: pointer;
-            box-shadow: 0 0 14px rgba(56, 189, 248, 0.45);
-            transition: transform 0.12s ease;
-        }
-
-        .verify-tg-wallet-btn:active {
-            transform: scale(0.98);
-        }
-
         .verify-confirm-btn {
             position: relative;
             z-index: 1;
@@ -1632,7 +1611,7 @@
         </div>
     </div>
 
-    <!-- Вкладка верификации: оплата 0.09 GRAM через Tonkeeper или Telegram Wallet -->
+    <!-- Вкладка верификации: оплата 0.09 GRAM через Tonkeeper -->
     <div id="verify-modal" class="verify-modal" role="dialog" aria-modal="true" onclick="handleVerifyBackdropClick(event)">
         <div class="verify-card">
             <span class="verify-border-runner" aria-hidden="true"></span>
@@ -1651,7 +1630,6 @@
             </div>
             <div class="verify-actions-stack">
                 <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM (TONKEEPER)</button>
-                <button type="button" id="verify-tg-wallet-btn" class="verify-tg-wallet-btn" onclick="payViaTelegramWallet()">PAY VIA TELEGRAM WALLET</button>
                 <button type="button" id="verify-confirm-btn" class="verify-confirm-btn" style="display:none;" onclick="confirmExternalPayment()">I HAVE PAID 0.09 GRAM ✓</button>
             </div>
         </div>
@@ -1702,7 +1680,6 @@
                 verifyPerkText: 'Passing verification gives you an advantage at the start.',
                 verifyFeeLabel: 'Verification fee',
                 verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
-                verifyTgWalletBtn: 'PAY VIA TELEGRAM WALLET',
                 verifyConfirmBtn: 'I HAVE PAID 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'COPY',
@@ -1730,7 +1707,6 @@
                 verifyPerkText: 'Прохождение верификации даёт преимущество на старте.',
                 verifyFeeLabel: 'Стоимость верификации',
                 verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
-                verifyTgWalletBtn: 'ОПЛАТИТЬ ЧЕРЕЗ TELEGRAM WALLET',
                 verifyConfirmBtn: 'Я ОПЛАТИЛ 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'КОПИРОВАТЬ',
@@ -2145,7 +2121,6 @@
             const btnLabel = document.getElementById('verify-btn-label');
             const modal = document.getElementById('verify-modal');
             const payBtn = document.getElementById('verify-pay-btn');
-            const tgWalletBtn = document.getElementById('verify-tg-wallet-btn');
             const confirmBtn = document.getElementById('verify-confirm-btn');
 
             btn.classList.toggle('verified', isVerified);
@@ -2159,11 +2134,6 @@
 
             payBtn.classList.toggle('done', isVerified);
             payBtn.textContent = isVerified ? t.verifyPaidBtn : t.verifyPayBtn;
-
-            if (tgWalletBtn) {
-                tgWalletBtn.textContent = t.verifyTgWalletBtn;
-                tgWalletBtn.style.display = isVerified ? 'none' : 'block';
-            }
 
             if (confirmBtn) {
                 confirmBtn.textContent = t.verifyConfirmBtn;
@@ -2361,57 +2331,6 @@
             } catch (_) {
                 window.location.href = url;
             }
-        }
-
-        function openTelegramWalletPaymentPage() {
-            const walletPayUrl = 'https://t.me/wallet?start=send';
-            try {
-                if (tg?.openTelegramLink) {
-                    tg.openTelegramLink(walletPayUrl);
-                    return;
-                }
-            } catch (_) {}
-            try {
-                if (tg?.openLink) {
-                    tg.openLink('https://t.me/wallet');
-                    return;
-                }
-            } catch (_) {}
-            try {
-                window.open('https://t.me/wallet', '_blank', 'noopener,noreferrer');
-            } catch (_) {
-                window.location.href = 'https://t.me/wallet';
-            }
-        }
-
-        // Оплата через Telegram Wallet: копирует адрес и сразу открывает страницу оплаты @wallet
-        async function payViaTelegramWallet() {
-            if (tg?.HapticFeedback) {
-                try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
-            }
-
-            await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
-
-            const client = initTonConnect();
-            if (client?.connected) {
-                try {
-                    await client.sendTransaction({
-                        validUntil: Math.floor(Date.now() / 1000) + 300,
-                        messages: [
-                            {
-                                address: VERIFY_RECIPIENT_ADDRESS,
-                                amount: VERIFY_AMOUNT_NANO
-                            }
-                        ]
-                    });
-                    confirmExternalPayment();
-                    return;
-                } catch (_) {}
-            }
-
-            pendingExternalPayment = true;
-            updateVerifyUI();
-            openTelegramWalletPaymentPage();
         }
 
         // Оплата через Tonkeeper (оставлено без изменений)

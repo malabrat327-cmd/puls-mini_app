@@ -792,8 +792,8 @@
         .joined-count-box {
             position: absolute;
             top: 65.8%;
-            left: 34%;
-            width: 37%;
+            left: 32%;
+            width: 41%;
             height: 3.8%;
             z-index: 9;
             display: flex;
@@ -803,8 +803,8 @@
         }
 
         .joined-count-num {
-            font-size: clamp(21px, 5.8vw, 29px);
-            letter-spacing: 1.5px;
+            font-size: clamp(19px, 5.4vw, 27px);
+            letter-spacing: 1.2px;
         }
 
         /* Кликабельная нижняя кнопка поверх JOIN PULS >> */
@@ -2353,9 +2353,9 @@
             </div>
         </div>
 
-        <!-- Счётчик игроков (начинается с 0 и растёт при присоединении) -->
+        <!-- Счётчик игроков (начинается с 1 118 и растёт при присоединении) -->
         <div class="joined-count-box">
-            <span id="joined-count-val" class="shimmer-num joined-count-num">0</span>
+            <span id="joined-count-val" class="shimmer-num joined-count-num">1,118</span>
         </div>
 
         <!-- Нижняя кнопка присоединения -->
@@ -2533,6 +2533,7 @@
     </div>
 
     <script>
+        const BASE_JOINED_PLAYERS = 1118;
         const MAX_CLICKS_PER_USER = 3;
         const LEADERBOARD_SIZE = 50;
         const VERIFY_RECIPIENT_ADDRESS = 'UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne';
@@ -3657,6 +3658,10 @@
                 }
             } else if (ev.key === JOINED_USERS_STORAGE_KEY) {
                 refreshUI(userClicks > 0);
+            } else if (ev.key === 'puls_players_count') {
+                const latest = Number(localStorage.getItem('puls_players_count') || '0');
+                playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
+                refreshUI(userClicks > 0);
             }
         });
 
@@ -4537,8 +4542,11 @@
             };
         }
 
-        let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
-        if (!Number.isFinite(playersCount) || playersCount < 0) playersCount = 0;
+        const storedPlayersCount = Number(localStorage.getItem('puls_players_count') || '0');
+        let playersCount = Number.isFinite(storedPlayersCount) && storedPlayersCount >= BASE_JOINED_PLAYERS
+            ? Math.floor(storedPlayersCount)
+            : BASE_JOINED_PLAYERS;
+        localStorage.setItem('puls_players_count', String(playersCount));
 
         let userClicks = getUserClicks();
         if (userClicks > 0 && isRealInviter(userNick)) {

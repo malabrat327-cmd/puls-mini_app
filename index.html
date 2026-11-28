@@ -1536,6 +1536,24 @@
             box-shadow: 0 0 16px rgba(41, 232, 87, 0.65);
         }
 
+        .verify-tonkeeper-note {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10px;
+            letter-spacing: 0.6px;
+            text-transform: uppercase;
+            color: #ffd166;
+            text-shadow: 0 0 8px rgba(255, 209, 102, 0.45);
+            margin-top: 2px;
+        }
+
+        .verify-modal.verified .verify-tonkeeper-note {
+            color: #9effb5;
+            text-shadow: 0 0 8px rgba(72, 245, 114, 0.45);
+        }
+
         .verify-confirm-btn {
             position: relative;
             z-index: 1;
@@ -1555,7 +1573,7 @@
             transform: scale(0.98);
         }
 
-        /* Вкладка / модальное окно LIVE CHAT: единая общая переписка */
+        /* Вкладка LIVE CHAT: единая общая переписка */
         .chat-modal {
             position: fixed;
             inset: 0;
@@ -2050,6 +2068,98 @@
             color: #ffb3c1;
         }
 
+        /* Модальное окно требования верификации для участия в играх */
+        .game-verify-gate-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 66;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.86);
+            backdrop-filter: blur(5px);
+        }
+
+        .game-verify-gate-modal.open {
+            display: flex;
+        }
+
+        .game-verify-gate-card {
+            position: relative;
+            width: 100%;
+            max-width: 340px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1f040d, #080104);
+            border: 1px solid rgba(255, 56, 88, 0.9);
+            box-shadow: 0 0 28px rgba(255, 24, 62, 0.62);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            overflow: visible;
+        }
+
+        .game-verify-gate-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .game-verify-gate-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            color: #ffd166;
+            letter-spacing: 0.4px;
+        }
+
+        .game-verify-gate-close {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
+            color: #ffe2e8;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .game-verify-gate-msg {
+            position: relative;
+            z-index: 1;
+            padding: 14px 12px;
+            border-radius: 13px;
+            background: rgba(34, 5, 16, 0.9);
+            border: 1px solid rgba(255, 102, 132, 0.65);
+            text-align: center;
+            font-family: 'Russo One', sans-serif;
+            font-size: 13.5px;
+            line-height: 1.4;
+            color: #ffffff;
+            text-shadow: 0 0 10px rgba(255, 56, 88, 0.65);
+        }
+
+        .game-verify-gate-btn {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            padding: 10px 14px;
+            border-radius: 12px;
+            border: 1px solid #6bff8e;
+            background: linear-gradient(180deg, #29e857, #11822d);
+            color: #031508;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11.5px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(41, 232, 87, 0.55);
+        }
+
         .snowball-arena-wrap {
             display: none;
             flex-direction: column;
@@ -2310,6 +2420,7 @@
             </div>
             <div class="verify-actions-stack">
                 <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM (TONKEEPER)</button>
+                <div id="verify-tonkeeper-note" class="verify-tonkeeper-note">PAYMENT VIA TONKEEPER</div>
                 <button type="button" id="verify-confirm-btn" class="verify-confirm-btn" style="display:none;" onclick="confirmExternalPayment()">I HAVE PAID 0.09 GRAM ✓</button>
             </div>
         </div>
@@ -2371,8 +2482,8 @@
                             Tap or click on the arena to throw snowballs at the moving snowman bot or live PVP opponent and dodge incoming snowballs.
                         </div>
                         <div class="game-mode-btns">
-                            <button type="button" id="game-start-bot-btn" class="game-launch-btn" onclick="startSnowballMatch('bot')">PLAY VS BOT</button>
-                            <button type="button" id="game-start-pvp-btn" class="game-pvp-btn" onclick="startSnowballMatch('pvp')">PVP LIVE ONLINE</button>
+                            <button type="button" id="game-start-bot-btn" class="game-launch-btn" onclick="handleGameModeClick('bot')">PLAY VS BOT</button>
+                            <button type="button" id="game-start-pvp-btn" class="game-pvp-btn" onclick="handleGameModeClick('pvp')">PVP LIVE ONLINE</button>
                         </div>
                     </div>
 
@@ -2395,6 +2506,19 @@
                     </div>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <!-- Окно требования верификации при попытке войти в игру без верификации -->
+    <div id="game-verify-gate-modal" class="game-verify-gate-modal" role="dialog" aria-modal="true" onclick="handleGameVerifyGateBackdropClick(event)">
+        <div class="game-verify-gate-card">
+            <span class="game-border-runner" aria-hidden="true"></span>
+            <div class="game-verify-gate-header">
+                <div id="game-verify-gate-title" class="game-verify-gate-title">VERIFICATION REQUIRED</div>
+                <button type="button" class="game-verify-gate-close" onclick="closeGameVerifyGateModal()" aria-label="Close">✕</button>
+            </div>
+            <div id="game-verify-gate-msg" class="game-verify-gate-msg">Для участия пройди верификацию</div>
+            <button type="button" id="game-verify-gate-go-btn" class="game-verify-gate-btn" onclick="goToVerificationFromGameGate()">VERIFY NOW</button>
         </div>
     </div>
 
@@ -2422,6 +2546,7 @@
                 verifyPerkText: 'Passing verification gives you an advantage at the start.',
                 verifyFeeLabel: 'Verification fee',
                 verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
+                verifyTonkeeperNote: 'PAYMENT VIA TONKEEPER',
                 verifyConfirmBtn: 'I HAVE PAID 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'COPY',
@@ -2452,6 +2577,9 @@
                 snowballPlayBotBtn: 'PLAY VS BOT',
                 snowballPlayPvpBtn: 'PVP LIVE ONLINE',
                 gameComingSoon: 'New games coming soon',
+                gameVerifyGateTitle: 'VERIFICATION REQUIRED',
+                gameVerifyGateMsg: 'To participate, pass verification',
+                gameVerifyGateBtn: 'VERIFY ACCOUNT',
                 snowballRestartBtn: 'PLAY AGAIN',
                 snowballBackBtn: 'ALL GAMES',
                 hudYouHp: (hp) => `YOU: ${hp}`,
@@ -2477,6 +2605,7 @@
                 verifyPerkText: 'Прохождение верификации даёт преимущество на старте.',
                 verifyFeeLabel: 'Стоимость верификации',
                 verifyPayBtn: 'PAY 0.09 GRAM (TONKEEPER)',
+                verifyTonkeeperNote: 'ОПЛАТА ЧЕРЕЗ ТОНКИПЕР',
                 verifyConfirmBtn: 'Я ОПЛАТИЛ 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
                 copy: 'КОПИРОВАТЬ',
@@ -2507,6 +2636,9 @@
                 snowballPlayBotBtn: 'ИГРАТЬ С КОМПЬЮТЕРОМ',
                 snowballPlayPvpBtn: 'PVP ОНЛАЙН С ИГРОКАМИ',
                 gameComingSoon: 'Новые игры скоро',
+                gameVerifyGateTitle: 'ТРЕБУЕТСЯ ВЕРИФИКАЦИЯ',
+                gameVerifyGateMsg: 'Для участия пройди верификацию',
+                gameVerifyGateBtn: 'ПРОЙТИ ВЕРИФИКАЦИЮ',
                 snowballRestartBtn: 'СЫГРАТЬ ЕЩЁ',
                 snowballBackBtn: 'К ИГРАМ',
                 hudYouHp: (hp) => `ВЫ: ${hp}`,
@@ -3243,11 +3375,12 @@
         }
 
         function updateVerifyUI() {
-            const t = texts[currentLang];
+            const t = texts[currentLang] || texts.en;
             const btn = document.getElementById('verify-btn');
             const btnLabel = document.getElementById('verify-btn-label');
             const modal = document.getElementById('verify-modal');
             const payBtn = document.getElementById('verify-pay-btn');
+            const tonkeeperNote = document.getElementById('verify-tonkeeper-note');
             const confirmBtn = document.getElementById('verify-confirm-btn');
 
             btn.classList.toggle('verified', isVerified);
@@ -3261,6 +3394,10 @@
 
             payBtn.classList.toggle('done', isVerified);
             payBtn.textContent = isVerified ? t.verifyPaidBtn : t.verifyPayBtn;
+
+            if (tonkeeperNote) {
+                tonkeeperNote.textContent = t.verifyTonkeeperNote;
+            }
 
             if (confirmBtn) {
                 confirmBtn.textContent = t.verifyConfirmBtn;
@@ -3291,9 +3428,41 @@
             pendingExternalPayment = false;
             localStorage.setItem('puls_verified_009', '1');
             updateVerifyUI();
+            updateGameUI();
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
             }
+        }
+
+        function openGameVerifyGateModal() {
+            updateGameUI();
+            document.getElementById('game-verify-gate-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+            }
+        }
+
+        function closeGameVerifyGateModal() {
+            document.getElementById('game-verify-gate-modal').classList.remove('open');
+        }
+
+        function handleGameVerifyGateBackdropClick(event) {
+            if (event.target.id === 'game-verify-gate-modal') {
+                closeGameVerifyGateModal();
+            }
+        }
+
+        function goToVerificationFromGameGate() {
+            closeGameVerifyGateModal();
+            openVerifyModal();
+        }
+
+        function handleGameModeClick(mode) {
+            if (!isVerified) {
+                openGameVerifyGateModal();
+                return;
+            }
+            startSnowballMatch(mode);
         }
 
         // Общая переписка LIVE CHAT для всех участников
@@ -3665,6 +3834,10 @@
             pvpBtn.disabled = !hasAttempts;
 
             document.getElementById('game-coming-soon-box').textContent = t.gameComingSoon;
+            document.getElementById('game-verify-gate-title').textContent = t.gameVerifyGateTitle;
+            document.getElementById('game-verify-gate-msg').textContent = t.gameVerifyGateMsg;
+            document.getElementById('game-verify-gate-go-btn').textContent = t.gameVerifyGateBtn;
+
             restartBtn.textContent = t.snowballRestartBtn;
             restartBtn.disabled = !hasAttempts;
             document.getElementById('snowball-back-btn').textContent = t.snowballBackBtn;
@@ -3712,7 +3885,7 @@
         }
 
         function restartCurrentSnowballMode() {
-            startSnowballMatch(snowballGame.mode);
+            handleGameModeClick(snowballGame.mode);
         }
 
         function spawnSnowBurst(x, y, color = '#ffffff') {
@@ -4060,6 +4233,11 @@
         }
 
         function startSnowballMatch(mode = 'bot') {
+            if (!isVerified) {
+                openGameVerifyGateModal();
+                return;
+            }
+
             stopSnowballLoop();
             registerPvpPresence();
 

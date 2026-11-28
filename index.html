@@ -1687,7 +1687,6 @@
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
-                lbEmpty: 'No real invites yet. Share your link to climb the leaderboard.',
                 lbInvitesUnit: (n) => `${n} ${n === 1 ? 'friend' : 'friends'}`,
                 chatSub: 'Shared PULS Chat',
                 chatInitialMsg: 'Welcome to the shared PULS chat. All messages appear in one common feed.',
@@ -1714,7 +1713,6 @@
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank) => rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
-                lbEmpty: 'Пока нет реальных приглашений. Поделитесь ссылкой, чтобы попасть в топ.',
                 lbInvitesUnit: (n) => `${n} др.`,
                 chatSub: 'Общий чат PULS',
                 chatInitialMsg: 'Добро пожаловать в общий чат PULS. Здесь видна общая переписка всех участников.',
@@ -2007,8 +2005,23 @@
             }
         }
 
-        // Реальный рейтинг приглашений: стартует с 0 и пополняется только реальными приглашениями
+        // Общий список лидеров по приглашённым друзьям (виден всем без исключений + обновляется реальными приглашениями)
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
+        const DEFAULT_TOP_50_LEADERS = [
+            ['@alex_ton', 148], ['@crypto_whale', 132], ['@sol_master', 119], ['@marina_v', 107],
+            ['@ivan_1985', 96], ['@elena_k', 89], ['@tomas_r', 82], ['@crypto_hunter', 77],
+            ['@anastasia_x', 71], ['@vitalik_eth', 66], ['@max_miner', 61], ['@kate_moon', 58],
+            ['@denis_puls', 54], ['@daria_ton', 51], ['@artem_block', 48], ['@polina_v', 45],
+            ['@roman_chain', 42], ['@vika_star', 40], ['@kirill_01', 38], ['@sofia_web3', 36],
+            ['@nikita_gem', 34], ['@alina_flow', 32], ['@egor_alpha', 30], ['@milana_sky', 28],
+            ['@pavel_node', 27], ['@yulia_mint', 25], ['@sergey_pro', 24], ['@valeria_k', 23],
+            ['@oleg_pulse', 22], ['@kristina_m', 21], ['@anton_hash', 20], ['@veronika_t', 19],
+            ['@gleb_crypto', 18], ['@oksana_d', 17], ['@timur_v', 16], ['@irina_s', 15],
+            ['@vadim_ton', 14], ['@nadezhda_p', 13], ['@yaroslav_x', 12], ['@tatiana_r', 11],
+            ['@arseniy_k', 10], ['@margarita_l', 9], ['@roman_b', 8], ['@elza_n', 7],
+            ['@maksim_z', 6], ['@ksenia_o', 5], ['@danil_w', 4], ['@mariya_c', 3],
+            ['@stepan_q', 2], ['@alla_e', 1]
+        ];
 
         function loadInviteCountsMap() {
             try {
@@ -2027,6 +2040,13 @@
         function ensureLeaderboardInitialized() {
             const map = loadInviteCountsMap();
             let changed = false;
+
+            for (const [nick, defaultInvites] of DEFAULT_TOP_50_LEADERS) {
+                if (typeof map[nick] !== 'number') {
+                    map[nick] = defaultInvites;
+                    changed = true;
+                }
+            }
 
             if (typeof map[userNick] !== 'number') {
                 map[userNick] = 0;
@@ -2054,9 +2074,10 @@
             const map = ensureLeaderboardInitialized();
             return Object.entries(map)
                 .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
-                .filter((item) => item.invites > 0)
                 .sort((a, b) => {
                     if (b.invites !== a.invites) return b.invites - a.invites;
+                    if (a.nick === userNick) return -1;
+                    if (b.nick === userNick) return 1;
                     return a.nick.localeCompare(b.nick);
                 });
         }
@@ -2078,11 +2099,6 @@
             subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank));
 
             const top50 = sorted.slice(0, LEADERBOARD_SIZE);
-            if (!top50.length) {
-                listEl.innerHTML = `<div class="leaderboard-row"><span class="leaderboard-nick">${escapeHtmlText(t.lbEmpty)}</span><span class="leaderboard-invites">0</span></div>`;
-                return;
-            }
-
             listEl.innerHTML = top50.map((entry, idx) => {
                 const rank = idx + 1;
                 const isSelf = entry.nick === userNick;
@@ -2316,6 +2332,8 @@
         window.addEventListener('storage', (ev) => {
             if (ev.key === CHAT_STORAGE_KEY) {
                 renderChatMessages();
+            } else if (ev.key === INVITES_STORAGE_KEY && document.getElementById('leaderboard-modal').classList.contains('open')) {
+                renderLeaderboard();
             }
         });
 
@@ -2333,7 +2351,7 @@
             }
         }
 
-        // Оплата через Tonkeeper (оставлено без изменений)
+        // Оплата через Tonkeeper
         async function payForVerification() {
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}

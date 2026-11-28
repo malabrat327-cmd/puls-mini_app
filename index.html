@@ -1228,19 +1228,6 @@
             text-shadow: 0 0 8px rgba(41, 232, 87, 0.65);
         }
 
-        .verify-status-msg {
-            position: relative;
-            z-index: 1;
-            min-height: 16px;
-            font-size: 10.5px;
-            font-weight: 700;
-            color: #7dff9e;
-            margin-bottom: 10px;
-            text-align: center;
-            word-break: break-word;
-            line-height: 1.35;
-        }
-
         .verify-actions-stack {
             position: relative;
             z-index: 1;
@@ -1662,9 +1649,8 @@
                 <span id="verify-fee-label" class="verify-fee-label">Verification fee</span>
                 <span class="verify-fee-val">0.09 GRAM</span>
             </div>
-            <div id="verify-status-msg" class="verify-status-msg"></div>
             <div class="verify-actions-stack">
-                <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM</button>
+                <button type="button" id="verify-pay-btn" class="verify-pay-btn" onclick="payForVerification()">PAY 0.09 GRAM (TONKEEPER)</button>
                 <button type="button" id="verify-tg-wallet-btn" class="verify-tg-wallet-btn" onclick="payViaTelegramWallet()">PAY VIA TELEGRAM WALLET</button>
                 <button type="button" id="verify-confirm-btn" class="verify-confirm-btn" style="display:none;" onclick="confirmExternalPayment()">I HAVE PAID 0.09 GRAM ✓</button>
             </div>
@@ -1719,10 +1705,6 @@
                 verifyTgWalletBtn: 'PAY VIA TELEGRAM WALLET',
                 verifyConfirmBtn: 'I HAVE PAID 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
-                verifySentMsg: 'Payment sent (0.09 GRAM). Account verified!',
-                verifyWalletPromptMsg: 'Transfer request opened (0.09 GRAM). Confirm in wallet.',
-                verifyTgWalletMsg: 'Opened @wallet & copied address. Send 0.09 GRAM, then tap confirm below.',
-                verifyFallbackMsg: 'Opened transfer link for 0.09 GRAM. Confirm in Tonkeeper and tap confirm below.',
                 copy: 'COPY',
                 copied: 'COPIED ✓',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -1751,10 +1733,6 @@
                 verifyTgWalletBtn: 'ОПЛАТИТЬ ЧЕРЕЗ TELEGRAM WALLET',
                 verifyConfirmBtn: 'Я ОПЛАТИЛ 0.09 GRAM ✓',
                 verifyPaidBtn: 'VERIFIED ✓',
-                verifySentMsg: 'Оплата 0.09 GRAM отправлена. Верификация пройдена!',
-                verifyWalletPromptMsg: 'Открыт запрос перевода на 0.09 GRAM. Подтвердите в кошельке.',
-                verifyTgWalletMsg: 'Открыт @wallet и скопирован адрес. Отправьте 0.09 GRAM и нажмите подтверждение ниже.',
-                verifyFallbackMsg: 'Запущен перевод 0.09 GRAM. Подтвердите в Tonkeeper и нажмите кнопку ниже.',
                 copy: 'КОПИРОВАТЬ',
                 copied: 'СКОПИРОВАНО ✓',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -2194,7 +2172,6 @@
         }
 
         function openVerifyModal() {
-            document.getElementById('verify-status-msg').textContent = isVerified ? texts[currentLang].verifySentMsg : '';
             updateVerifyUI();
             document.getElementById('verify-modal').classList.add('open');
             if (tg?.HapticFeedback) {
@@ -2213,11 +2190,9 @@
         }
 
         function confirmExternalPayment() {
-            const t = texts[currentLang];
             isVerified = true;
             pendingExternalPayment = false;
             localStorage.setItem('puls_verified_009', '1');
-            document.getElementById('verify-status-msg').textContent = t.verifySentMsg;
             updateVerifyUI();
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
@@ -2388,11 +2363,29 @@
             }
         }
 
-        // Оплата через Telegram Wallet (@wallet) внутри Telegram
-        async function payViaTelegramWallet() {
-            const t = texts[currentLang];
-            const statusEl = document.getElementById('verify-status-msg');
+        function openTelegramWalletPaymentPage() {
+            const walletPayUrl = 'https://t.me/wallet?start=send';
+            try {
+                if (tg?.openTelegramLink) {
+                    tg.openTelegramLink(walletPayUrl);
+                    return;
+                }
+            } catch (_) {}
+            try {
+                if (tg?.openLink) {
+                    tg.openLink('https://t.me/wallet');
+                    return;
+                }
+            } catch (_) {}
+            try {
+                window.open('https://t.me/wallet', '_blank', 'noopener,noreferrer');
+            } catch (_) {
+                window.location.href = 'https://t.me/wallet';
+            }
+        }
 
+        // Оплата через Telegram Wallet: копирует адрес и сразу открывает страницу оплаты @wallet
+        async function payViaTelegramWallet() {
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
             }
@@ -2400,50 +2393,29 @@
             await copyTextToClipboard(VERIFY_RECIPIENT_ADDRESS);
 
             const client = initTonConnect();
-            if (client) {
-                if (client.connected) {
-                    try {
-                        await client.sendTransaction({
-                            validUntil: Math.floor(Date.now() / 1000) + 300,
-                            messages: [
-                                {
-                                    address: VERIFY_RECIPIENT_ADDRESS,
-                                    amount: VERIFY_AMOUNT_NANO
-                                }
-                            ]
-                        });
-                        confirmExternalPayment();
-                        return;
-                    } catch (_) {}
-                }
+            if (client?.connected) {
+                try {
+                    await client.sendTransaction({
+                        validUntil: Math.floor(Date.now() / 1000) + 300,
+                        messages: [
+                            {
+                                address: VERIFY_RECIPIENT_ADDRESS,
+                                amount: VERIFY_AMOUNT_NANO
+                            }
+                        ]
+                    });
+                    confirmExternalPayment();
+                    return;
+                } catch (_) {}
             }
 
             pendingExternalPayment = true;
-            statusEl.textContent = `${t.verifyTgWalletMsg} (${VERIFY_RECIPIENT_ADDRESS})`;
             updateVerifyUI();
-
-            try {
-                if (tg?.openTelegramLink) {
-                    tg.openTelegramLink('https://t.me/wallet');
-                    return;
-                }
-            } catch (_) {}
-
-            try {
-                window.open('https://t.me/wallet', '_blank', 'noopener,noreferrer');
-            } catch (_) {
-                if (client?.openModal) {
-                    client.openModal();
-                }
-            }
+            openTelegramWalletPaymentPage();
         }
 
         // Оплата через Tonkeeper (оставлено без изменений)
         async function payForVerification() {
-            const t = texts[currentLang];
-            const statusEl = document.getElementById('verify-status-msg');
-            statusEl.textContent = t.verifyWalletPromptMsg;
-
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
             }
@@ -2476,7 +2448,6 @@
             setTimeout(() => {
                 if (document.visibilityState === 'visible') {
                     triggerTransferLink(tonkeeperWebLink);
-                    statusEl.textContent = t.verifyFallbackMsg;
                 }
             }, 450);
         }

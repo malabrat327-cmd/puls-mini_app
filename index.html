@@ -2573,7 +2573,7 @@
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
-        // Подключённая Firebase Realtime Database для общего онлайн-чата всех пользователей
+        // Подключённая Firebase Realtime Database для общего онлайн-чата и таблицы лидеров рефералов
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
         const texts = {
@@ -3109,11 +3109,40 @@
 
         initTonConnect();
 
+        function getNormalizedChatDbBaseUrl() {
+            return String(PULS_CHAT_DB_URL || '').trim().replace(/\/+$/, '');
+        }
+
+        function extractStartParamValue() {
+            const tgParam = window.Telegram?.WebApp?.initDataUnsafe?.start_param;
+            if (tgParam) return String(tgParam).trim();
+
+            try {
+                const searchParams = new URLSearchParams(window.location.search || '');
+                const qStart = searchParams.get('startapp') || searchParams.get('tgWebAppStartParam') || searchParams.get('start');
+                if (qStart) return String(qStart).trim();
+
+                const hashStr = String(window.location.hash || '').replace(/^#/, '');
+                if (hashStr) {
+                    const hashParams = new URLSearchParams(hashStr.includes('?') ? hashStr.split('?')[1] : hashStr);
+                    const hStart = hashParams.get('tgWebAppStartParam') || hashParams.get('startapp') || hashParams.get('start');
+                    if (hStart) return String(hStart).trim();
+                }
+            } catch (_) {}
+
+            return '';
+        }
+
         const tg = window.Telegram?.WebApp;
         let userNick = '@guest';
         let userKey = 'guest';
         let userPhotoUrl = '';
         let refCode = 'guest';
+
+        const initialStartParam = extractStartParamValue();
+        if (initialStartParam && initialStartParam !== 'guest') {
+            localStorage.setItem('puls_ref_by', initialStartParam);
+        }
 
         if (tg) {
             try {
@@ -3123,11 +3152,6 @@
                 if (tg.setHeaderColor) tg.setHeaderColor('#030102');
                 if (tg.setBackgroundColor) tg.setBackgroundColor('#030102');
             } catch (_) {}
-
-            const startParam = tg.initDataUnsafe?.start_param;
-            if (startParam) {
-                localStorage.setItem('puls_ref_by', String(startParam));
-            }
 
             const u = tg.initDataUnsafe?.user;
             if (u) {
@@ -3234,6 +3258,8 @@
 
         const INVITES_STORAGE_KEY = 'puls_real_invites_v1';
         const leaderboardChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_invites_channel') : null;
+        let referralSyncTimerId = null;
+        let referralEventSource = null;
 
         function isRealInviter(nick) {
             const clean = String(nick || '').trim();
@@ -3246,6 +3272,20 @@
                 return false;
             }
             return true;
+        }
+
+        function normalizeInviterNick(rawRef) {
+            const cleaned = String(rawRef || '').trim().replace(/^@+/, '');
+            if (!cleaned) return '';
+            const nick = `@${cleaned}`;
+            return isRealInviter(nick) ? nick : '';
+        }
+
+        function sanitizeFirebaseNodeKey(nick) {
+            return String(nick || '')
+                .trim()
+                .toLowerCase()
+                .replace(/[.#$/\[\]]/g, '_');
         }
 
         function loadInviteCountsMap() {
@@ -3282,6 +3322,132 @@
             }
         }
 
+        async function pushReferralCountToCloud(inviterNick, count) {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl || !isRealInviter(inviterNick)) return;
+            const safeNum = Math.max(1, Math.floor(Number(count) || 1));
+            const nodeKey = sanitizeFirebaseNodeKey(inviterNick);
+            if (!nodeKey) return;
+            try {
+                await fetch(`${baseUrl}/puls_referrals/${encodeURIComponent(nodeKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nick: inviterNick,
+                        invites: safeNum,
+                        updatedAt: Date.now()
+                    })
+                });
+            } catch (_) {}
+        }
+
+        async function recordReferralEventInCloud(inviterNick, referralKey) {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl || !isRealInviter(inviterNick)) return;
+            const eventKey = sanitizeFirebaseNodeKey(`${inviterNick}__${referralKey || 'anon'}`);
+            if (!eventKey) return;
+            try {
+                await fetch(`${baseUrl}/puls_referral_events/${encodeURIComponent(eventKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        inviterNick,
+                        referralKey: referralKey || 'anon',
+                        ts: Date.now()
+                    })
+                });
+            } catch (_) {}
+        }
+
+        async function fetchCloudReferralsLeaderboard() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const [eventsRes, refsRes] = await Promise.all([
+                    fetch(`${baseUrl}/puls_referral_events.json`, { cache: 'no-store' }),
+                    fetch(`${baseUrl}/puls_referrals.json`, { cache: 'no-store' })
+                ]);
+
+                const eventCountsByNick = new Map();
+                if (eventsRes.ok) {
+                    const eventsData = await eventsRes.json();
+                    if (eventsData && typeof eventsData === 'object') {
+                        const uniqueByInviter = new Map();
+                        for (const [evKey, evVal] of Object.entries(eventsData)) {
+                            if (!evVal || typeof evVal !== 'object') continue;
+                            const invNick = String(evVal.inviterNick || '').trim();
+                            if (!isRealInviter(invNick)) continue;
+                            const refId = String(evVal.referralKey || evKey).trim().toLowerCase();
+                            if (!uniqueByInviter.has(invNick)) {
+                                uniqueByInviter.set(invNick, new Set());
+                            }
+                            uniqueByInviter.get(invNick).add(refId);
+                        }
+                        for (const [invNick, refSet] of uniqueByInviter.entries()) {
+                            eventCountsByNick.set(invNick, refSet.size);
+                        }
+                    }
+                }
+
+                const mergedMap = loadInviteCountsMap();
+                let changed = false;
+
+                if (refsRes.ok) {
+                    const refsData = await refsRes.json();
+                    if (refsData && typeof refsData === 'object') {
+                        for (const val of Object.values(refsData)) {
+                            if (!val || typeof val !== 'object') continue;
+                            const nick = String(val.nick || '').trim();
+                            if (!isRealInviter(nick)) continue;
+                            const cloudCount = Math.max(
+                                Math.floor(Number(val.invites) || 0),
+                                eventCountsByNick.get(nick) || 0
+                            );
+                            if (cloudCount > 0 && (Number(mergedMap[nick]) || 0) !== cloudCount) {
+                                mergedMap[nick] = cloudCount;
+                                changed = true;
+                            }
+                        }
+                    }
+                }
+
+                for (const [nick, evCount] of eventCountsByNick.entries()) {
+                    if (evCount > 0 && (Number(mergedMap[nick]) || 0) < evCount) {
+                        mergedMap[nick] = evCount;
+                        changed = true;
+                    }
+                }
+
+                if (changed) {
+                    saveInviteCountsMap(mergedMap, false);
+                    if (document.getElementById('leaderboard-modal').classList.contains('open')) {
+                        renderLeaderboard();
+                    }
+                }
+            } catch (_) {}
+        }
+
+        function startReferralsRealtimeSync() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            fetchCloudReferralsLeaderboard();
+
+            if (!referralSyncTimerId) {
+                referralSyncTimerId = setInterval(() => {
+                    fetchCloudReferralsLeaderboard();
+                }, 2000);
+            }
+
+            if (baseUrl && typeof EventSource !== 'undefined' && !referralEventSource) {
+                try {
+                    referralEventSource = new EventSource(`${baseUrl}/puls_referrals.json`);
+                    referralEventSource.addEventListener('put', () => fetchCloudReferralsLeaderboard());
+                    referralEventSource.addEventListener('patch', () => fetchCloudReferralsLeaderboard());
+                } catch (_) {
+                    referralEventSource = null;
+                }
+            }
+        }
+
         function syncIncomingInvitesMap(incomingMap) {
             if (!incomingMap || typeof incomingMap !== 'object') return;
             const current = loadInviteCountsMap();
@@ -3315,13 +3481,19 @@
             let changed = false;
 
             const referredBy = localStorage.getItem('puls_ref_by');
-            const creditedFlagKey = `puls_ref_credited_${userKey}`;
+            const effectiveRefKey = userKey !== 'guest' ? userKey : 'anon_visitor';
+            const creditedFlagKey = `puls_ref_credited_${effectiveRefKey}`;
+
             if (referredBy && referredBy !== 'guest' && !localStorage.getItem(creditedFlagKey)) {
-                const inviterNick = referredBy.startsWith('@') ? referredBy : `@${referredBy}`;
-                if (isRealInviter(inviterNick) && inviterNick.toLowerCase() !== userNick.toLowerCase()) {
-                    map[inviterNick] = (typeof map[inviterNick] === 'number' ? map[inviterNick] : 0) + 1;
+                const inviterNick = normalizeInviterNick(referredBy);
+                const isSelfReferral = inviterNick && userKey !== 'guest' && inviterNick.toLowerCase() === userKey.toLowerCase();
+                if (inviterNick && !isSelfReferral) {
+                    const nextCount = (typeof map[inviterNick] === 'number' ? map[inviterNick] : 0) + 1;
+                    map[inviterNick] = nextCount;
                     localStorage.setItem(creditedFlagKey, '1');
                     changed = true;
+                    recordReferralEventInCloud(inviterNick, effectiveRefKey);
+                    pushReferralCountToCloud(inviterNick, nextCount);
                 }
             }
 
@@ -3335,7 +3507,7 @@
             const map = ensureLeaderboardInitialized();
             return Object.entries(map)
                 .map(([nick, invites]) => ({ nick, invites: Number(invites) || 0 }))
-                .filter((entry) => isRealInviter(entry.nick) && entry.invites > 0)
+                .filter((entry) => isRealInviter(entry.nick) && entry.invites >= 1)
                 .sort((a, b) => {
                     if (b.invites !== a.invites) return b.invites - a.invites;
                     if (a.nick === userNick) return -1;
@@ -3355,7 +3527,7 @@
             const map = ensureLeaderboardInitialized();
             const selfInvites = isRealInviter(userNick) ? Number(map[userNick] || 0) : 0;
             const realSorted = getSortedRealInviters();
-            const selfIndex = realSorted.findIndex((item) => item.nick === userNick);
+            const selfIndex = realSorted.findIndex((item) => item.nick.toLowerCase() === userNick.toLowerCase());
             const selfRank = selfIndex >= 0 ? selfIndex + 1 : realSorted.length + 1;
 
             subEl.textContent = t.lbSub(selfInvites, t.lbRank(selfRank, realSorted.length));
@@ -3368,7 +3540,7 @@
 
             listEl.innerHTML = top50.map((entry, idx) => {
                 const rank = idx + 1;
-                const isSelf = entry.nick === userNick;
+                const isSelf = entry.nick.toLowerCase() === userNick.toLowerCase();
                 const topClass = rank === 1 ? 'top-1' : rank === 2 ? 'top-2' : rank === 3 ? 'top-3' : '';
                 return `
                     <div class="leaderboard-row ${topClass} ${isSelf ? 'is-self' : ''}">
@@ -3381,6 +3553,7 @@
         }
 
         function openLeaderboardModal() {
+            startReferralsRealtimeSync();
             renderLeaderboard();
             document.getElementById('leaderboard-modal').classList.add('open');
             if (tg?.HapticFeedback) {
@@ -3542,10 +3715,6 @@
         const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_shared_live_chat_channel') : null;
         let chatSyncTimerId = null;
         let chatEventSource = null;
-
-        function getNormalizedChatDbBaseUrl() {
-            return String(PULS_CHAT_DB_URL || '').trim().replace(/\/+$/, '');
-        }
 
         function escapeHtmlText(str) {
             return String(str || '')
@@ -4944,6 +5113,7 @@
             const inviteMap = ensureLeaderboardInitialized();
             if (isRealInviter(userNick) && typeof inviteMap[userNick] === 'number' && inviteMap[userNick] > 0) {
                 saveInviteCountsMap(inviteMap, true);
+                pushReferralCountToCloud(userNick, inviteMap[userNick]);
             }
 
             refreshUI(true);
@@ -4955,6 +5125,7 @@
         });
 
         ensureLeaderboardInitialized();
+        startReferralsRealtimeSync();
         loadAttemptsState();
         switchLang(currentLang);
         refreshUI(userClicks > 0);

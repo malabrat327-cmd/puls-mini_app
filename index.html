@@ -539,42 +539,42 @@
             transform: translateX(-50%) scale(0.93);
         }
 
-        /* Кнопка GAME прямо под кнопкой LIVE CHAT */
+        /* Кнопка GAME по размеру и зелёному свечению как кнопка LIVE CHAT */
         .game-hub-btn {
             position: absolute;
-            top: calc(100% + 69px);
+            top: calc(100% + 73px);
             left: 50%;
             transform: translateX(-50%);
             display: inline-flex;
             align-items: center;
             justify-content: center;
             width: 44px;
-            height: 24px;
-            border-radius: 8px;
-            border: 1.5px solid #ff4d70;
-            background: linear-gradient(165deg, rgba(95, 10, 32, 0.98), rgba(26, 3, 10, 0.99));
-            color: #ffd6de;
+            height: 44px;
+            border-radius: 10px;
+            border: 1.5px solid #3df76a;
+            background: linear-gradient(165deg, rgba(20, 88, 38, 0.98), rgba(6, 28, 12, 0.99));
+            color: #9effb5;
             font-family: 'Russo One', sans-serif;
-            font-size: 8.2px;
+            font-size: 8.6px;
             line-height: 1;
             letter-spacing: 0.5px;
             cursor: pointer;
             box-shadow:
-                0 0 14px rgba(255, 38, 79, 0.78),
-                inset 0 0 7px rgba(255, 92, 122, 0.35);
-            text-shadow: 0 0 6px rgba(255, 77, 112, 0.8);
+                0 0 16px rgba(41, 232, 87, 0.82),
+                inset 0 0 9px rgba(72, 245, 114, 0.38);
+            text-shadow: 0 0 6px rgba(72, 245, 114, 0.85);
             transition: transform 0.14s ease, box-shadow 0.18s ease;
             flex-shrink: 0;
         }
 
-        .game-hub-btn .border-runner {
+        .game-hub-btn .border-runner-green {
             inset: -2px;
-            border-radius: 9px;
-            padding: 2px;
-            filter: drop-shadow(0 0 8px rgba(255, 43, 82, 0.95));
+            border-radius: 11px;
+            padding: 2.2px;
+            filter: drop-shadow(0 0 9px rgba(61, 247, 106, 1));
         }
 
-        .game-hub-btn span:not(.border-runner) {
+        .game-hub-btn span:not(.border-runner-green) {
             position: relative;
             z-index: 1;
         }
@@ -1690,6 +1690,35 @@
             box-shadow: 0 0 14px rgba(255, 26, 66, 0.32);
         }
 
+        .game-attempts-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 7px 11px;
+            border-radius: 11px;
+            background: rgba(16, 3, 9, 0.9);
+            border: 1px solid rgba(255, 102, 132, 0.45);
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #ffe2e8;
+        }
+
+        .game-attempts-count {
+            font-family: 'Russo One', sans-serif;
+            color: #7dff9e;
+        }
+
+        .game-attempts-count.empty {
+            color: #ff6b86;
+        }
+
+        .game-attempts-timer {
+            color: #ffd166;
+            font-variant-numeric: tabular-nums;
+            white-space: nowrap;
+        }
+
         .game-item-card {
             display: flex;
             flex-direction: column;
@@ -1750,7 +1779,7 @@
             box-shadow: 0 0 14px rgba(255, 38, 79, 0.55);
         }
 
-        .game-launch-btn:active {
+        .game-launch-btn:active:not(:disabled) {
             transform: scale(0.98);
         }
 
@@ -1768,8 +1797,16 @@
             box-shadow: 0 0 14px rgba(41, 232, 87, 0.45);
         }
 
-        .game-pvp-btn:active {
+        .game-pvp-btn:active:not(:disabled) {
             transform: scale(0.98);
+        }
+
+        .game-launch-btn:disabled,
+        .game-pvp-btn:disabled,
+        .snowball-primary-btn:disabled {
+            opacity: 0.45;
+            cursor: not-allowed;
+            box-shadow: none;
         }
 
         .game-coming-soon-box {
@@ -1840,7 +1877,8 @@
             color: #48f572;
         }
 
-        .snowball-status-line.lose {
+        .snowball-status-line.lose,
+        .snowball-status-line.no-attempts {
             color: #ff6b86;
         }
 
@@ -1934,7 +1972,7 @@
                     </button>
 
                     <button type="button" id="game-hub-btn" class="game-hub-btn" onclick="openGameModal()" aria-label="Game">
-                        <span class="border-runner" aria-hidden="true"></span>
+                        <span class="border-runner-green" aria-hidden="true"></span>
                         <span>GAME</span>
                     </button>
                 </div>
@@ -2068,6 +2106,11 @@
 
                     <div id="game-banner-slogan" class="game-banner-slogan">Play and collect extra tokens</div>
 
+                    <div class="game-attempts-bar">
+                        <span id="game-attempts-label" class="game-attempts-count">ATTEMPTS: 10/10</span>
+                        <span id="game-attempts-timer" class="game-attempts-timer">FULL</span>
+                    </div>
+
                     <div id="game-catalog-view" class="game-item-card">
                         <div class="game-item-top">
                             <span id="game-snowball-title" class="game-item-name">Snowball vs Snowmen</span>
@@ -2111,6 +2154,8 @@
         const VERIFY_AMOUNT_GRAM = '0.09';
         const VERIFY_AMOUNT_NANO = '90000000';
         const SNOWBALL_WIN_REWARD_PULS = 20;
+        const MAX_GAME_ATTEMPTS = 10;
+        const ATTEMPT_REGEN_MS = 10 * 60 * 1000; // 1 попытка каждые 10 минут
 
         const texts = {
             en: {
@@ -2142,6 +2187,9 @@
                 gameTotalLabel: 'TOTAL EARNED PULS',
                 gameBalance: (bal) => `${bal} PULS`,
                 gameSlogan: 'Play and collect extra tokens',
+                attemptsLabel: (cur, max) => `ATTEMPTS: ${cur}/${max}`,
+                attemptsFull: 'MAX ATTEMPTS',
+                attemptsNextIn: (mmss) => `+1 in ${mmss}`,
                 snowballTitle: 'Snowball vs Snowmen',
                 snowballReward: `+${SNOWBALL_WIN_REWARD_PULS} PULS`,
                 snowballDesc: 'Tap or click on the arena to throw snowballs at the moving snowman bot or live PVP opponent and dodge incoming snowballs.',
@@ -2157,7 +2205,8 @@
                 snowballHintPvp: (oppNick) => `PVP Live vs ${oppNick} — tap arena to throw!`,
                 snowballWin: (reward) => `Victory! You earned +${reward} PULS!`,
                 snowballLoseBot: 'Bot snowman won the round. Try again!',
-                snowballLosePvp: (oppNick) => `${oppNick} won the PVP round. Try again!`
+                snowballLosePvp: (oppNick) => `${oppNick} won the PVP round. Try again!`,
+                noAttemptsLeft: (mmss) => `No attempts left! Next attempt in ${mmss}.`
             },
             ru: {
                 loadingCore: 'Загрузка ядра PULS...',
@@ -2188,6 +2237,9 @@
                 gameTotalLabel: 'ОБЩИЙ СЧЁТ МОНЕТ PULS',
                 gameBalance: (bal) => `${bal} PULS`,
                 gameSlogan: 'Играй и собирай дополнительные токены',
+                attemptsLabel: (cur, max) => `ПОПЫТКИ: ${cur}/${max}`,
+                attemptsFull: 'МАКСИМУМ',
+                attemptsNextIn: (mmss) => `+1 через ${mmss}`,
                 snowballTitle: 'Снежки в снеговиков',
                 snowballReward: `+${SNOWBALL_WIN_REWARD_PULS} PULS`,
                 snowballDesc: 'Нажимайте по полю, чтобы кидать снежки в снеговика-бота или живого игрока в PVP онлайн и уворачиваться.',
@@ -2203,7 +2255,8 @@
                 snowballHintPvp: (oppNick) => `PVP онлайн против ${oppNick} — жмите по полю!`,
                 snowballWin: (reward) => `Победа! Начислено +${reward} монет PULS!`,
                 snowballLoseBot: 'Снеговик-бот победил в этом раунде. Попробуйте снова!',
-                snowballLosePvp: (oppNick) => `Игрок ${oppNick} победил в PVP. Попробуйте снова!`
+                snowballLosePvp: (oppNick) => `Игрок ${oppNick} победил в PVP. Попробуйте снова!`,
+                noAttemptsLeft: (mmss) => `Попытки закончились! Следующая через ${mmss}.`
             }
         };
 
@@ -2405,6 +2458,72 @@
             thudOsc.stop(t0 + 0.1);
         }
 
+        // Звуковой сигнал победы в мини-игре
+        function playSnowballWinSound() {
+            const ctx = ensureHeartbeatAudioCtx();
+            if (!ctx) return;
+
+            const notes = [523.25, 659.25, 783.99, 1046.5];
+            const t0 = ctx.currentTime;
+
+            notes.forEach((freq, idx) => {
+                const start = t0 + idx * 0.085;
+                const dur = idx === notes.length - 1 ? 0.34 : 0.16;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(freq, start);
+
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.2, start + 0.015);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+                osc.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(start);
+                osc.stop(start + dur + 0.02);
+            });
+        }
+
+        // Звуковой сигнал проигрыша в мини-игре
+        function playSnowballLoseSound() {
+            const ctx = ensureHeartbeatAudioCtx();
+            if (!ctx) return;
+
+            const notes = [311.13, 293.66, 233.08];
+            const t0 = ctx.currentTime;
+
+            notes.forEach((freq, idx) => {
+                const start = t0 + idx * 0.12;
+                const dur = idx === notes.length - 1 ? 0.36 : 0.18;
+
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(freq, start);
+                osc.frequency.exponentialRampToValueAtTime(freq * 0.94, start + dur);
+
+                const filter = ctx.createBiquadFilter();
+                filter.type = 'lowpass';
+                filter.frequency.setValueAtTime(950, start);
+
+                gain.gain.setValueAtTime(0.0001, start);
+                gain.gain.linearRampToValueAtTime(0.14, start + 0.02);
+                gain.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+
+                osc.connect(filter);
+                filter.connect(gain);
+                gain.connect(ctx.destination);
+
+                osc.start(start);
+                osc.stop(start + dur + 0.02);
+            });
+        }
+
         function toggleHeartbeatSound() {
             heartbeatEnabled = !heartbeatEnabled;
             localStorage.setItem('puls_sound_enabled', heartbeatEnabled ? '1' : '0');
@@ -2552,6 +2671,77 @@
             localStorage.setItem(`puls_coins_${userKey}`, String(next));
             updateGameUI();
             return next;
+        }
+
+        // Система попыток: максимум 10 подряд, +1 попытка каждые 10 минут
+        function getAttemptsStorageKey() {
+            return `puls_game_attempts_v1_${userKey}`;
+        }
+
+        function loadAttemptsState() {
+            const now = Date.now();
+            const key = getAttemptsStorageKey();
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) {
+                    const initial = { attempts: MAX_GAME_ATTEMPTS, nextRegenAt: null };
+                    localStorage.setItem(key, JSON.stringify(initial));
+                    return initial;
+                }
+                const parsed = JSON.parse(raw);
+                let attempts = Number(parsed?.attempts);
+                if (!Number.isFinite(attempts)) attempts = MAX_GAME_ATTEMPTS;
+                attempts = Math.max(0, Math.min(MAX_GAME_ATTEMPTS, Math.floor(attempts)));
+
+                let nextRegenAt = parsed?.nextRegenAt ? Number(parsed.nextRegenAt) : null;
+                if (attempts < MAX_GAME_ATTEMPTS) {
+                    if (!Number.isFinite(nextRegenAt) || nextRegenAt <= 0) {
+                        nextRegenAt = now + ATTEMPT_REGEN_MS;
+                    }
+                    if (now >= nextRegenAt) {
+                        const elapsed = now - nextRegenAt;
+                        const gained = 1 + Math.floor(elapsed / ATTEMPT_REGEN_MS);
+                        attempts = Math.min(MAX_GAME_ATTEMPTS, attempts + gained);
+                        if (attempts < MAX_GAME_ATTEMPTS) {
+                            nextRegenAt = nextRegenAt + gained * ATTEMPT_REGEN_MS;
+                        } else {
+                            nextRegenAt = null;
+                        }
+                    }
+                } else {
+                    attempts = MAX_GAME_ATTEMPTS;
+                    nextRegenAt = null;
+                }
+
+                const normalized = { attempts, nextRegenAt };
+                localStorage.setItem(key, JSON.stringify(normalized));
+                return normalized;
+            } catch (_) {
+                return { attempts: MAX_GAME_ATTEMPTS, nextRegenAt: null };
+            }
+        }
+
+        function saveAttemptsState(state) {
+            localStorage.setItem(getAttemptsStorageKey(), JSON.stringify(state));
+        }
+
+        function consumeGameAttempt() {
+            const state = loadAttemptsState();
+            if (state.attempts <= 0) return false;
+            const nextAttempts = state.attempts - 1;
+            const nextRegenAt = nextAttempts < MAX_GAME_ATTEMPTS
+                ? (state.nextRegenAt && state.nextRegenAt > Date.now() ? state.nextRegenAt : Date.now() + ATTEMPT_REGEN_MS)
+                : null;
+            saveAttemptsState({ attempts: nextAttempts, nextRegenAt });
+            updateGameUI();
+            return true;
+        }
+
+        function formatRemainingMmSs(ms) {
+            const totalSec = Math.max(0, Math.ceil(ms / 1000));
+            const mins = Math.floor(totalSec / 60);
+            const secs = totalSec % 60;
+            return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
         // Общий список лидеров по приглашённым друзьям
@@ -2883,6 +3073,8 @@
                 renderChatMessages();
             } else if (ev.key === INVITES_STORAGE_KEY && document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
+            } else if (ev.key === getAttemptsStorageKey()) {
+                updateGameUI();
             }
         });
 
@@ -2917,7 +3109,7 @@
         }
 
         const snowballGame = {
-            mode: 'bot', // 'bot' | 'pvp'
+            mode: 'bot',
             matchId: '',
             oppNick: '@frost_duelist',
             oppPhotoUrl: '',
@@ -3048,18 +3240,24 @@
         function updateSnowballHud() {
             const t = texts[currentLang] || texts.en;
             const isPvp = snowballGame.mode === 'pvp';
+            const attemptsState = loadAttemptsState();
+            const remMs = attemptsState.nextRegenAt ? Math.max(0, attemptsState.nextRegenAt - Date.now()) : 0;
+
             document.getElementById('hud-you-hp').textContent = t.hudYouHp(Math.max(0, snowballGame.youHp));
             document.getElementById('hud-bot-hp').textContent = t.hudBotHp(Math.max(0, snowballGame.botHp), isPvp);
             document.getElementById('hud-round-time').textContent = t.hudTime(Math.max(0, Math.ceil(snowballGame.timeLeft)));
 
             const statusEl = document.getElementById('snowball-status-line');
-            statusEl.classList.remove('win', 'lose');
+            statusEl.classList.remove('win', 'lose', 'no-attempts');
             if (snowballGame.statusKey === 'win') {
                 statusEl.classList.add('win');
                 statusEl.textContent = t.snowballWin(SNOWBALL_WIN_REWARD_PULS);
             } else if (snowballGame.statusKey === 'lose') {
                 statusEl.classList.add('lose');
                 statusEl.textContent = isPvp ? t.snowballLosePvp(snowballGame.oppNick) : t.snowballLoseBot;
+            } else if (snowballGame.statusKey === 'noAttempts') {
+                statusEl.classList.add('no-attempts');
+                statusEl.textContent = t.noAttemptsLeft(formatRemainingMmSs(remMs));
             } else if (isPvp) {
                 statusEl.textContent = t.snowballHintPvp(snowballGame.oppNick);
             } else {
@@ -3069,20 +3267,45 @@
 
         function updateGameUI() {
             const t = texts[currentLang] || texts.en;
+            const attState = loadAttemptsState();
+            const hasAttempts = attState.attempts > 0;
+            const remMs = attState.nextRegenAt ? Math.max(0, attState.nextRegenAt - Date.now()) : 0;
+
             document.getElementById('game-modal-title').textContent = t.gameTitle;
             document.getElementById('game-total-puls-label').textContent = t.gameTotalLabel;
             document.getElementById('game-total-puls-value').textContent = t.gameBalance(getPulsCoinsBalance());
             document.getElementById('game-banner-slogan').textContent = t.gameSlogan;
+
+            const attLabelEl = document.getElementById('game-attempts-label');
+            const attTimerEl = document.getElementById('game-attempts-timer');
+            attLabelEl.textContent = t.attemptsLabel(attState.attempts, MAX_GAME_ATTEMPTS);
+            attLabelEl.classList.toggle('empty', !hasAttempts);
+            attTimerEl.textContent = attState.attempts >= MAX_GAME_ATTEMPTS
+                ? t.attemptsFull
+                : t.attemptsNextIn(formatRemainingMmSs(remMs));
+
             document.getElementById('game-snowball-title').textContent = t.snowballTitle;
             document.getElementById('game-snowball-reward').textContent = t.snowballReward;
             document.getElementById('game-snowball-desc').textContent = t.snowballDesc;
-            document.getElementById('game-start-bot-btn').textContent = t.snowballPlayBotBtn;
-            document.getElementById('game-start-pvp-btn').textContent = t.snowballPlayPvpBtn;
+
+            const botBtn = document.getElementById('game-start-bot-btn');
+            const pvpBtn = document.getElementById('game-start-pvp-btn');
+            const restartBtn = document.getElementById('snowball-restart-btn');
+            botBtn.textContent = t.snowballPlayBotBtn;
+            pvpBtn.textContent = t.snowballPlayPvpBtn;
+            botBtn.disabled = !hasAttempts;
+            pvpBtn.disabled = !hasAttempts;
+
             document.getElementById('game-coming-soon-box').textContent = t.gameComingSoon;
-            document.getElementById('snowball-restart-btn').textContent = t.snowballRestartBtn;
+            restartBtn.textContent = t.snowballRestartBtn;
+            restartBtn.disabled = !hasAttempts;
             document.getElementById('snowball-back-btn').textContent = t.snowballBackBtn;
             updateSnowballHud();
         }
+
+        setInterval(() => {
+            updateGameUI();
+        }, 1000);
 
         function openGameModal() {
             registerPvpPresence();
@@ -3147,17 +3370,23 @@
             snowballGame.running = false;
             snowballGame.statusKey = won ? 'win' : 'lose';
 
-            if (won && !snowballGame.rewardGranted) {
-                snowballGame.rewardGranted = true;
-                addPulsCoinsBalance(SNOWBALL_WIN_REWARD_PULS);
+            if (won) {
+                playSnowballWinSound();
+                if (!snowballGame.rewardGranted) {
+                    snowballGame.rewardGranted = true;
+                    addPulsCoinsBalance(SNOWBALL_WIN_REWARD_PULS);
+                }
                 if (tg?.HapticFeedback) {
                     try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
                 }
-            } else if (!won && tg?.HapticFeedback) {
-                try { tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+            } else {
+                playSnowballLoseSound();
+                if (tg?.HapticFeedback) {
+                    try { tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+                }
             }
 
-            updateSnowballHud();
+            updateGameUI();
         }
 
         function throwPlayerSnowballAt(targetX, targetY) {
@@ -3229,7 +3458,6 @@
 
             ctx.save();
 
-            // Подпись юзернейма над аватаркой
             ctx.font = 'bold 8px sans-serif';
             ctx.textAlign = 'center';
             ctx.fillStyle = '#ffffff';
@@ -3239,7 +3467,6 @@
             ctx.fillText(shortLabel, x, avatarY - radius - 4);
             ctx.shadowBlur = 0;
 
-            // Круглая рамка фото профиля
             ctx.beginPath();
             ctx.arc(x, avatarY, radius, 0, Math.PI * 2);
             ctx.fillStyle = '#14050c';
@@ -3272,24 +3499,20 @@
             ctx.save();
             ctx.translate(x, y);
 
-            // Тень на снегу
             ctx.fillStyle = 'rgba(0, 0, 0, 0.35)';
             ctx.beginPath();
             ctx.ellipse(0, 26, 18, 5, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // Нижний шар снеговика
             ctx.fillStyle = flashAlpha > 0 ? '#ff9eb0' : '#f4f8ff';
             ctx.beginPath();
             ctx.arc(0, 13, 14, 0, Math.PI * 2);
             ctx.fill();
 
-            // Верхний шар
             ctx.beginPath();
             ctx.arc(0, -5, 10, 0, Math.PI * 2);
             ctx.fill();
 
-            // Шляпа или пулевой акцент PULS
             if (isBot) {
                 ctx.fillStyle = '#ff264f';
                 ctx.fillRect(-10, -16, 20, 3);
@@ -3300,7 +3523,6 @@
                 ctx.fillRect(-6, -22, 12, 7);
             }
 
-            // Глаза и нос-морковка
             ctx.fillStyle = '#111827';
             const dir = isBot ? -1 : 1;
             ctx.beginPath();
@@ -3318,7 +3540,6 @@
 
             ctx.restore();
 
-            // Фото профиля и юзернейм над снеговиком
             drawAvatarAboveSnowman(
                 ctx,
                 x,
@@ -3336,11 +3557,9 @@
 
             snowballCtx.clearRect(0, 0, w, h);
 
-            // Сугроб / линия земли
             snowballCtx.fillStyle = 'rgba(235, 245, 255, 0.14)';
             snowballCtx.fillRect(0, h - 26, w, 26);
 
-            // Разделительная линия арены
             snowballCtx.save();
             snowballCtx.setLineDash([4, 5]);
             snowballCtx.strokeStyle = 'rgba(255, 77, 112, 0.35)';
@@ -3387,7 +3606,6 @@
             snowballGame.hitFlashBot = Math.max(0, snowballGame.hitFlashBot - dt);
             snowballGame.hitFlashYou = Math.max(0, snowballGame.hitFlashYou - dt);
 
-            // Движение снеговика соперника вверх-вниз
             const minY = 66;
             const maxY = snowballCanvas.height - 46;
             const speedY = snowballGame.mode === 'pvp' ? 82 : 68;
@@ -3400,7 +3618,6 @@
                 snowballGame.botDir = 1;
             }
 
-            // В режиме бота компьютер бросает снежки сам; в PVP броски приходят от живых игроков по каналу
             if (snowballGame.mode === 'bot') {
                 snowballGame.botThrowCooldown -= dt;
                 if (snowballGame.botThrowCooldown <= 0) {
@@ -3409,7 +3626,6 @@
                 }
             }
 
-            // Обновление снежков и проверка попаданий
             const nextBalls = [];
             for (const sb of snowballGame.snowballs) {
                 sb.x += sb.vx * dt;
@@ -3446,7 +3662,6 @@
             }
             snowballGame.snowballs = nextBalls;
 
-            // Частицы разлёта снега
             const nextParticles = [];
             for (const p of snowballGame.particles) {
                 p.x += p.vx * dt;
@@ -3479,6 +3694,14 @@
         function startSnowballMatch(mode = 'bot') {
             stopSnowballLoop();
             registerPvpPresence();
+
+            const consumed = consumeGameAttempt();
+            if (!consumed) {
+                snowballGame.statusKey = 'noAttempts';
+                updateGameUI();
+                return;
+            }
+
             document.getElementById('game-catalog-view').style.display = 'none';
             document.getElementById('game-coming-soon-box').style.display = 'none';
             document.getElementById('snowball-arena-wrap').classList.add('active');
@@ -3767,6 +3990,7 @@
         });
 
         ensureLeaderboardInitialized();
+        loadAttemptsState();
         switchLang(currentLang);
         refreshUI(userClicks > 0);
         updateVerifyUI();

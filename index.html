@@ -3645,6 +3645,8 @@
                 if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                     renderLeaderboard();
                 }
+            } else if (ev.key === JOINED_USERS_STORAGE_KEY) {
+                refreshUI(userClicks > 0);
             }
         });
 
@@ -4444,10 +4446,95 @@
             localStorage.setItem(`puls_clicks_${userKey}`, String(Math.min(Math.max(val, 0), MAX_CLICKS_PER_USER)));
         }
 
+        // Реальные пользователи, присоединившиеся к игре (показываются в бегущей строке среди ботов)
+        const TICKER_BOT_NICKS = [
+            '@frost_pulse',
+            '@neon_wave',
+            '@cyber_pulse',
+            '@nova_sync',
+            '@zero_ping',
+            '@dark_flux',
+            '@hyper_core',
+            '@echo_node'
+        ];
+        const JOINED_USERS_STORAGE_KEY = 'puls_joined_real_users_v1';
+        const joinedTickerChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_live_joined_ticker_channel') : null;
+
+        function loadJoinedRealUsers() {
+            try {
+                const raw = localStorage.getItem(JOINED_USERS_STORAGE_KEY);
+                const arr = raw ? JSON.parse(raw) : [];
+                if (!Array.isArray(arr)) return [];
+                const seen = new Set();
+                const result = [];
+                for (const item of arr) {
+                    const nick = String(item || '').trim();
+                    if (!nick || !isRealInviter(nick)) continue;
+                    const key = nick.toLowerCase();
+                    if (seen.has(key)) continue;
+                    seen.add(key);
+                    result.push(nick);
+                }
+                return result.slice(-40);
+            } catch (_) {
+                return [];
+            }
+        }
+
+        function saveJoinedRealUsers(usersList, broadcast = true) {
+            const cleaned = [];
+            const seen = new Set();
+            for (const item of usersList || []) {
+                const nick = String(item || '').trim();
+                if (!nick || !isRealInviter(nick)) continue;
+                const key = nick.toLowerCase();
+                if (seen.has(key)) continue;
+                seen.add(key);
+                cleaned.push(nick);
+            }
+            const limited = cleaned.slice(-40);
+            localStorage.setItem(JOINED_USERS_STORAGE_KEY, JSON.stringify(limited));
+            if (broadcast && joinedTickerChannel) {
+                try {
+                    joinedTickerChannel.postMessage({ type: 'joined_users_sync', users: limited });
+                } catch (_) {}
+            }
+            return limited;
+        }
+
+        function recordJoinedRealUser(nick, broadcast = true) {
+            if (!isRealInviter(nick)) return loadJoinedRealUsers();
+            const current = loadJoinedRealUsers();
+            if (!current.some((u) => u.toLowerCase() === String(nick).trim().toLowerCase())) {
+                current.push(String(nick).trim());
+                return saveJoinedRealUsers(current, broadcast);
+            }
+            return current;
+        }
+
+        if (joinedTickerChannel) {
+            joinedTickerChannel.onmessage = (ev) => {
+                if (ev.data?.type === 'joined_users_sync' && Array.isArray(ev.data?.users)) {
+                    const merged = loadJoinedRealUsers();
+                    for (const u of ev.data.users) {
+                        if (isRealInviter(u) && !merged.some((x) => x.toLowerCase() === String(u).trim().toLowerCase())) {
+                            merged.push(String(u).trim());
+                        }
+                    }
+                    saveJoinedRealUsers(merged, false);
+                    refreshUI(userClicks > 0);
+                }
+            };
+        }
+
         let playersCount = Number(localStorage.getItem('puls_players_count') || '0');
         if (!Number.isFinite(playersCount) || playersCount < 0) playersCount = 0;
 
         let userClicks = getUserClicks();
+        if (userClicks > 0 && isRealInviter(userNick)) {
+            recordJoinedRealUser(userNick, false);
+        }
+
         let flashTimeout = null;
 
         const joinBtn = document.getElementById('join-action');
@@ -4520,22 +4607,52 @@
         updateTimer();
         setInterval(updateTimer, 1000);
 
+        function buildMarqueeEntries(highlightSelf = false) {
+            const realJoined = loadJoinedRealUsers();
+            if ((highlightSelf || userClicks > 0) && isRealInviter(userNick)) {
+                if (!realJoined.some((u) => u.toLowerCase() === userNick.toLowerCase())) {
+                    realJoined.push(userNick);
+                }
+            }
+
+            const entries = [];
+            let realIdx = 0;
+
+            for (let i = 0; i < TICKER_BOT_NICKS.length; i++) {
+                entries.push({
+                    nick: TICKER_BOT_NICKS[i],
+                    isSelf: false
+                });
+
+                if (realIdx < realJoined.length) {
+                    const rNick = realJoined[realIdx++];
+                    entries.push({
+                        nick: rNick,
+                        isSelf: rNick.toLowerCase() === userNick.toLowerCase() && (highlightSelf || userClicks > 0)
+                    });
+                }
+            }
+
+            while (realIdx < realJoined.length) {
+                const rNick = realJoined[realIdx++];
+                entries.push({
+                    nick: rNick,
+                    isSelf: rNick.toLowerCase() === userNick.toLowerCase() && (highlightSelf || userClicks > 0)
+                });
+            }
+
+            return entries;
+        }
+
         function refreshUI(highlightSelf = false) {
             countEl.textContent = playersCount.toLocaleString('en-US');
             joinBtn.classList.toggle('maxed', userClicks >= MAX_CLICKS_PER_USER);
             updateBadgeLabel();
 
-            const names = [];
-            if (highlightSelf || userClicks > 0) {
-                names.push(userNick);
-            }
-            if (names.length === 0) {
-                names.push('PULS NETWORK');
-            }
-            const doubled = [...names, ...names];
-            tickerTrack.innerHTML = doubled.map(nick => {
-                const isSelf = (highlightSelf || userClicks > 0) && nick === userNick;
-                return `<div class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${escapeHtmlText(nick)}</span></div>`;
+            const baseEntries = buildMarqueeEntries(highlightSelf);
+            const doubled = [...baseEntries, ...baseEntries];
+            tickerTrack.innerHTML = doubled.map(entry => {
+                return `<div class="neon-ticker-user ${entry.isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${escapeHtmlText(entry.nick)}</span></div>`;
             }).join('');
         }
 
@@ -4552,6 +4669,10 @@
 
             playersCount += 1;
             localStorage.setItem('puls_players_count', String(playersCount));
+
+            if (isRealInviter(userNick)) {
+                recordJoinedRealUser(userNick, true);
+            }
 
             const inviteMap = ensureLeaderboardInitialized();
             if (isRealInviter(userNick) && typeof inviteMap[userNick] === 'number' && inviteMap[userNick] > 0) {

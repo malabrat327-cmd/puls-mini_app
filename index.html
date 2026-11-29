@@ -2386,7 +2386,7 @@
         </div>
 
         <div class="joined-count-box">
-            <span id="joined-count-val" class="shimmer-num joined-count-num">1,118</span>
+            <span id="joined-count-val" class="shimmer-num joined-count-num">1,121</span>
         </div>
 
         <button type="button" id="join-action" class="bottom-join-btn" aria-label="Join PULS">
@@ -2562,7 +2562,7 @@
     </div>
 
     <script>
-        const BASE_JOINED_PLAYERS = 1118;
+        const BASE_JOINED_PLAYERS = 1121;
         const MAX_CLICKS_PER_USER = 3;
         const LEADERBOARD_SIZE = 50;
         const VERIFY_RECIPIENT_ADDRESS = 'UQDu4P7YmbuX7-aLU2tv0qXd8PcxPU4gK4yDTzYYzdVz_sne';
@@ -2573,7 +2573,7 @@
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
-        // Подключённая Firebase Realtime Database для общего онлайн-чата и таблицы лидеров рефералов
+        // Подключённая Firebase Realtime Database для общего счётчика Joined Players, рефералов и чата
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
         const texts = {
@@ -3934,24 +3934,6 @@
             };
         }
 
-        window.addEventListener('storage', (ev) => {
-            if (ev.key === CHAT_STORAGE_KEY) {
-                renderChatMessages();
-            } else if (ev.key === INVITES_STORAGE_KEY) {
-                if (document.getElementById('leaderboard-modal').classList.contains('open')) {
-                    renderLeaderboard();
-                }
-            } else if (ev.key === JOINED_USERS_STORAGE_KEY) {
-                refreshUI(userClicks > 0);
-            } else if (ev.key === 'puls_players_count') {
-                const latest = Number(localStorage.getItem('puls_players_count') || '0');
-                playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
-                refreshUI(userClicks > 0);
-            } else if (ev.key === PVP_PRESENCE_KEY && pvpSearchState.searching) {
-                checkPvpMatchFound();
-            }
-        });
-
         const snowballCanvas = document.getElementById('snowball-game-canvas');
         const snowballCtx = snowballCanvas?.getContext('2d');
         const pvpChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_snowball_pvp_channel') : null;
@@ -4961,11 +4943,157 @@
             };
         }
 
+        // Живой счётчик Joined Players в онлайн-режиме через Firebase Realtime Database
         const storedPlayersCount = Number(localStorage.getItem('puls_players_count') || '0');
         let playersCount = Number.isFinite(storedPlayersCount) && storedPlayersCount >= BASE_JOINED_PLAYERS
             ? Math.floor(storedPlayersCount)
             : BASE_JOINED_PLAYERS;
-        localStorage.setItem('puls_players_count', String(playersCount));
+        let joinedCounterSyncTimerId = null;
+        let joinedCounterEventSource = null;
+        let pendingJoinIncrement = false;
+
+        function getVisitorDeviceId() {
+            const key = 'puls_visitor_uid_v1';
+            let id = localStorage.getItem(key);
+            if (!id) {
+                id = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
+                localStorage.setItem(key, id);
+            }
+            return id;
+        }
+
+        async function fetchCloudJoinedPlayers() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const [totalRes, usersRes, clicksRes] = await Promise.all([
+                    fetch(`${baseUrl}/puls_joined_counter/total.json`, { cache: 'no-store' }),
+                    fetch(`${baseUrl}/puls_joined_counter/joined_users.json`, { cache: 'no-store' }),
+                    fetch(`${baseUrl}/puls_joined_counter/join_clicks.json`, { cache: 'no-store' })
+                ]);
+
+                let cloudTotal = BASE_JOINED_PLAYERS;
+                if (totalRes.ok) {
+                    const tVal = Number(await totalRes.json());
+                    if (Number.isFinite(tVal) && tVal > cloudTotal) {
+                        cloudTotal = Math.floor(tVal);
+                    }
+                }
+
+                let usersCount = 0;
+                if (usersRes.ok) {
+                    const uData = await usersRes.json();
+                    if (uData && typeof uData === 'object') {
+                        usersCount = Object.keys(uData).length;
+                    }
+                }
+
+                let clicksCount = 0;
+                if (clicksRes.ok) {
+                    const cData = await clicksRes.json();
+                    if (cData && typeof cData === 'object') {
+                        clicksCount = Object.keys(cData).length;
+                    }
+                }
+
+                const computedTotal = Math.max(
+                    cloudTotal,
+                    BASE_JOINED_PLAYERS + usersCount + clicksCount
+                );
+
+                if (!pendingJoinIncrement && computedTotal !== playersCount) {
+                    playersCount = computedTotal;
+                    localStorage.setItem('puls_players_count', String(playersCount));
+                    refreshUI(userClicks > 0);
+                }
+            } catch (_) {}
+        }
+
+        async function registerJoinedVisitorInCloud() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            const visitorKey = sanitizeFirebaseNodeKey(userKey !== 'guest' ? userKey : getVisitorDeviceId());
+            const sessionFlagKey = `puls_cloud_joined_session_${visitorKey}`;
+            if (!visitorKey || sessionStorage.getItem(sessionFlagKey)) {
+                await fetchCloudJoinedPlayers();
+                return;
+            }
+            sessionStorage.setItem(sessionFlagKey, '1');
+
+            try {
+                await fetch(`${baseUrl}/puls_joined_counter/joined_users/${encodeURIComponent(visitorKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nick: userNick,
+                        joinedAt: Date.now()
+                    })
+                });
+                await fetchCloudJoinedPlayers();
+            } catch (_) {}
+        }
+
+        async function recordJoinPulsClickInCloud(clickIndex) {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            const actorKey = sanitizeFirebaseNodeKey(userKey !== 'guest' ? userKey : getVisitorDeviceId());
+            const clickKey = sanitizeFirebaseNodeKey(`${actorKey}__click_${clickIndex}`);
+            pendingJoinIncrement = true;
+            try {
+                await fetch(`${baseUrl}/puls_joined_counter/join_clicks/${encodeURIComponent(clickKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nick: userNick,
+                        clickIndex,
+                        ts: Date.now()
+                    })
+                });
+                pendingJoinIncrement = false;
+                await fetchCloudJoinedPlayers();
+            } catch (_) {
+                pendingJoinIncrement = false;
+            }
+        }
+
+        function startJoinedPlayersRealtimeSync() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            registerJoinedVisitorInCloud();
+
+            if (!joinedCounterSyncTimerId) {
+                joinedCounterSyncTimerId = setInterval(() => {
+                    fetchCloudJoinedPlayers();
+                }, 2000);
+            }
+
+            if (baseUrl && typeof EventSource !== 'undefined' && !joinedCounterEventSource) {
+                try {
+                    joinedCounterEventSource = new EventSource(`${baseUrl}/puls_joined_counter.json`);
+                    joinedCounterEventSource.addEventListener('put', () => fetchCloudJoinedPlayers());
+                    joinedCounterEventSource.addEventListener('patch', () => fetchCloudJoinedPlayers());
+                } catch (_) {
+                    joinedCounterEventSource = null;
+                }
+            }
+        }
+
+        window.addEventListener('storage', (ev) => {
+            if (ev.key === CHAT_STORAGE_KEY) {
+                renderChatMessages();
+            } else if (ev.key === INVITES_STORAGE_KEY) {
+                if (document.getElementById('leaderboard-modal').classList.contains('open')) {
+                    renderLeaderboard();
+                }
+            } else if (ev.key === JOINED_USERS_STORAGE_KEY) {
+                refreshUI(userClicks > 0);
+            } else if (ev.key === 'puls_players_count') {
+                const latest = Number(localStorage.getItem('puls_players_count') || '0');
+                playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
+                refreshUI(userClicks > 0);
+            } else if (ev.key === PVP_PRESENCE_KEY && pvpSearchState.searching) {
+                checkPvpMatchFound();
+            }
+        });
 
         let userClicks = getUserClicks();
         if (userClicks > 0 && isRealInviter(userNick)) {
@@ -5105,6 +5233,7 @@
 
             playersCount += 1;
             localStorage.setItem('puls_players_count', String(playersCount));
+            recordJoinPulsClickInCloud(userClicks);
 
             if (isRealInviter(userNick)) {
                 recordJoinedRealUser(userNick, true);
@@ -5126,6 +5255,7 @@
 
         ensureLeaderboardInitialized();
         startReferralsRealtimeSync();
+        startJoinedPlayersRealtimeSync();
         loadAttemptsState();
         switchLang(currentLang);
         refreshUI(userClicks > 0);

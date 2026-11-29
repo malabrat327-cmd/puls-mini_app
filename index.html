@@ -343,6 +343,47 @@
             transform: scale(0.92);
         }
 
+        .profile-hud-btn {
+            position: absolute;
+            top: calc(100% + 69px);
+            left: 0;
+            transform: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            border: 1.5px solid rgba(255, 102, 132, 0.92);
+            background: linear-gradient(165deg, rgba(66, 4, 18, 0.98), rgba(16, 2, 8, 0.99));
+            color: #ffe5ea;
+            font-family: 'Russo One', sans-serif;
+            font-size: 7.4px;
+            line-height: 1;
+            letter-spacing: 0.35px;
+            cursor: pointer;
+            box-shadow:
+                0 0 14px rgba(255, 36, 77, 0.65),
+                inset 0 0 8px rgba(255, 72, 108, 0.28);
+            transition: transform 0.14s ease, box-shadow 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .profile-hud-btn .border-runner {
+            inset: -2px;
+            border-radius: 13px;
+            padding: 2.2px;
+        }
+
+        .profile-hud-btn span:not(.border-runner) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .profile-hud-btn:active {
+            transform: scale(0.92);
+        }
+
         @keyframes trophyShimmer {
             0% { background-position: 0% 50%; }
             50% { background-position: 100% 50%; }
@@ -932,6 +973,264 @@
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             animation: shimmerShift 2.6s ease-in-out infinite, glowPulse 2.6s ease-in-out infinite;
+        }
+
+        .profile-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 54;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 16px;
+            background: rgba(0, 0, 0, 0.84);
+            backdrop-filter: blur(5px);
+        }
+
+        .profile-modal.open {
+            display: flex;
+        }
+
+        .profile-card {
+            position: relative;
+            width: 100%;
+            max-width: 365px;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #1b040c, #080104);
+            border: 1px solid rgba(255, 45, 85, 0.88);
+            box-shadow: 0 0 28px rgba(255, 18, 60, 0.58);
+            padding: 16px;
+            overflow: visible;
+        }
+
+        .profile-border-runner {
+            position: absolute;
+            inset: -2px;
+            border-radius: 19px;
+            padding: 2.5px;
+            pointer-events: none;
+            z-index: 2;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(255, 22, 60, 0.5) 300deg,
+                #ff2b52 332deg,
+                #ffd166 348deg,
+                #ffffff 356deg,
+                #ff2b52 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .profile-header {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .profile-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 14px;
+            color: #ffd166;
+            letter-spacing: 0.5px;
+        }
+
+        .profile-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(255, 68, 106, 0.8);
+            background: rgba(15, 2, 7, 0.92);
+            color: #ffe2e8;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .profile-identity-block {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            gap: 7px;
+            padding: 12px 10px;
+            border-radius: 14px;
+            background: rgba(28, 4, 13, 0.82);
+            border: 1px solid rgba(255, 68, 106, 0.45);
+            margin-bottom: 11px;
+        }
+
+        .profile-avatar-wrap {
+            width: 66px;
+            height: 66px;
+            border-radius: 50%;
+            padding: 2px;
+            background: linear-gradient(135deg, #ff264f, #ffd166);
+            box-shadow: 0 0 16px rgba(255, 38, 79, 0.65);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-avatar-img,
+        .profile-avatar-fallback {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            object-fit: cover;
+            background: #140208;
+            color: #ff859d;
+            font-family: 'Russo One', sans-serif;
+            font-size: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .profile-username {
+            font-family: 'Russo One', sans-serif;
+            font-size: 14px;
+            color: #ffffff;
+            letter-spacing: 0.3px;
+            max-width: 100%;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+
+        .profile-balance-box {
+            width: 100%;
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: rgba(9, 41, 18, 0.88);
+            border: 1px solid rgba(61, 247, 106, 0.65);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 2px;
+        }
+
+        .profile-balance-label {
+            font-size: 9.5px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            color: #9effb5;
+        }
+
+        .profile-balance-val {
+            font-family: 'Russo One', sans-serif;
+            font-size: 16px;
+            color: #ffffff;
+            text-shadow: 0 0 8px rgba(72, 245, 114, 0.75);
+        }
+
+        .profile-wallet-box {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            padding: 10px 11px;
+            border-radius: 13px;
+            background: rgba(18, 3, 9, 0.9);
+            border: 1px solid rgba(255, 68, 106, 0.45);
+            margin-bottom: 10px;
+        }
+
+        .profile-wallet-title {
+            font-size: 10.5px;
+            font-weight: 800;
+            color: #ffb3c1;
+            letter-spacing: 0.3px;
+        }
+
+        .profile-wallet-status {
+            font-size: 11px;
+            font-weight: 700;
+            color: #7dff9e;
+            word-break: break-all;
+            line-height: 1.35;
+        }
+
+        .profile-tonkeeper-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1px solid #6bff8e;
+            background: linear-gradient(180deg, #1aa33d, #0b521d);
+            color: #e6ffec;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 12px rgba(41, 232, 87, 0.45);
+        }
+
+        .profile-tonkeeper-btn.connected {
+            background: linear-gradient(180deg, #125c26, #072910);
+            color: #7dff9e;
+        }
+
+        .profile-tonkeeper-btn:active {
+            transform: scale(0.98);
+        }
+
+        .profile-withdraw-wrap {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .profile-withdraw-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 11px;
+            border: 1px solid #ff5c7a;
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11.5px;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(255, 38, 79, 0.55);
+        }
+
+        .profile-withdraw-btn:active {
+            transform: scale(0.98);
+        }
+
+        .profile-withdraw-notice {
+            min-height: 18px;
+            padding: 7px 10px;
+            border-radius: 10px;
+            background: rgba(38, 6, 18, 0.92);
+            border: 1px solid rgba(255, 209, 102, 0.7);
+            color: #ffd166;
+            font-size: 11px;
+            font-weight: 800;
+            text-align: center;
+            line-height: 1.35;
+            display: none;
+        }
+
+        .profile-withdraw-notice.visible {
+            display: block;
         }
 
         .hold-modal {
@@ -2334,6 +2633,11 @@
                 </button>
 
                 <button type="button" id="top-trophy-btn" class="trophy-btn" onclick="openLeaderboardModal()" aria-label="Top 50 invited friends">🏆</button>
+
+                <button type="button" id="profile-hud-btn" class="profile-hud-btn" onclick="openProfileModal()" aria-label="PROFILE">
+                    <span class="border-runner" aria-hidden="true"></span>
+                    <span id="profile-hud-btn-label">PROFILE</span>
+                </button>
             </div>
 
             <div class="right-controls">
@@ -2400,6 +2704,39 @@
         </div>
 
         <div id="ref-caption-shimmer" class="referral-caption-shimmer">Ваша реферальная ссылка</div>
+    </div>
+
+    <div id="profile-modal" class="profile-modal" role="dialog" aria-modal="true" onclick="handleProfileBackdropClick(event)">
+        <div class="profile-card">
+            <span class="profile-border-runner" aria-hidden="true"></span>
+            <div class="profile-header">
+                <div id="profile-modal-title" class="profile-title">PROFILE</div>
+                <button type="button" class="profile-close-btn" onclick="closeProfileModal()" aria-label="Close">✕</button>
+            </div>
+
+            <div class="profile-identity-block">
+                <div class="profile-avatar-wrap">
+                    <img id="profile-avatar-img" class="profile-avatar-img" src="" alt="" style="display:none;">
+                    <span id="profile-avatar-fallback" class="profile-avatar-fallback">P</span>
+                </div>
+                <div id="profile-username" class="profile-username">@guest</div>
+                <div class="profile-balance-box">
+                    <span id="profile-balance-label" class="profile-balance-label">TOTAL PULS BALANCE</span>
+                    <span id="profile-balance-value" class="profile-balance-val">0 PULS</span>
+                </div>
+            </div>
+
+            <div class="profile-wallet-box">
+                <div id="profile-wallet-title" class="profile-wallet-title">TONKEEPER WALLET</div>
+                <div id="profile-wallet-status" class="profile-wallet-status">Not connected</div>
+                <button type="button" id="profile-tonkeeper-btn" class="profile-tonkeeper-btn" onclick="connectTonkeeperWallet()">CONNECT TONKEEPER</button>
+            </div>
+
+            <div class="profile-withdraw-wrap">
+                <button type="button" id="profile-withdraw-btn" class="profile-withdraw-btn" onclick="handleProfileWithdrawClick()">WITHDRAW</button>
+                <div id="profile-withdraw-notice" class="profile-withdraw-notice">Withdrawal will be available soon</div>
+            </div>
+        </div>
     </div>
 
     <div id="hold-modal" class="hold-modal" role="dialog" aria-modal="true" onclick="handleHoldBackdropClick(event)">
@@ -2598,6 +2935,16 @@
                 holdTitle: 'HOLD',
                 holdListingBanner: 'Listing of our coin will take place soon',
                 tokenAddressLabel: 'Coin token address',
+                profileHudLabel: 'PROFILE',
+                profileTitle: 'PROFILE',
+                profileBalanceLabel: 'TOTAL PULS BALANCE',
+                profileWalletTitle: 'TONKEEPER WALLET',
+                profileWalletNotConnected: 'Tonkeeper wallet not connected',
+                profileWalletConnected: (addr) => `Connected: ${addr}`,
+                profileConnectBtn: 'CONNECT TONKEEPER',
+                profileDisconnectBtn: 'DISCONNECT TONKEEPER',
+                profileWithdrawBtn: 'WITHDRAW',
+                profileWithdrawSoon: 'Withdrawal will be available soon',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
@@ -2660,6 +3007,16 @@
                 holdTitle: 'HOLD',
                 holdListingBanner: 'Листинг нашей монеты состоится скоро',
                 tokenAddressLabel: 'Адрес жетона монеты',
+                profileHudLabel: 'PROFILE',
+                profileTitle: 'ПРОФИЛЬ',
+                profileBalanceLabel: 'ОБЩИЙ БАЛАНС МОНЕТ PULS',
+                profileWalletTitle: 'КОШЕЛЁК TONKEEPER',
+                profileWalletNotConnected: 'Кошелёк Tonkeeper не подключён',
+                profileWalletConnected: (addr) => `Подключён: ${addr}`,
+                profileConnectBtn: 'ПОДКЛЮЧИТЬ TONKEEPER',
+                profileDisconnectBtn: 'ОТКЛЮЧИТЬ TONKEEPER',
+                profileWithdrawBtn: 'ВЫВОД',
+                profileWithdrawSoon: 'Вывод будет доступен скоро',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
@@ -2710,6 +3067,7 @@
         let tokenCopiedTimer = null;
         let isTokenCopied = false;
         let appFullyLoaded = false;
+        let withdrawNoticeVisible = false;
 
         function setPreloaderProgress(pct, statusText) {
             const clamped = Math.max(0, Math.min(100, Math.round(pct)));
@@ -3071,6 +3429,14 @@
         }
 
         let tonConnectUI = null;
+        let connectedTonkeeperAddress = localStorage.getItem('puls_tonkeeper_addr') || '';
+
+        function formatShortTonAddress(addr) {
+            const str = String(addr || '').trim();
+            if (str.length <= 14) return str;
+            return `${str.slice(0, 6)}...${str.slice(-6)}`;
+        }
+
         function initTonConnect() {
             if (tonConnectUI) return tonConnectUI;
             try {
@@ -3100,6 +3466,23 @@
                         twaReturnUrl: MINI_APP_DIRECT_LINK
                     }
                 });
+
+                tonConnectUI.onStatusChange((wallet) => {
+                    const rawAddr = wallet?.account?.address || '';
+                    if (rawAddr) {
+                        connectedTonkeeperAddress = rawAddr;
+                        localStorage.setItem('puls_tonkeeper_addr', rawAddr);
+                    } else if (!wallet) {
+                        connectedTonkeeperAddress = '';
+                        localStorage.removeItem('puls_tonkeeper_addr');
+                    }
+                    updateProfileUI();
+                });
+
+                if (tonConnectUI.account?.address) {
+                    connectedTonkeeperAddress = tonConnectUI.account.address;
+                    localStorage.setItem('puls_tonkeeper_addr', connectedTonkeeperAddress);
+                }
             } catch (_) {
                 tonConnectUI = null;
             }
@@ -3182,7 +3565,122 @@
             const next = getPulsCoinsBalance() + Math.max(0, Math.floor(amount));
             localStorage.setItem(`puls_coins_${userKey}`, String(next));
             updateGameUI();
+            updateProfileUI();
             return next;
+        }
+
+        function updateProfileUI() {
+            const t = texts[currentLang] || texts.en;
+
+            const hudBtnLabel = document.getElementById('profile-hud-btn-label');
+            if (hudBtnLabel) hudBtnLabel.textContent = t.profileHudLabel;
+
+            const titleEl = document.getElementById('profile-modal-title');
+            if (titleEl) titleEl.textContent = t.profileTitle;
+
+            const avatarImg = document.getElementById('profile-avatar-img');
+            const avatarFallback = document.getElementById('profile-avatar-fallback');
+            if (avatarImg && avatarFallback) {
+                if (userPhotoUrl) {
+                    avatarImg.src = userPhotoUrl;
+                    avatarImg.style.display = 'block';
+                    avatarFallback.style.display = 'none';
+                } else {
+                    avatarImg.style.display = 'none';
+                    avatarFallback.style.display = 'flex';
+                    const cleanChar = (String(userNick || 'P').replace(/^@/, '')[0] || 'P').toUpperCase();
+                    avatarFallback.textContent = cleanChar;
+                }
+            }
+
+            const nickEl = document.getElementById('profile-username');
+            if (nickEl) nickEl.textContent = userNick;
+
+            const balLabelEl = document.getElementById('profile-balance-label');
+            const balValEl = document.getElementById('profile-balance-value');
+            if (balLabelEl) balLabelEl.textContent = t.profileBalanceLabel;
+            if (balValEl) balValEl.textContent = `${getPulsCoinsBalance().toLocaleString('en-US')} PULS`;
+
+            const walletTitleEl = document.getElementById('profile-wallet-title');
+            const walletStatusEl = document.getElementById('profile-wallet-status');
+            const walletBtnEl = document.getElementById('profile-tonkeeper-btn');
+            const isWalletConnected = Boolean(connectedTonkeeperAddress || tonConnectUI?.connected);
+
+            if (walletTitleEl) walletTitleEl.textContent = t.profileWalletTitle;
+            if (walletStatusEl) {
+                walletStatusEl.textContent = isWalletConnected
+                    ? t.profileWalletConnected(formatShortTonAddress(connectedTonkeeperAddress || tonConnectUI?.account?.address || 'TON'))
+                    : t.profileWalletNotConnected;
+            }
+            if (walletBtnEl) {
+                walletBtnEl.classList.toggle('connected', isWalletConnected);
+                walletBtnEl.textContent = isWalletConnected ? t.profileDisconnectBtn : t.profileConnectBtn;
+            }
+
+            const withdrawBtnEl = document.getElementById('profile-withdraw-btn');
+            const withdrawNoticeEl = document.getElementById('profile-withdraw-notice');
+            if (withdrawBtnEl) withdrawBtnEl.textContent = t.profileWithdrawBtn;
+            if (withdrawNoticeEl) {
+                withdrawNoticeEl.textContent = t.profileWithdrawSoon;
+                withdrawNoticeEl.classList.toggle('visible', withdrawNoticeVisible);
+            }
+        }
+
+        function openProfileModal() {
+            withdrawNoticeVisible = false;
+            updateProfileUI();
+            document.getElementById('profile-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.selectionChanged(); } catch (_) {}
+            }
+        }
+
+        function closeProfileModal() {
+            document.getElementById('profile-modal').classList.remove('open');
+        }
+
+        function handleProfileBackdropClick(event) {
+            if (event.target.id === 'profile-modal') {
+                closeProfileModal();
+            }
+        }
+
+        async function connectTonkeeperWallet() {
+            const client = initTonConnect() || await (loadFallbackTonSdk().then(() => initTonConnect()));
+            const isCurrentlyConnected = Boolean(connectedTonkeeperAddress || client?.connected);
+
+            if (isCurrentlyConnected && client?.connected) {
+                try {
+                    await client.disconnect();
+                } catch (_) {}
+                connectedTonkeeperAddress = '';
+                localStorage.removeItem('puls_tonkeeper_addr');
+                updateProfileUI();
+                return;
+            }
+
+            if (client) {
+                try {
+                    await client.openModal();
+                    if (client.account?.address) {
+                        connectedTonkeeperAddress = client.account.address;
+                        localStorage.setItem('puls_tonkeeper_addr', connectedTonkeeperAddress);
+                    }
+                    updateProfileUI();
+                    return;
+                } catch (_) {}
+            }
+
+            const tonkeeperConnectUrl = `https://app.tonkeeper.com/ton-connect?v=2&id=${encodeURIComponent(userKey)}&ret=${encodeURIComponent(MINI_APP_DIRECT_LINK)}`;
+            triggerTransferLink(tonkeeperConnectUrl);
+        }
+
+        function handleProfileWithdrawClick() {
+            withdrawNoticeVisible = true;
+            updateProfileUI();
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('warning'); } catch (_) {}
+            }
         }
 
         function getAttemptsStorageKey() {
@@ -5131,6 +5629,7 @@
             updateVerifyUI();
             updateReferralUI();
             updateHoldUI();
+            updateProfileUI();
             updateChatUI();
             updateGameUI();
             if (!appFullyLoaded) {
@@ -5259,6 +5758,7 @@
         updateVerifyUI();
         updateReferralUI();
         updateHoldUI();
+        updateProfileUI();
         updateChatUI();
         updateGameUI();
         renderChatMessages();

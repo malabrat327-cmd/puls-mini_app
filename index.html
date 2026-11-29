@@ -648,6 +648,7 @@
             justify-content: center;
             width: 44px;
             height: 36px;
+            padding: 0;
             border-radius: 10px;
             border: 1.5px solid #3df76a;
             background: linear-gradient(165deg, rgba(16, 74, 32, 0.98), rgba(5, 24, 10, 0.99));
@@ -656,6 +657,7 @@
             font-size: 7.8px;
             line-height: 1;
             letter-spacing: 0.4px;
+            text-align: center;
             cursor: pointer;
             box-shadow:
                 0 0 15px rgba(41, 232, 87, 0.78),
@@ -663,6 +665,7 @@
             text-shadow: 0 0 6px rgba(72, 245, 114, 0.85);
             transition: transform 0.14s ease, box-shadow 0.18s ease;
             flex-shrink: 0;
+            overflow: visible;
         }
 
         .tasks-hub-btn .border-runner-green {
@@ -672,9 +675,12 @@
             filter: drop-shadow(0 0 8px rgba(61, 247, 106, 0.95));
         }
 
-        .tasks-hub-btn span:not(.border-runner-green) {
+        #tasks-hub-btn-label {
             position: relative;
             z-index: 1;
+            display: block;
+            width: 100%;
+            text-align: center;
         }
 
         .tasks-hub-btn:active {
@@ -683,20 +689,22 @@
 
         .tasks-hub-dot {
             position: absolute;
-            top: -4px;
-            right: -4px;
+            bottom: -7px;
+            left: 50%;
+            transform: translateX(-50%);
             z-index: 3;
-            min-width: 14px;
-            height: 14px;
+            min-width: 13px;
+            height: 13px;
             padding: 0 3px;
             border-radius: 999px;
             background: linear-gradient(180deg, #ff264f, #a80020);
             border: 1px solid #ffd166;
             color: #ffffff;
             font-family: 'Russo One', sans-serif;
-            font-size: 7.5px;
-            line-height: 12px;
+            font-size: 7px;
+            line-height: 11px;
             text-align: center;
+            pointer-events: none;
             box-shadow: 0 0 8px rgba(255, 38, 79, 0.85);
         }
 
@@ -837,7 +845,7 @@
         .neon-ticker-track {
             display: flex;
             width: max-content;
-            animation: neonMarquee 19s linear infinite;
+            animation: neonMarquee 32s linear infinite;
         }
 
         .neon-ticker-user {
@@ -4106,7 +4114,6 @@
             return next;
         }
 
-        // Day 1: 5, Day 2: 10, Day 3: 20, Day 4: 30, Days 5..30: +10 each day up to 290
         function getDailyRewardAmount(dayNum) {
             if (dayNum <= 1) return 5;
             if (dayNum === 2) return 10;
@@ -6057,21 +6064,15 @@
             snowballGame.rafId = requestAnimationFrame(stepSnowballFrame);
         }
 
-        function startSnowballMatch(mode = 'bot', pvpOpponent = null, matchId = '') {
+        function startSnowballMatch(mode = 'bot', pvpOpp = null, matchId = '') {
             if (!isVerified) {
                 openGameVerifyGateModal();
                 return;
             }
 
-            if (mode === 'pvp') {
-                const isValidOpp = pvpOpponent && isRealOnlinePlayer(
-                    pvpOpponent.playerKey,
-                    { nick: pvpOpponent.nick, searchingPvp: true, ts: Date.now() }
-                );
-                if (!isValidOpp) {
-                    beginPvpSearch();
-                    return;
-                }
+            if (mode === 'pvp' && (!pvpOpp || !isRealInviter(pvpOpp.nick))) {
+                beginPvpSearch();
+                return;
             }
 
             if (!consumeGameAttempt()) {
@@ -6080,18 +6081,12 @@
                 return;
             }
 
-            stopPvpSearchLoop();
             stopSnowballLoop();
-
-            document.getElementById('pvp-searching-box')?.classList.remove('active');
-            document.getElementById('game-catalog-view').style.display = 'none';
-            document.getElementById('game-coming-soon-box').style.display = 'none';
-            document.getElementById('snowball-arena-wrap').classList.add('active');
 
             snowballGame.mode = mode === 'pvp' ? 'pvp' : 'bot';
             snowballGame.matchId = matchId || '';
-            snowballGame.oppNick = mode === 'pvp' ? (pvpOpponent.nick || '') : 'BOT';
-            snowballGame.oppPhotoUrl = mode === 'pvp' ? (pvpOpponent.photoUrl || '') : '';
+            snowballGame.oppNick = snowballGame.mode === 'pvp' ? pvpOpp.nick : 'BOT';
+            snowballGame.oppPhotoUrl = snowballGame.mode === 'pvp' ? (pvpOpp.photoUrl || '') : '';
             if (snowballGame.oppPhotoUrl) {
                 getLoadedAvatarImage(snowballGame.oppPhotoUrl);
             }
@@ -6103,213 +6098,121 @@
             snowballGame.youHp = 100;
             snowballGame.botHp = 100;
             snowballGame.timeLeft = 30;
-            snowballGame.lastTickMs = performance.now();
-            snowballGame.playerX = 50;
+            snowballGame.playerX = 48;
             snowballGame.playerY = 148;
             snowballGame.botX = 310;
             snowballGame.botY = 132;
             snowballGame.botDir = 1;
-            snowballGame.botThrowCooldown = 1.1;
+            snowballGame.botThrowCooldown = 1.25;
             snowballGame.playerThrowCooldown = 0;
             snowballGame.hitFlashBot = 0;
             snowballGame.hitFlashYou = 0;
             snowballGame.snowballs = [];
             snowballGame.particles = [];
-            snowballGame.statusKey = mode === 'pvp' ? 'hintPvp' : 'hintBot';
+            snowballGame.statusKey = snowballGame.mode === 'pvp' ? 'hintPvp' : 'hintBot';
+
+            document.getElementById('pvp-searching-box').classList.remove('active');
+            document.getElementById('game-catalog-view').style.display = 'none';
+            document.getElementById('game-coming-soon-box').style.display = 'none';
+            document.getElementById('snowball-arena-wrap').classList.add('active');
 
             updateGameUI();
             renderSnowballScene();
+            snowballGame.lastTickMs = performance.now();
             snowballGame.rafId = requestAnimationFrame(stepSnowballFrame);
         }
 
         if (snowballCanvas) {
-            snowballCanvas.addEventListener('pointerdown', (event) => {
+            snowballCanvas.addEventListener('pointerdown', (ev) => {
                 if (!snowballGame.running || snowballGame.finished) return;
                 const rect = snowballCanvas.getBoundingClientRect();
-                const scaleX = snowballCanvas.width / Math.max(1, rect.width);
-                const scaleY = snowballCanvas.height / Math.max(1, rect.height);
-                const x = (event.clientX - rect.left) * scaleX;
-                const y = (event.clientY - rect.top) * scaleY;
+                const scaleX = snowballCanvas.width / rect.width;
+                const scaleY = snowballCanvas.height / rect.height;
+                const x = (ev.clientX - rect.left) * scaleX;
+                const y = (ev.clientY - rect.top) * scaleY;
 
-                snowballGame.playerY = Math.max(66, Math.min(snowballCanvas.height - 46, y));
+                snowballGame.playerY = Math.max(66, Math.min(snowballCanvas.height - 44, y));
                 throwPlayerSnowballAt(x, y);
-                renderSnowballScene();
             });
+        }
+
+        function buildTonkeeperTransferUrl() {
+            const comment = encodeURIComponent(`PULS Verify ${userNick}`);
+            return `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
+        }
+
+        function buildTonDeepLinkUrl() {
+            const comment = encodeURIComponent(`PULS Verify ${userNick}`);
+            return `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
+        }
+
+        function payForVerification() {
+            if (isVerified) return;
+
+            const tonkeeperUrl = buildTonkeeperTransferUrl();
+            const tonDeepLink = buildTonDeepLinkUrl();
+
+            pendingExternalPayment = true;
+            updateVerifyUI();
+
+            if (tg?.openLink) {
+                try {
+                    tg.openLink(tonkeeperUrl);
+                } catch (_) {
+                    window.location.href = tonDeepLink;
+                }
+            } else {
+                const win = window.open(tonkeeperUrl, '_blank', 'noopener,noreferrer');
+                if (!win) {
+                    window.location.href = tonDeepLink;
+                }
+            }
+
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
+            }
         }
 
         const referralLink = `${MINI_APP_DIRECT_LINK}?startapp=${encodeURIComponent(refCode)}`;
         document.getElementById('ref-link-text').textContent = referralLink;
 
         async function copyTextToClipboard(text) {
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                try {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
                     await navigator.clipboard.writeText(text);
-                    return;
-                } catch (_) {}
-            }
-            const ta = document.createElement('textarea');
-            ta.value = text;
-            ta.style.position = 'fixed';
-            ta.style.opacity = '0';
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
+                    return true;
+                }
+            } catch (_) {}
+
+            const tempArea = document.createElement('textarea');
+            tempArea.value = text;
+            tempArea.style.position = 'fixed';
+            tempArea.style.opacity = '0';
+            document.body.appendChild(tempArea);
+            tempArea.focus();
+            tempArea.select();
+            try {
+                document.execCommand('copy');
+            } catch (_) {}
+            document.body.removeChild(tempArea);
+            return true;
         }
 
         async function copyReferralLink() {
             await copyTextToClipboard(referralLink);
+            const btn = document.getElementById('ref-copy-btn');
             isRefCopied = true;
-            updateRefCopyBtnUI();
+            btn.classList.add('copied');
+            btn.textContent = texts[currentLang].copied;
             clearTimeout(refCopiedTimer);
             refCopiedTimer = setTimeout(() => {
                 isRefCopied = false;
-                updateRefCopyBtnUI();
+                btn.classList.remove('copied');
+                btn.textContent = texts[currentLang].copy;
             }, 2000);
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred('success');
             }
-        }
-
-        function updateRefCopyBtnUI() {
-            const btn = document.getElementById('ref-copy-btn');
-            const t = texts[currentLang] || texts.en;
-            btn.classList.toggle('copied', isRefCopied);
-            btn.textContent = isRefCopied ? t.copied : t.copy;
-        }
-
-        function payForVerification() {
-            const tonkeeperUniversalLink =
-                `https://app.tonkeeper.com/transfer/${encodeURIComponent(VERIFY_RECIPIENT_ADDRESS)}` +
-                `?amount=${encodeURIComponent(VERIFY_AMOUNT_NANO)}` +
-                `&text=${encodeURIComponent(`PULS Verify ${userNick} (${VERIFY_AMOUNT_GRAM} GRAM)`)}`;
-
-            const tonkeeperNativeScheme =
-                `ton://transfer/${encodeURIComponent(VERIFY_RECIPIENT_ADDRESS)}` +
-                `?amount=${encodeURIComponent(VERIFY_AMOUNT_NANO)}` +
-                `&text=${encodeURIComponent(`PULS Verify ${userNick} (${VERIFY_AMOUNT_GRAM} GRAM)`)}`;
-
-            pendingExternalPayment = true;
-            updateVerifyUI();
-
-            if (tg?.HapticFeedback) {
-                try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
-            }
-
-            try {
-                if (tg?.openLink) {
-                    tg.openLink(tonkeeperUniversalLink, { try_instant_view: false });
-                    return;
-                }
-            } catch (_) {}
-
-            try {
-                window.location.href = tonkeeperNativeScheme;
-            } catch (_) {}
-
-            setTimeout(() => {
-                window.open(tonkeeperUniversalLink, '_blank', 'noopener,noreferrer');
-            }, 350);
-        }
-
-        const tickerBaseUsers = [
-            '@alex_crypto', '@maria_ton', '@dmitry_k', '@elena_v', '@artem_99',
-            '@sofia_m', '@max_pulse', '@anna_k', '@nikita_r', '@polina_s',
-            '@danil_w', '@viktor_z', '@alina_p', '@egor_t', '@ksenia_b',
-            '@roman_n', '@daria_o', '@ilya_g', '@valeria_c', '@kirill_d',
-            '@nastya_f', '@pavel_h', '@marta_j', '@oleg_l', '@veronika_q',
-            '@timur_x', '@yulia_y', '@denis_a', '@milana_e', '@gleb_i'
-        ];
-
-        function buildTickerUsers() {
-            const list = [...tickerBaseUsers];
-            if (userNick && userNick !== '@guest') {
-                return [
-                    { label: userNick, isSelf: true },
-                    ...list.map((u) => ({ label: u, isSelf: false }))
-                ];
-            }
-            return list.map((u) => ({ label: u, isSelf: false }));
-        }
-
-        function renderNeonTicker() {
-            const track = document.getElementById('neon-ticker-track');
-            const users = buildTickerUsers();
-            const buildPass = () => users.map((u) => `
-                <span class="neon-ticker-user${u.isSelf ? ' is-self' : ''}">
-                    <span class="neon-pulse-dot"></span>
-                    <span>${escapeHtmlText(u.label)}</span>
-                </span>
-            `).join('');
-            track.innerHTML = buildPass() + buildPass();
-        }
-
-        const STORAGE_CLICKS_KEY = `puls_join_clicks_${userKey}`;
-        let userClicks = Math.min(MAX_CLICKS_PER_USER, parseInt(localStorage.getItem(STORAGE_CLICKS_KEY) || '0', 10) || 0);
-        let flashTimeout = null;
-
-        function getJoinedCount() {
-            return BASE_JOINED_PLAYERS + userClicks;
-        }
-
-        function renderJoinedCount() {
-            document.getElementById('joined-count-val').textContent = getJoinedCount().toLocaleString('en-US');
-        }
-
-        function updateJoinBtnState(showFlashBadge) {
-            const btn = document.getElementById('join-action');
-            const badge = document.getElementById('joined-badge-text');
-            const t = texts[currentLang] || texts.en;
-            const isMaxed = userClicks >= MAX_CLICKS_PER_USER;
-
-            btn.classList.toggle('maxed', isMaxed);
-            if (isMaxed) {
-                badge.textContent = t.maxed;
-                btn.classList.add('flashing');
-            } else if (userClicks > 0) {
-                badge.textContent = t.joined(userClicks);
-                btn.classList.toggle('flashing', Boolean(showFlashBadge));
-            } else {
-                btn.classList.remove('flashing');
-            }
-        }
-
-        document.getElementById('join-action').addEventListener('click', () => {
-            if (userClicks >= MAX_CLICKS_PER_USER) {
-                updateJoinBtnState(true);
-                return;
-            }
-
-            userClicks += 1;
-            localStorage.setItem(STORAGE_CLICKS_KEY, String(userClicks));
-            renderJoinedCount();
-            updateJoinBtnState(true);
-
-            clearTimeout(flashTimeout);
-            if (userClicks < MAX_CLICKS_PER_USER) {
-                flashTimeout = setTimeout(() => {
-                    updateJoinBtnState(false);
-                }, 1400);
-            }
-
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.impactOccurred('medium');
-            }
-        });
-
-        const TARGET_DATE_MS = new Date(2026, 11, 25, 0, 0, 0).getTime();
-
-        function updateTimer() {
-            const now = Date.now();
-            const diff = Math.max(0, TARGET_DATE_MS - now);
-            const totalMinutes = Math.floor(diff / 60000);
-            const days = Math.floor(totalMinutes / (60 * 24));
-            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
-            const mins = totalMinutes % 60;
-
-            document.getElementById('val-days').textContent = String(days).padStart(2, '0');
-            document.getElementById('val-hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('val-mins').textContent = String(mins).padStart(2, '0');
         }
 
         function switchLang(lang) {
@@ -6317,85 +6220,241 @@
             localStorage.setItem('puls_lang', lang);
             document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
             document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            document.getElementById('ref-caption-shimmer').textContent = texts[lang].refCaption;
 
-            const t = texts[lang] || texts.en;
-            document.getElementById('ref-caption-shimmer').textContent = t.refCaption;
+            const copyBtn = document.getElementById('ref-copy-btn');
+            copyBtn.textContent = isRefCopied ? texts[lang].copied : texts[lang].copy;
 
-            updateRefCopyBtnUI();
             updateVerifyUI();
             updateHoldUI();
             updateProfileUI();
             updateTasksUI();
-            updateJoinBtnState(document.getElementById('join-action').classList.contains('flashing'));
             updateChatUI();
             updateGameUI();
-            if (document.getElementById('live-chat-modal').classList.contains('open')) {
-                renderChatMessages();
-            }
+
             if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
             }
-        }
 
-        const snowCanvas = document.getElementById('snow-canvas');
-        const snowCtx = snowCanvas.getContext('2d');
-        let flakes = [];
-
-        function resizeSnow() {
-            const stage = document.getElementById('stage');
-            snowCanvas.width = stage.clientWidth;
-            snowCanvas.height = stage.clientHeight;
-        }
-
-        function initSnow() {
-            resizeSnow();
-            const count = Math.min(85, Math.floor((snowCanvas.width * snowCanvas.height) / 9500));
-            flakes = Array.from({ length: count }, () => ({
-                x: Math.random() * snowCanvas.width,
-                y: Math.random() * snowCanvas.height,
-                r: 0.9 + Math.random() * 2.1,
-                vy: 0.45 + Math.random() * 1.15,
-                vx: -0.25 + Math.random() * 0.5,
-                alpha: 0.35 + Math.random() * 0.55,
-                phase: Math.random() * Math.PI * 2
-            }));
-        }
-
-        function renderSnow() {
-            snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            for (const f of flakes) {
-                f.phase += 0.015;
-                f.y += f.vy;
-                f.x += f.vx + Math.sin(f.phase) * 0.25;
-
-                if (f.y > snowCanvas.height + 6) {
-                    f.y = -6;
-                    f.x = Math.random() * snowCanvas.width;
-                }
-                if (f.x > snowCanvas.width + 6) f.x = -6;
-                if (f.x < -6) f.x = snowCanvas.width + 6;
-
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255, 240, 245, ${f.alpha})`;
-                snowCtx.fill();
+            if (userClicks > 0) {
+                const badge = document.getElementById('joined-badge-text');
+                badge.textContent = userClicks >= MAX_CLICKS_PER_USER
+                    ? texts[currentLang].maxed
+                    : texts[currentLang].joined(userClicks);
             }
-            requestAnimationFrame(renderSnow);
         }
 
-        window.addEventListener('resize', resizeSnow);
+        function getInitialParticipants() {
+            const globalSaved = Number(localStorage.getItem('puls_joined_count'));
+            const userSavedClicks = Math.min(
+                MAX_CLICKS_PER_USER,
+                Math.max(0, Number(localStorage.getItem(`puls_user_clicks_${userKey}`) || '0'))
+            );
+            const baseWithUser = BASE_JOINED_PLAYERS + userSavedClicks;
+            if (Number.isFinite(globalSaved) && globalSaved >= baseWithUser) {
+                return globalSaved;
+            }
+            return baseWithUser;
+        }
 
+        let userClicks = Math.min(
+            MAX_CLICKS_PER_USER,
+            Math.max(0, Number(localStorage.getItem(`puls_user_clicks_${userKey}`) || '0'))
+        );
+        let totalJoined = getInitialParticipants();
+        const joinedCountEl = document.getElementById('joined-count-val');
+        const joinBtn = document.getElementById('join-action');
+        const badgeTextEl = document.getElementById('joined-badge-text');
+        let flashTimeout = null;
+
+        function renderJoinedCount() {
+            joinedCountEl.textContent = totalJoined.toLocaleString('en-US');
+        }
+        renderJoinedCount();
+
+        if (userClicks >= MAX_CLICKS_PER_USER) {
+            joinBtn.classList.add('maxed');
+        }
+
+        const TICKER_SEED_USERS = [
+            '@alex_ton', '@crypto_nik', '@mira_dev', '@vlad_puls', '@elena_web3',
+            '@dmitry_x', '@sofia_ton', '@artem_node', '@max_chain', '@kate_crypto',
+            '@denis_pro', '@oleg_mint', '@anna_lux', '@igor_star', '@nikita_v'
+        ];
+
+        function getTickerUserList() {
+            let saved = [];
+            try {
+                const raw = localStorage.getItem('puls_ticker_users');
+                if (raw) saved = JSON.parse(raw);
+            } catch (_) {}
+
+            const combined = [...TICKER_SEED_USERS];
+            if (userNick && !combined.includes(userNick)) {
+                combined.unshift(userNick);
+            }
+            for (const item of saved) {
+                if (item && !combined.includes(item)) {
+                    combined.push(item);
+                }
+            }
+            return combined;
+        }
+
+        function saveTickerUser(nick) {
+            if (!nick) return;
+            const list = getTickerUserList().filter((n) => n !== nick);
+            list.unshift(nick);
+            localStorage.setItem('puls_ticker_users', JSON.stringify(list.slice(0, 40)));
+        }
+
+        function renderNeonTicker() {
+            const track = document.getElementById('neon-ticker-track');
+            const users = getTickerUserList();
+            const itemsHtml = users.map((nick) => {
+                const isSelf = nick === userNick;
+                return `<span class="neon-ticker-user ${isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span>${escapeHtmlText(nick)}</span>`;
+            }).join('');
+
+            track.innerHTML = itemsHtml + itemsHtml;
+        }
+
+        saveTickerUser(userNick);
+        renderNeonTicker();
+
+        joinBtn.addEventListener('click', () => {
+            if (userClicks >= MAX_CLICKS_PER_USER) {
+                badgeTextEl.textContent = texts[currentLang].maxed;
+                joinBtn.classList.add('flashing', 'maxed');
+                clearTimeout(flashTimeout);
+                flashTimeout = setTimeout(() => {
+                    joinBtn.classList.remove('flashing');
+                }, 1300);
+                return;
+            }
+
+            userClicks += 1;
+            totalJoined += 1;
+            localStorage.setItem(`puls_user_clicks_${userKey}`, String(userClicks));
+            localStorage.setItem('puls_joined_count', String(totalJoined));
+
+            saveTickerUser(userNick);
+            renderNeonTicker();
+            renderJoinedCount();
+
+            const isMax = userClicks >= MAX_CLICKS_PER_USER;
+            badgeTextEl.textContent = isMax
+                ? texts[currentLang].maxed
+                : texts[currentLang].joined(userClicks);
+
+            joinBtn.classList.add('flashing');
+            if (isMax) {
+                joinBtn.classList.add('maxed');
+            }
+
+            clearTimeout(flashTimeout);
+            flashTimeout = setTimeout(() => {
+                joinBtn.classList.remove('flashing');
+            }, 1300);
+
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.notificationOccurred('success');
+            }
+        });
+
+        const DURATION_MS = (37 * 24 * 60 * 60 * 1000) + (23 * 60 * 60 * 1000) + (33 * 60 * 1000);
+        let endTime = Number(localStorage.getItem('puls_timer_end_v2'));
+        if (!endTime || Number.isNaN(endTime) || endTime <= Date.now()) {
+            endTime = Date.now() + DURATION_MS;
+            localStorage.setItem('puls_timer_end_v2', String(endTime));
+        }
+
+        const daysEl = document.getElementById('val-days');
+        const hoursEl = document.getElementById('val-hours');
+        const minsEl = document.getElementById('val-mins');
+
+        function updateTimer() {
+            const diff = Math.max(0, endTime - Date.now());
+            const totalMinutes = Math.floor(diff / 60000);
+            const days = Math.floor(totalMinutes / (24 * 60));
+            const hours = Math.floor((totalMinutes % (24 * 60)) / 60);
+            const mins = totalMinutes % 60;
+
+            daysEl.textContent = String(days).padStart(2, '0');
+            hoursEl.textContent = String(hours).padStart(2, '0');
+            minsEl.textContent = String(mins).padStart(2, '0');
+        }
+
+        updateTimer();
+        setInterval(updateTimer, 1000);
+
+        (function initSnowfall() {
+            const canvas = document.getElementById('snow-canvas');
+            const ctx = canvas.getContext('2d');
+            let width = 0;
+            let height = 0;
+            let flakes = [];
+
+            function resize() {
+                width = canvas.width = window.innerWidth;
+                height = canvas.height = window.innerHeight;
+            }
+
+            function createFlakes() {
+                const count = Math.min(85, Math.max(45, Math.floor((width * height) / 9500)));
+                flakes = Array.from({ length: count }, () => ({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: 1.1 + Math.random() * 2.4,
+                    vy: 0.45 + Math.random() * 1.15,
+                    vx: (Math.random() - 0.5) * 0.45,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.35 + Math.random() * 0.55
+                }));
+            }
+
+            function render() {
+                ctx.clearRect(0, 0, width, height);
+                for (const f of flakes) {
+                    f.phase += 0.018;
+                    f.y += f.vy;
+                    f.x += f.vx + Math.sin(f.phase) * 0.32;
+
+                    if (f.y > height + 5) {
+                        f.y = -5;
+                        f.x = Math.random() * width;
+                    }
+                    if (f.x > width + 5) f.x = -5;
+                    if (f.x < -5) f.x = width + 5;
+
+                    ctx.beginPath();
+                    ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                    ctx.fillStyle = `rgba(255, 240, 245, ${f.alpha})`;
+                    ctx.fill();
+                }
+                requestAnimationFrame(render);
+            }
+
+            window.addEventListener('resize', () => {
+                resize();
+                createFlakes();
+            });
+
+            resize();
+            createFlakes();
+            render();
+        })();
+
+        runInitialPreloader();
         ensureLeaderboardInitialized();
         startReferralsRealtimeSync();
         startLiveChatRealtimeSync();
-        renderNeonTicker();
-        renderJoinedCount();
-        updateTimer();
+        updateVerifyUI();
+        updateHoldUI();
+        updateProfileUI();
+        updateTasksUI();
+        updateGameUI();
         switchLang(currentLang);
-        setInterval(updateTimer, 1000);
-        initSnow();
-        renderSnow();
-        runInitialPreloader();
     </script>
 </body>
 </html>

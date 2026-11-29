@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script id="tc-sdk-primary" src="https://unpkg.com/@tonconnect/ui@latest/dist/tonconnect-ui.min.js" onerror="loadFallbackTonSdk()"></script>
+    <script id="tc-sdk-primary" src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js" onerror="loadFallbackTonSdk()"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -2994,7 +2994,16 @@
         const MAX_GAME_ATTEMPTS = 10;
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
-        const TONCONNECT_MANIFEST_URL = 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json';
+
+        function resolveTonConnectManifestUrl() {
+            try {
+                if (window.location?.protocol?.startsWith('http')) {
+                    return new URL('./tonconnect-manifest.json', window.location.href).href;
+                }
+            } catch (_) {}
+            return 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json';
+        }
+        const TONCONNECT_MANIFEST_URL = resolveTonConnectManifestUrl();
 
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
@@ -3506,7 +3515,7 @@
 
             fallbackSdkPromise = new Promise((resolve) => {
                 const s = document.createElement('script');
-                s.src = 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@latest/dist/tonconnect-ui.min.js';
+                s.src = 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js';
                 s.async = true;
                 s.onload = () => {
                     initTonConnect();
@@ -3533,8 +3542,9 @@
             if (rawAddr) {
                 connectedTonkeeperAddress = rawAddr;
                 localStorage.setItem('puls_tonkeeper_addr', rawAddr);
-            } else if (!wallet && !localStorage.getItem('puls_tonkeeper_addr')) {
+            } else if (!wallet) {
                 connectedTonkeeperAddress = '';
+                localStorage.removeItem('puls_tonkeeper_addr');
             }
             updateProfileUI();
         }
@@ -3565,7 +3575,8 @@
                         }
                     },
                     actionsConfiguration: {
-                        twaReturnUrl: MINI_APP_DIRECT_LINK
+                        twaReturnUrl: MINI_APP_DIRECT_LINK,
+                        returnStrategy: 'back'
                     }
                 });
 
@@ -3788,25 +3799,8 @@
             }
 
             try {
-                if (typeof client.getWallets === 'function' && typeof client.openSingleWalletModal === 'function') {
-                    const wallets = await client.getWallets();
-                    const tk = Array.isArray(wallets)
-                        ? wallets.find((w) => String(w?.appName || '').toLowerCase() === 'tonkeeper')
-                        : null;
-
-                    if (tk) {
-                        await client.openSingleWalletModal({
-                            name: tk.name,
-                            imageUrl: tk.imageUrl,
-                            tonProof: '',
-                            aboutUrl: tk.aboutUrl,
-                            universalLink: tk.universalLink,
-                            deepLink: tk.deepLink,
-                            bridgeUrl: tk.bridgeUrl,
-                            jsBridgeKey: tk.jsBridgeKey
-                        });
-                        return;
-                    }
+                if (client.modal?.state?.status === 'opened') {
+                    await client.closeModal();
                 }
             } catch (_) {}
 

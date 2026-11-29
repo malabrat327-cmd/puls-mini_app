@@ -8,7 +8,6 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Russo+One&display=swap" rel="stylesheet">
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
-    <script id="tc-sdk-primary" src="https://unpkg.com/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js" onerror="loadFallbackTonSdk()"></script>
     <style>
         * {
             box-sizing: border-box;
@@ -1124,24 +1123,25 @@
             background: linear-gradient(180deg, rgba(8, 36, 17, 0.94), rgba(4, 18, 9, 0.97));
             border-color: #3df76a;
             box-shadow:
-                0 0 22px rgba(41, 232, 87, 0.72),
-                inset 0 0 12px rgba(61, 247, 106, 0.22);
+                0 0 24px rgba(41, 232, 87, 0.82),
+                inset 0 0 12px rgba(61, 247, 106, 0.26);
         }
 
         .profile-wallet-runner {
             display: none;
             position: absolute;
-            inset: -2px;
-            border-radius: 17px;
-            padding: 2.5px;
+            inset: -2.5px;
+            border-radius: 18px;
+            padding: 3px;
             pointer-events: none;
+            z-index: 2;
             background: conic-gradient(
                 from var(--ref-angle, 0deg),
-                transparent 0deg 275deg,
-                rgba(41, 232, 87, 0.45) 300deg,
-                #29e857 332deg,
-                #8aff9e 348deg,
-                #ffffff 356deg,
+                transparent 0deg 268deg,
+                rgba(41, 232, 87, 0.45) 295deg,
+                #29e857 328deg,
+                #8aff9e 346deg,
+                #ffffff 355deg,
                 #29e857 360deg
             );
             -webkit-mask:
@@ -1149,8 +1149,8 @@
                 linear-gradient(#000 0 0);
             -webkit-mask-composite: xor;
             mask-composite: exclude;
-            filter: drop-shadow(0 0 9px rgba(61, 247, 106, 0.95));
-            animation: refOrbitPulse 2.4s linear infinite;
+            filter: drop-shadow(0 0 10px rgba(61, 247, 106, 1));
+            animation: refOrbitPulse 2.1s linear infinite;
         }
 
         .profile-wallet-box.connected .profile-wallet-runner {
@@ -1159,6 +1159,7 @@
 
         .profile-wallet-title,
         .profile-wallet-status,
+        .profile-wallet-input-frame,
         .profile-tonkeeper-btn {
             position: relative;
             z-index: 1;
@@ -1173,6 +1174,40 @@
 
         .profile-wallet-box.connected .profile-wallet-title {
             color: #9effb5;
+        }
+
+        .profile-wallet-input-frame {
+            display: flex;
+            align-items: center;
+            padding: 8px 11px;
+            border-radius: 12px;
+            background: rgba(9, 2, 6, 0.95);
+            border: 1px solid rgba(255, 82, 114, 0.72);
+            box-shadow: inset 0 0 10px rgba(255, 24, 62, 0.25);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .profile-wallet-box.connected .profile-wallet-input-frame {
+            border-color: rgba(72, 245, 114, 0.85);
+            box-shadow: inset 0 0 10px rgba(61, 247, 106, 0.25);
+        }
+
+        .profile-wallet-address-input {
+            width: 100%;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-size: 11.5px;
+            font-weight: 700;
+            outline: none;
+            user-select: text;
+        }
+
+        .profile-wallet-address-input::placeholder {
+            color: #b88390;
+            font-size: 11px;
+            font-weight: 700;
         }
 
         .profile-wallet-status {
@@ -2799,9 +2834,19 @@
 
             <div id="profile-wallet-box" class="profile-wallet-box">
                 <span class="profile-wallet-runner" aria-hidden="true"></span>
-                <div id="profile-wallet-title" class="profile-wallet-title">TONKEEPER WALLET</div>
-                <div id="profile-wallet-status" class="profile-wallet-status">Tonkeeper wallet not connected</div>
-                <button type="button" id="profile-tonkeeper-btn" class="profile-tonkeeper-btn" onclick="connectTonkeeperWallet()">CONNECT TONKEEPER</button>
+                <div id="profile-wallet-title" class="profile-wallet-title">TON WALLET</div>
+                <div class="profile-wallet-input-frame">
+                    <input
+                        id="profile-wallet-address-input"
+                        class="profile-wallet-address-input"
+                        type="text"
+                        placeholder="Paste your TON wallet address"
+                        aria-label="TON wallet address"
+                        oninput="handleWalletAddressInput(event)"
+                    />
+                </div>
+                <div id="profile-wallet-status" class="profile-wallet-status">Wallet not connected</div>
+                <button type="button" id="profile-tonkeeper-btn" class="profile-tonkeeper-btn" onclick="connectManualTonWallet()">CONNECT WALLET</button>
             </div>
 
             <div class="profile-withdraw-wrap">
@@ -2995,16 +3040,6 @@
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
-        function resolveTonConnectManifestUrl() {
-            try {
-                if (window.location?.protocol?.startsWith('http')) {
-                    return new URL('./tonconnect-manifest.json', window.location.href).href;
-                }
-            } catch (_) {}
-            return 'https://malabrat327-cmd.github.io/puls-mini_app/tonconnect-manifest.json';
-        }
-        const TONCONNECT_MANIFEST_URL = resolveTonConnectManifestUrl();
-
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
         const texts = {
@@ -3033,11 +3068,13 @@
                 profileHudLabel: 'PROFILE',
                 profileTitle: 'PROFILE',
                 profileBalanceLabel: 'TOTAL PULS BALANCE',
-                profileWalletTitle: 'TONKEEPER WALLET',
-                profileWalletNotConnected: 'Tonkeeper wallet not connected',
-                profileWalletConnected: (addr) => `Connected: ${addr}`,
-                profileConnectBtn: 'CONNECT TONKEEPER',
-                profileDisconnectBtn: 'DISCONNECT TONKEEPER',
+                profileWalletTitle: 'TON WALLET',
+                profileWalletPlaceholder: 'Paste your TON wallet address',
+                profileWalletNotConnected: 'Wallet not connected',
+                profileWalletEnterError: 'Paste your TON wallet address first',
+                profileWalletConnected: (addr) => `Address connected: ${addr}`,
+                profileConnectBtn: 'CONNECT',
+                profileDisconnectBtn: 'DISCONNECT',
                 profileWithdrawBoxTitle: 'WITHDRAW PULS',
                 profileWithdrawPlaceholder: 'Enter PULS amount',
                 profileWithdrawBtn: 'WITHDRAW',
@@ -3107,11 +3144,13 @@
                 profileHudLabel: 'PROFILE',
                 profileTitle: 'ПРОФИЛЬ',
                 profileBalanceLabel: 'ОБЩИЙ БАЛАНС МОНЕТ PULS',
-                profileWalletTitle: 'КОШЕЛЁК TONKEEPER',
-                profileWalletNotConnected: 'Кошелёк Tonkeeper не подключён',
-                profileWalletConnected: (addr) => `Подключён: ${addr}`,
-                profileConnectBtn: 'ПОДКЛЮЧИТЬ TONKEEPER',
-                profileDisconnectBtn: 'ОТКЛЮЧИТЬ TONKEEPER',
+                profileWalletTitle: 'КОШЕЛЁК TON',
+                profileWalletPlaceholder: 'Вставьте свой адрес TON кошелька',
+                profileWalletNotConnected: 'Адрес не подключён',
+                profileWalletEnterError: 'Сначала вставьте адрес TON кошелька',
+                profileWalletConnected: (addr) => `Адрес подключен: ${addr}`,
+                profileConnectBtn: 'ПОДКЛЮЧИТЬ',
+                profileDisconnectBtn: 'ОТКЛЮЧИТЬ',
                 profileWithdrawBoxTitle: 'ВЫВОД МОНЕТ PULS',
                 profileWithdrawPlaceholder: 'Введите сумму монет',
                 profileWithdrawBtn: 'ВЫВОД',
@@ -3505,115 +3544,20 @@
         updateSoundButtonUI();
         requestAnimationFrame(tickHeartbeatAudio);
 
-        let fallbackSdkPromise = null;
-        function loadFallbackTonSdk() {
-            if (window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI) {
-                initTonConnect();
-                return Promise.resolve(true);
-            }
-            if (fallbackSdkPromise) return fallbackSdkPromise;
-
-            fallbackSdkPromise = new Promise((resolve) => {
-                const s = document.createElement('script');
-                s.src = 'https://cdn.jsdelivr.net/npm/@tonconnect/ui@2.0.9/dist/tonconnect-ui.min.js';
-                s.async = true;
-                s.onload = () => {
-                    initTonConnect();
-                    resolve(Boolean(window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI));
-                };
-                s.onerror = () => resolve(false);
-                document.head.appendChild(s);
-            });
-
-            return fallbackSdkPromise;
-        }
-
-        let tonConnectUI = null;
-        let connectedTonkeeperAddress = localStorage.getItem('puls_tonkeeper_addr') || '';
+        let connectedTonkeeperAddress = (localStorage.getItem('puls_tonkeeper_addr') || '').trim();
+        let manualWalletConnected = Boolean(connectedTonkeeperAddress && localStorage.getItem('puls_wallet_connected') === '1');
+        let walletValidationMessage = '';
 
         function formatShortTonAddress(addr) {
             const str = String(addr || '').trim();
-            if (str.length <= 14) return str;
-            return `${str.slice(0, 6)}...${str.slice(-6)}`;
+            if (str.length <= 16) return str;
+            return `${str.slice(0, 8)}...${str.slice(-6)}`;
         }
 
-        function syncTonConnectWalletAddress(wallet) {
-            const rawAddr = wallet?.account?.address || '';
-            if (rawAddr) {
-                connectedTonkeeperAddress = rawAddr;
-                localStorage.setItem('puls_tonkeeper_addr', rawAddr);
-            } else if (!wallet) {
-                connectedTonkeeperAddress = '';
-                localStorage.removeItem('puls_tonkeeper_addr');
-            }
-            updateProfileUI();
+        function isValidTonAddress(addr) {
+            const clean = String(addr || '').trim();
+            return /^[EUQ][A-Za-z0-9_-]{46,47}$/.test(clean) || /^0:[0-9a-fA-F]{64}$/.test(clean);
         }
-
-        function initTonConnect() {
-            if (tonConnectUI) return tonConnectUI;
-            try {
-                const uiClass = window.TONCONNECT_UI?.TonConnectUI || window.TonConnectUI;
-                if (!uiClass) return null;
-
-                tonConnectUI = new uiClass({
-                    manifestUrl: TONCONNECT_MANIFEST_URL,
-                    uiPreferences: {
-                        theme: 'DARK',
-                        colorsSet: {
-                            DARK: {
-                                accent: '#ff264f',
-                                background: {
-                                    primary: '#0b0205',
-                                    secondary: '#18040b',
-                                    tertiary: '#260612'
-                                },
-                                text: {
-                                    primary: '#ffffff',
-                                    secondary: '#ffb3c1'
-                                }
-                            }
-                        }
-                    },
-                    actionsConfiguration: {
-                        twaReturnUrl: MINI_APP_DIRECT_LINK,
-                        returnStrategy: 'back'
-                    }
-                });
-
-                tonConnectUI.onStatusChange((wallet) => {
-                    syncTonConnectWalletAddress(wallet);
-                });
-
-                const initialAddr = tonConnectUI.account?.address || tonConnectUI.wallet?.account?.address || '';
-                if (initialAddr) {
-                    connectedTonkeeperAddress = initialAddr;
-                    localStorage.setItem('puls_tonkeeper_addr', connectedTonkeeperAddress);
-                }
-            } catch (_) {
-                tonConnectUI = null;
-            }
-            return tonConnectUI;
-        }
-
-        initTonConnect();
-
-        function refreshWalletStateOnReturn() {
-            const client = initTonConnect();
-            const liveAddr = client?.account?.address || client?.wallet?.account?.address || '';
-            if (liveAddr) {
-                connectedTonkeeperAddress = liveAddr;
-                localStorage.setItem('puls_tonkeeper_addr', liveAddr);
-            }
-            updateProfileUI();
-        }
-
-        document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-                refreshWalletStateOnReturn();
-            }
-        });
-        window.addEventListener('pageshow', refreshWalletStateOnReturn);
-        window.addEventListener('focus', refreshWalletStateOnReturn);
 
         function getNormalizedChatDbBaseUrl() {
             return String(PULS_CHAT_DB_URL || '').trim().replace(/\/+$/, '');
@@ -3727,17 +3671,28 @@
 
             const walletBoxEl = document.getElementById('profile-wallet-box');
             const walletTitleEl = document.getElementById('profile-wallet-title');
+            const walletInputEl = document.getElementById('profile-wallet-address-input');
             const walletStatusEl = document.getElementById('profile-wallet-status');
             const walletBtnEl = document.getElementById('profile-tonkeeper-btn');
-            const rawWalletAddr = connectedTonkeeperAddress || tonConnectUI?.account?.address || tonConnectUI?.wallet?.account?.address || '';
-            const isWalletConnected = Boolean(rawWalletAddr || tonConnectUI?.connected);
+
+            const isWalletConnected = Boolean(manualWalletConnected && connectedTonkeeperAddress);
 
             if (walletBoxEl) walletBoxEl.classList.toggle('connected', isWalletConnected);
             if (walletTitleEl) walletTitleEl.textContent = t.profileWalletTitle;
+            if (walletInputEl) {
+                walletInputEl.placeholder = t.profileWalletPlaceholder;
+                if (document.activeElement !== walletInputEl) {
+                    walletInputEl.value = connectedTonkeeperAddress;
+                }
+            }
             if (walletStatusEl) {
-                walletStatusEl.textContent = isWalletConnected
-                    ? t.profileWalletConnected(formatShortTonAddress(rawWalletAddr || 'TON'))
-                    : t.profileWalletNotConnected;
+                if (isWalletConnected) {
+                    walletStatusEl.textContent = t.profileWalletConnected(formatShortTonAddress(connectedTonkeeperAddress));
+                } else if (walletValidationMessage) {
+                    walletStatusEl.textContent = walletValidationMessage;
+                } else {
+                    walletStatusEl.textContent = t.profileWalletNotConnected;
+                }
             }
             if (walletBtnEl) {
                 walletBtnEl.classList.toggle('connected', isWalletConnected);
@@ -3757,9 +3712,36 @@
             }
         }
 
+        function handleWalletAddressInput(event) {
+            const val = String(event?.target?.value || '').trim();
+            connectedTonkeeperAddress = val;
+            localStorage.setItem('puls_tonkeeper_addr', val);
+            walletValidationMessage = '';
+            if (manualWalletConnected && !val) {
+                manualWalletConnected = false;
+                localStorage.setItem('puls_wallet_connected', '0');
+            }
+            const walletBoxEl = document.getElementById('profile-wallet-box');
+            const walletStatusEl = document.getElementById('profile-wallet-status');
+            const walletBtnEl = document.getElementById('profile-tonkeeper-btn');
+            const t = texts[currentLang] || texts.en;
+            const active = Boolean(manualWalletConnected && connectedTonkeeperAddress);
+            if (walletBoxEl) walletBoxEl.classList.toggle('connected', active);
+            if (walletStatusEl) {
+                walletStatusEl.textContent = active
+                    ? t.profileWalletConnected(formatShortTonAddress(connectedTonkeeperAddress))
+                    : t.profileWalletNotConnected;
+            }
+            if (walletBtnEl) {
+                walletBtnEl.classList.toggle('connected', active);
+                walletBtnEl.textContent = active ? t.profileDisconnectBtn : t.profileConnectBtn;
+            }
+        }
+
         function openProfileModal() {
             withdrawNoticeVisible = false;
-            refreshWalletStateOnReturn();
+            walletValidationMessage = '';
+            updateProfileUI();
             document.getElementById('profile-modal').classList.add('open');
             if (tg?.HapticFeedback) {
                 try { tg.HapticFeedback.selectionChanged(); } catch (_) {}
@@ -3776,36 +3758,37 @@
             }
         }
 
-        async function connectTonkeeperWallet() {
-            await loadFallbackTonSdk();
-            const client = initTonConnect();
-            const isCurrentlyConnected = Boolean(connectedTonkeeperAddress || client?.connected);
+        function connectManualTonWallet() {
+            const t = texts[currentLang] || texts.en;
+            const walletInputEl = document.getElementById('profile-wallet-address-input');
+            const rawAddr = String(walletInputEl ? walletInputEl.value : connectedTonkeeperAddress).trim();
 
-            if (isCurrentlyConnected) {
-                if (client?.connected) {
-                    try {
-                        await client.disconnect();
-                    } catch (_) {}
-                }
-                connectedTonkeeperAddress = '';
-                localStorage.removeItem('puls_tonkeeper_addr');
+            if (manualWalletConnected && connectedTonkeeperAddress) {
+                manualWalletConnected = false;
+                walletValidationMessage = '';
+                localStorage.setItem('puls_wallet_connected', '0');
                 updateProfileUI();
                 return;
             }
 
-            if (!client) {
-                triggerTransferLink('https://app.tonkeeper.com');
+            if (!rawAddr) {
+                walletValidationMessage = t.profileWalletEnterError;
+                manualWalletConnected = false;
+                localStorage.setItem('puls_wallet_connected', '0');
+                updateProfileUI();
+                if (walletInputEl) walletInputEl.focus();
                 return;
             }
 
-            try {
-                if (client.modal?.state?.status === 'opened') {
-                    await client.closeModal();
-                }
-            } catch (_) {}
+            connectedTonkeeperAddress = rawAddr;
+            manualWalletConnected = true;
+            walletValidationMessage = '';
+            localStorage.setItem('puls_tonkeeper_addr', rawAddr);
+            localStorage.setItem('puls_wallet_connected', '1');
+            updateProfileUI();
 
-            if (typeof client.openModal === 'function') {
-                await client.openModal();
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
             }
         }
 
@@ -5399,23 +5382,6 @@
                 try { tg.HapticFeedback.impactOccurred('medium'); } catch (_) {}
             }
 
-            const client = initTonConnect();
-            if (client?.connected) {
-                try {
-                    await client.sendTransaction({
-                        validUntil: Math.floor(Date.now() / 1000) + 300,
-                        messages: [
-                            {
-                                address: VERIFY_RECIPIENT_ADDRESS,
-                                amount: VERIFY_AMOUNT_NANO
-                            }
-                        ]
-                    });
-                    confirmExternalPayment();
-                    return;
-                } catch (_) {}
-            }
-
             const comment = encodeURIComponent(`PULS Verify ${VERIFY_AMOUNT_GRAM} GRAM`);
             const tonDeepLink = `ton://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
             const tonkeeperWebLink = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${comment}`;
@@ -5719,8 +5685,9 @@
                 const latest = Number(localStorage.getItem('puls_players_count') || '0');
                 playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
                 refreshUI(userClicks > 0);
-            } else if (ev.key === 'puls_tonkeeper_addr') {
-                connectedTonkeeperAddress = localStorage.getItem('puls_tonkeeper_addr') || '';
+            } else if (ev.key === 'puls_tonkeeper_addr' || ev.key === 'puls_wallet_connected') {
+                connectedTonkeeperAddress = (localStorage.getItem('puls_tonkeeper_addr') || '').trim();
+                manualWalletConnected = Boolean(connectedTonkeeperAddress && localStorage.getItem('puls_wallet_connected') === '1');
                 updateProfileUI();
             } else if (ev.key === PVP_PRESENCE_KEY && pvpSearchState.searching) {
                 checkPvpMatchFound();

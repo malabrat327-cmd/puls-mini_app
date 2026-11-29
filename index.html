@@ -978,54 +978,33 @@
         .profile-modal {
             position: fixed;
             inset: 0;
+            width: 100vw;
+            height: 100dvh;
             z-index: 54;
             display: none;
-            align-items: center;
-            justify-content: center;
-            padding: 16px;
-            background: rgba(0, 0, 0, 0.84);
-            backdrop-filter: blur(5px);
+            flex-direction: column;
+            justify-content: space-between;
+            padding: 18px 16px 22px;
+            background:
+                radial-gradient(circle at 50% 18%, rgba(255, 22, 60, 0.2) 0%, rgba(12, 2, 7, 0.96) 55%, #040103 100%);
+            backdrop-filter: blur(6px);
+            overflow-y: auto;
         }
 
         .profile-modal.open {
             display: flex;
         }
 
-        .profile-card {
+        .profile-screen-inner {
             position: relative;
             width: 100%;
-            max-width: 365px;
-            border-radius: 18px;
-            background: linear-gradient(180deg, #1b040c, #080104);
-            border: 1px solid rgba(255, 45, 85, 0.88);
-            box-shadow: 0 0 28px rgba(255, 18, 60, 0.58);
-            padding: 16px;
-            overflow: visible;
-        }
-
-        .profile-border-runner {
-            position: absolute;
-            inset: -2px;
-            border-radius: 19px;
-            padding: 2.5px;
-            pointer-events: none;
-            z-index: 2;
-            background: conic-gradient(
-                from var(--ref-angle, 0deg),
-                transparent 0deg 275deg,
-                rgba(255, 22, 60, 0.5) 300deg,
-                #ff2b52 332deg,
-                #ffd166 348deg,
-                #ffffff 356deg,
-                #ff2b52 360deg
-            );
-            -webkit-mask:
-                linear-gradient(#000 0 0) content-box,
-                linear-gradient(#000 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            filter: drop-shadow(0 0 9px rgba(255, 30, 68, 0.95));
-            animation: refOrbitPulse 2.4s linear infinite;
+            max-width: 440px;
+            min-height: 100%;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 14px;
         }
 
         .profile-header {
@@ -1035,27 +1014,28 @@
             align-items: center;
             justify-content: space-between;
             gap: 8px;
-            margin-bottom: 12px;
+            padding: 2px 2px 6px;
         }
 
         .profile-title {
             font-family: 'Russo One', sans-serif;
-            font-size: 14px;
+            font-size: 16px;
             color: #ffd166;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.6px;
         }
 
         .profile-close-btn {
-            width: 26px;
-            height: 26px;
+            width: 32px;
+            height: 32px;
             border-radius: 999px;
-            border: 1px solid rgba(255, 68, 106, 0.8);
-            background: rgba(15, 2, 7, 0.92);
+            border: 1px solid rgba(255, 68, 106, 0.85);
+            background: rgba(18, 2, 9, 0.94);
             color: #ffe2e8;
-            font-size: 12px;
+            font-size: 13px;
             font-weight: 800;
             cursor: pointer;
             flex-shrink: 0;
+            box-shadow: 0 0 12px rgba(255, 24, 62, 0.45);
         }
 
         .profile-identity-block {
@@ -1065,21 +1045,20 @@
             flex-direction: column;
             align-items: center;
             text-align: center;
-            gap: 7px;
-            padding: 12px 10px;
-            border-radius: 14px;
-            background: rgba(28, 4, 13, 0.82);
-            border: 1px solid rgba(255, 68, 106, 0.45);
-            margin-bottom: 11px;
+            gap: 8px;
+            padding: 14px 12px;
+            border-radius: 16px;
+            background: rgba(24, 3, 12, 0.78);
+            border: 1px solid rgba(255, 68, 106, 0.42);
         }
 
         .profile-avatar-wrap {
-            width: 66px;
-            height: 66px;
+            width: 72px;
+            height: 72px;
             border-radius: 50%;
             padding: 2px;
             background: linear-gradient(135deg, #ff264f, #ffd166);
-            box-shadow: 0 0 16px rgba(255, 38, 79, 0.65);
+            box-shadow: 0 0 18px rgba(255, 38, 79, 0.7);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1094,7 +1073,7 @@
             background: #140208;
             color: #ff859d;
             font-family: 'Russo One', sans-serif;
-            font-size: 24px;
+            font-size: 26px;
             display: flex;
             align-items: center;
             justify-content: center;
@@ -1102,7 +1081,7 @@
 
         .profile-username {
             font-family: 'Russo One', sans-serif;
-            font-size: 14px;
+            font-size: 15px;
             color: #ffffff;
             letter-spacing: 0.3px;
             max-width: 100%;
@@ -1113,8 +1092,8 @@
 
         .profile-balance-box {
             width: 100%;
-            padding: 8px 10px;
-            border-radius: 11px;
+            padding: 9px 12px;
+            border-radius: 12px;
             background: rgba(9, 41, 18, 0.88);
             border: 1px solid rgba(61, 247, 106, 0.65);
             display: flex;
@@ -1124,7 +1103,7 @@
         }
 
         .profile-balance-label {
-            font-size: 9.5px;
+            font-size: 10px;
             font-weight: 800;
             letter-spacing: 0.5px;
             text-transform: uppercase;
@@ -1133,7 +1112,7 @@
 
         .profile-balance-val {
             font-family: 'Russo One', sans-serif;
-            font-size: 16px;
+            font-size: 17px;
             color: #ffffff;
             text-shadow: 0 0 8px rgba(72, 245, 114, 0.75);
         }
@@ -1143,41 +1122,95 @@
             z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 7px;
-            padding: 10px 11px;
-            border-radius: 13px;
-            background: rgba(18, 3, 9, 0.9);
-            border: 1px solid rgba(255, 68, 106, 0.45);
-            margin-bottom: 10px;
+            gap: 8px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(24, 3, 12, 0.92), rgba(10, 2, 6, 0.96));
+            border: 1.5px solid rgba(255, 56, 92, 0.85);
+            box-shadow: 0 0 20px rgba(255, 24, 62, 0.42);
+            transition: border-color 0.25s ease, box-shadow 0.25s ease, background 0.25s ease;
+        }
+
+        .profile-wallet-box.connected {
+            background: linear-gradient(180deg, rgba(8, 36, 17, 0.94), rgba(4, 18, 9, 0.97));
+            border-color: #3df76a;
+            box-shadow:
+                0 0 22px rgba(41, 232, 87, 0.72),
+                inset 0 0 12px rgba(61, 247, 106, 0.22);
+        }
+
+        .profile-wallet-runner {
+            display: none;
+            position: absolute;
+            inset: -2px;
+            border-radius: 17px;
+            padding: 2.5px;
+            pointer-events: none;
+            background: conic-gradient(
+                from var(--ref-angle, 0deg),
+                transparent 0deg 275deg,
+                rgba(41, 232, 87, 0.45) 300deg,
+                #29e857 332deg,
+                #8aff9e 348deg,
+                #ffffff 356deg,
+                #29e857 360deg
+            );
+            -webkit-mask:
+                linear-gradient(#000 0 0) content-box,
+                linear-gradient(#000 0 0);
+            -webkit-mask-composite: xor;
+            mask-composite: exclude;
+            filter: drop-shadow(0 0 9px rgba(61, 247, 106, 0.95));
+            animation: refOrbitPulse 2.4s linear infinite;
+        }
+
+        .profile-wallet-box.connected .profile-wallet-runner {
+            display: block;
+        }
+
+        .profile-wallet-title,
+        .profile-wallet-status,
+        .profile-tonkeeper-btn {
+            position: relative;
+            z-index: 1;
         }
 
         .profile-wallet-title {
-            font-size: 10.5px;
+            font-size: 11px;
             font-weight: 800;
             color: #ffb3c1;
-            letter-spacing: 0.3px;
+            letter-spacing: 0.4px;
+        }
+
+        .profile-wallet-box.connected .profile-wallet-title {
+            color: #9effb5;
         }
 
         .profile-wallet-status {
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 700;
-            color: #7dff9e;
+            color: #ffd6de;
             word-break: break-all;
             line-height: 1.35;
         }
 
+        .profile-wallet-box.connected .profile-wallet-status {
+            color: #7dff9e;
+            text-shadow: 0 0 8px rgba(61, 247, 106, 0.45);
+        }
+
         .profile-tonkeeper-btn {
             width: 100%;
-            padding: 10px 12px;
-            border-radius: 11px;
+            padding: 11px 12px;
+            border-radius: 12px;
             border: 1px solid #6bff8e;
             background: linear-gradient(180deg, #1aa33d, #0b521d);
             color: #e6ffec;
             font-family: 'Russo One', sans-serif;
-            font-size: 11px;
+            font-size: 11.5px;
             letter-spacing: 0.4px;
             cursor: pointer;
-            box-shadow: 0 0 12px rgba(41, 232, 87, 0.45);
+            box-shadow: 0 0 14px rgba(41, 232, 87, 0.48);
         }
 
         .profile-tonkeeper-btn.connected {
@@ -1194,21 +1227,72 @@
             z-index: 1;
             display: flex;
             flex-direction: column;
-            gap: 7px;
+            gap: 9px;
+            padding: 13px 14px;
+            border-radius: 16px;
+            background: linear-gradient(180deg, rgba(26, 3, 13, 0.92), rgba(10, 2, 6, 0.96));
+            border: 1.5px solid rgba(255, 56, 92, 0.85);
+            box-shadow: 0 0 20px rgba(255, 24, 62, 0.45);
+        }
+
+        .profile-withdraw-box-title {
+            font-size: 11px;
+            font-weight: 800;
+            color: #ffb3c1;
+            letter-spacing: 0.4px;
+        }
+
+        .profile-withdraw-input-frame {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 12px;
+            background: rgba(9, 2, 6, 0.95);
+            border: 1px solid rgba(255, 82, 114, 0.72);
+            box-shadow: inset 0 0 10px rgba(255, 24, 62, 0.25);
+        }
+
+        .profile-withdraw-amount-input {
+            flex: 1;
+            min-width: 0;
+            border: none;
+            background: transparent;
+            color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 13px;
+            outline: none;
+            user-select: text;
+        }
+
+        .profile-withdraw-amount-input::placeholder {
+            color: #b88390;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            font-size: 11.5px;
+            font-weight: 700;
+        }
+
+        .profile-withdraw-currency {
+            font-family: 'Russo One', sans-serif;
+            font-size: 11px;
+            color: #ffd166;
+            letter-spacing: 0.5px;
+            flex-shrink: 0;
         }
 
         .profile-withdraw-btn {
             width: 100%;
-            padding: 10px 12px;
-            border-radius: 11px;
+            padding: 11px 12px;
+            border-radius: 12px;
             border: 1px solid #ff5c7a;
             background: linear-gradient(180deg, #ff264f, #a80020);
             color: #ffffff;
             font-family: 'Russo One', sans-serif;
-            font-size: 11.5px;
+            font-size: 12px;
             letter-spacing: 0.5px;
             cursor: pointer;
-            box-shadow: 0 0 14px rgba(255, 38, 79, 0.55);
+            box-shadow: 0 0 15px rgba(255, 38, 79, 0.58);
         }
 
         .profile-withdraw-btn:active {
@@ -1217,12 +1301,12 @@
 
         .profile-withdraw-notice {
             min-height: 18px;
-            padding: 7px 10px;
-            border-radius: 10px;
-            background: rgba(38, 6, 18, 0.92);
-            border: 1px solid rgba(255, 209, 102, 0.7);
+            padding: 8px 10px;
+            border-radius: 11px;
+            background: rgba(38, 6, 18, 0.94);
+            border: 1px solid rgba(255, 209, 102, 0.78);
             color: #ffd166;
-            font-size: 11px;
+            font-size: 11.5px;
             font-weight: 800;
             text-align: center;
             line-height: 1.35;
@@ -2707,8 +2791,7 @@
     </div>
 
     <div id="profile-modal" class="profile-modal" role="dialog" aria-modal="true" onclick="handleProfileBackdropClick(event)">
-        <div class="profile-card">
-            <span class="profile-border-runner" aria-hidden="true"></span>
+        <div class="profile-screen-inner" onclick="event.stopPropagation()">
             <div class="profile-header">
                 <div id="profile-modal-title" class="profile-title">PROFILE</div>
                 <button type="button" class="profile-close-btn" onclick="closeProfileModal()" aria-label="Close">✕</button>
@@ -2726,13 +2809,27 @@
                 </div>
             </div>
 
-            <div class="profile-wallet-box">
+            <div id="profile-wallet-box" class="profile-wallet-box">
+                <span class="profile-wallet-runner" aria-hidden="true"></span>
                 <div id="profile-wallet-title" class="profile-wallet-title">TONKEEPER WALLET</div>
-                <div id="profile-wallet-status" class="profile-wallet-status">Not connected</div>
+                <div id="profile-wallet-status" class="profile-wallet-status">Tonkeeper wallet not connected</div>
                 <button type="button" id="profile-tonkeeper-btn" class="profile-tonkeeper-btn" onclick="connectTonkeeperWallet()">CONNECT TONKEEPER</button>
             </div>
 
             <div class="profile-withdraw-wrap">
+                <div id="profile-withdraw-box-title" class="profile-withdraw-box-title">WITHDRAW PULS</div>
+                <div class="profile-withdraw-input-frame">
+                    <input
+                        id="profile-withdraw-amount-input"
+                        class="profile-withdraw-amount-input"
+                        type="number"
+                        min="1"
+                        step="1"
+                        placeholder="Enter PULS amount"
+                        aria-label="Withdraw PULS amount"
+                    />
+                    <span class="profile-withdraw-currency">PULS</span>
+                </div>
                 <button type="button" id="profile-withdraw-btn" class="profile-withdraw-btn" onclick="handleProfileWithdrawClick()">WITHDRAW</button>
                 <div id="profile-withdraw-notice" class="profile-withdraw-notice">Withdrawal will be available soon</div>
             </div>
@@ -2943,6 +3040,8 @@
                 profileWalletConnected: (addr) => `Connected: ${addr}`,
                 profileConnectBtn: 'CONNECT TONKEEPER',
                 profileDisconnectBtn: 'DISCONNECT TONKEEPER',
+                profileWithdrawBoxTitle: 'WITHDRAW PULS',
+                profileWithdrawPlaceholder: 'Enter PULS amount',
                 profileWithdrawBtn: 'WITHDRAW',
                 profileWithdrawSoon: 'Withdrawal will be available soon',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
@@ -3015,6 +3114,8 @@
                 profileWalletConnected: (addr) => `Подключён: ${addr}`,
                 profileConnectBtn: 'ПОДКЛЮЧИТЬ TONKEEPER',
                 profileDisconnectBtn: 'ОТКЛЮЧИТЬ TONKEEPER',
+                profileWithdrawBoxTitle: 'ВЫВОД МОНЕТ PULS',
+                profileWithdrawPlaceholder: 'Введите сумму монет',
                 profileWithdrawBtn: 'ВЫВОД',
                 profileWithdrawSoon: 'Вывод будет доступен скоро',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
@@ -3601,15 +3702,18 @@
             if (balLabelEl) balLabelEl.textContent = t.profileBalanceLabel;
             if (balValEl) balValEl.textContent = `${getPulsCoinsBalance().toLocaleString('en-US')} PULS`;
 
+            const walletBoxEl = document.getElementById('profile-wallet-box');
             const walletTitleEl = document.getElementById('profile-wallet-title');
             const walletStatusEl = document.getElementById('profile-wallet-status');
             const walletBtnEl = document.getElementById('profile-tonkeeper-btn');
-            const isWalletConnected = Boolean(connectedTonkeeperAddress || tonConnectUI?.connected);
+            const rawWalletAddr = connectedTonkeeperAddress || tonConnectUI?.account?.address || '';
+            const isWalletConnected = Boolean(rawWalletAddr || tonConnectUI?.connected);
 
+            if (walletBoxEl) walletBoxEl.classList.toggle('connected', isWalletConnected);
             if (walletTitleEl) walletTitleEl.textContent = t.profileWalletTitle;
             if (walletStatusEl) {
                 walletStatusEl.textContent = isWalletConnected
-                    ? t.profileWalletConnected(formatShortTonAddress(connectedTonkeeperAddress || tonConnectUI?.account?.address || 'TON'))
+                    ? t.profileWalletConnected(formatShortTonAddress(rawWalletAddr || 'TON'))
                     : t.profileWalletNotConnected;
             }
             if (walletBtnEl) {
@@ -3617,8 +3721,12 @@
                 walletBtnEl.textContent = isWalletConnected ? t.profileDisconnectBtn : t.profileConnectBtn;
             }
 
+            const withdrawBoxTitleEl = document.getElementById('profile-withdraw-box-title');
+            const withdrawInputEl = document.getElementById('profile-withdraw-amount-input');
             const withdrawBtnEl = document.getElementById('profile-withdraw-btn');
             const withdrawNoticeEl = document.getElementById('profile-withdraw-notice');
+            if (withdrawBoxTitleEl) withdrawBoxTitleEl.textContent = t.profileWithdrawBoxTitle;
+            if (withdrawInputEl) withdrawInputEl.placeholder = t.profileWithdrawPlaceholder;
             if (withdrawBtnEl) withdrawBtnEl.textContent = t.profileWithdrawBtn;
             if (withdrawNoticeEl) {
                 withdrawNoticeEl.textContent = t.profileWithdrawSoon;

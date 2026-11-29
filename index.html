@@ -3539,20 +3539,6 @@
             updateProfileUI();
         }
 
-        function buildTonkeeperConnectLinks() {
-            const sessionId = `${Date.now().toString(16)}${Math.random().toString(16).slice(2, 10)}`;
-            const requestPayload = {
-                manifestUrl: TONCONNECT_MANIFEST_URL,
-                items: [{ name: 'ton_addr' }]
-            };
-            const encodedRequest = encodeURIComponent(JSON.stringify(requestPayload));
-            const encodedRet = encodeURIComponent(MINI_APP_DIRECT_LINK);
-
-            const universalLink = `https://app.tonkeeper.com/ton-connect?v=2&id=${encodeURIComponent(sessionId)}&r=${encodedRequest}&ret=${encodedRet}`;
-            const deepLink = `ton://ton-connect?v=2&id=${encodeURIComponent(sessionId)}&r=${encodedRequest}&ret=${encodedRet}`;
-            return { universalLink, deepLink };
-        }
-
         function initTonConnect() {
             if (tonConnectUI) return tonConnectUI;
             try {
@@ -3796,35 +3782,36 @@
                 return;
             }
 
-            const { universalLink, deepLink } = buildTonkeeperConnectLinks();
+            if (!client) {
+                triggerTransferLink('https://app.tonkeeper.com');
+                return;
+            }
 
-            if (client && typeof client.getWallets === 'function' && typeof client.connect === 'function') {
-                try {
+            try {
+                if (typeof client.getWallets === 'function' && typeof client.openSingleWalletModal === 'function') {
                     const wallets = await client.getWallets();
-                    const tonkeeperWallet = Array.isArray(wallets)
+                    const tk = Array.isArray(wallets)
                         ? wallets.find((w) => String(w?.appName || '').toLowerCase() === 'tonkeeper')
                         : null;
 
-                    if (tonkeeperWallet) {
-                        const targetUrl = tonkeeperWallet.universalLink || universalLink;
-                        const targetDeepLink = tonkeeperWallet.deepLink || deepLink;
-                        client.connect({
-                            universalLink: targetUrl,
-                            deepLink: targetDeepLink
+                    if (tk) {
+                        await client.openSingleWalletModal({
+                            name: tk.name,
+                            imageUrl: tk.imageUrl,
+                            tonProof: '',
+                            aboutUrl: tk.aboutUrl,
+                            universalLink: tk.universalLink,
+                            deepLink: tk.deepLink,
+                            bridgeUrl: tk.bridgeUrl,
+                            jsBridgeKey: tk.jsBridgeKey
                         });
-                        triggerTransferLink(targetUrl);
                         return;
                     }
-                } catch (_) {}
-            }
+                }
+            } catch (_) {}
 
-            triggerTransferLink(tg ? universalLink : deepLink);
-            if (!tg) {
-                setTimeout(() => {
-                    if (document.visibilityState === 'visible' && !connectedTonkeeperAddress) {
-                        triggerTransferLink(universalLink);
-                    }
-                }, 400);
+            if (typeof client.openModal === 'function') {
+                await client.openModal();
             }
         }
 

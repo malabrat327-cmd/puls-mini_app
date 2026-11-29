@@ -320,8 +320,8 @@
         .trophy-btn {
             position: absolute;
             top: calc(100% + 19px);
-            left: 34%;
-            transform: translateX(-50%);
+            left: 0;
+            transform: none;
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -340,7 +340,7 @@
         }
 
         .trophy-btn:active {
-            transform: translateX(-50%) scale(0.92);
+            transform: scale(0.92);
         }
 
         @keyframes trophyShimmer {
@@ -2573,7 +2573,6 @@
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
-        // Подключённая Firebase Realtime Database для общего счётчика Joined Players, рефералов и чата
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
 
         const texts = {
@@ -3710,7 +3709,6 @@
             startSnowballMatch('bot');
         }
 
-        // Общий онлайн-чат с синхронизацией через Firebase Realtime Database + BroadcastChannel/localStorage
         const CHAT_STORAGE_KEY = 'puls_shared_live_chat_v1';
         const chatChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('puls_shared_live_chat_channel') : null;
         let chatSyncTimerId = null;
@@ -4943,7 +4941,6 @@
             };
         }
 
-        // Живой счётчик Joined Players в онлайн-режиме через Firebase Realtime Database
         const storedPlayersCount = Number(localStorage.getItem('puls_players_count') || '0');
         let playersCount = Number.isFinite(storedPlayersCount) && storedPlayersCount >= BASE_JOINED_PLAYERS
             ? Math.floor(storedPlayersCount)

@@ -1510,15 +1510,6 @@
             color: #7dff9e;
         }
 
-        .withdraw-request-group-link {
-            font-size: 10px;
-            font-weight: 700;
-            color: #9effb5;
-            word-break: break-all;
-            padding-top: 2px;
-            border-top: 1px solid rgba(255, 255, 255, 0.08);
-        }
-
         .hold-modal {
             position: fixed;
             inset: 0;
@@ -3589,7 +3580,6 @@
         const CHANNEL_SUB_REWARD_PULS = 200;
         const OFFICIAL_CHANNEL_URL = 'https://t.me/puls_network';
         const MIN_WITHDRAW_PULS = 100;
-        const WITHDRAW_GROUP_INVITE_URL = 'https://t.me/+xdUlopYgD_o5OTBi';
         const WITHDRAW_BOT_TOKEN = '';
         const WITHDRAW_GROUP_CHAT_ID = '';
         const MAX_GAME_ATTEMPTS = 10;
@@ -3639,13 +3629,12 @@
                 profileWithdrawNeedWallet: 'Connect your TON wallet address first',
                 profileWithdrawMinError: (min) => `Minimum withdrawal is ${min} PULS coins`,
                 profileWithdrawBalanceError: (bal) => `Insufficient balance (${bal} PULS available)`,
-                profileWithdrawCreated: (amt, groupUrl) => `Withdrawal request for ${amt} PULS created and sent to ${groupUrl}`,
+                profileWithdrawCreated: (amt) => `Withdrawal request for ${amt} PULS created.`,
                 withdrawReqCardTitle: (id) => `WITHDRAWAL REQUEST #${id}`,
                 withdrawStatusProcessing: 'IN PROGRESS',
                 withdrawReqAmountLabel: 'Amount:',
                 withdrawReqWalletLabel: 'TON Wallet:',
                 withdrawReqUserLabel: 'User:',
-                withdrawReqGroupLabel: (url) => `Group: ${url}`,
                 tasksHubLabel: 'TASKS',
                 tasksTitle: 'TASKS',
                 tasksSub: 'Daily check-in & reward collection',
@@ -3743,13 +3732,12 @@
                 profileWithdrawNeedWallet: 'Сначала подключите адрес TON кошелька',
                 profileWithdrawMinError: (min) => `Минимальный вывод — ${min} монет PULS`,
                 profileWithdrawBalanceError: (bal) => `Недостаточно монет (доступно: ${bal} PULS)`,
-                profileWithdrawCreated: (amt, groupUrl) => `Заявка на вывод ${amt} PULS создана и отправлена в группу ${groupUrl}`,
+                profileWithdrawCreated: (amt) => `Заявка на вывод ${amt} PULS создана.`,
                 withdrawReqCardTitle: (id) => `ЗАЯВКА НА ВЫВОД #${id}`,
                 withdrawStatusProcessing: 'В ОБРАБОТКЕ',
                 withdrawReqAmountLabel: 'Количество:',
                 withdrawReqWalletLabel: 'Кошелёк TON:',
                 withdrawReqUserLabel: 'Пользователь:',
-                withdrawReqGroupLabel: (url) => `Группа: ${url}`,
                 tasksHubLabel: 'TASKS',
                 tasksTitle: 'TASKS',
                 tasksSub: 'Ежедневный заход и сбор монет',
@@ -4296,7 +4284,6 @@
                         <span class="withdraw-request-label">${escapeHtmlText(t.withdrawReqUserLabel)}</span>
                         <span class="withdraw-request-val">${escapeHtmlText(req.user)}</span>
                     </div>
-                    <div class="withdraw-request-group-link">${escapeHtmlText(t.withdrawReqGroupLabel(WITHDRAW_GROUP_INVITE_URL))}</div>
                 </div>
             `).join('');
         }
@@ -4308,8 +4295,7 @@
                 `Status: В обработке`,
                 `User: ${reqItem.user}`,
                 `Amount: ${reqItem.amount} PULS`,
-                `TON Wallet: ${reqItem.wallet}`,
-                `Group: ${WITHDRAW_GROUP_INVITE_URL}`
+                `TON Wallet: ${reqItem.wallet}`
             ].join('\n');
 
             if (baseUrl) {
@@ -4319,7 +4305,6 @@
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
                             ...reqItem,
-                            groupUrl: WITHDRAW_GROUP_INVITE_URL,
                             status: 'processing'
                         })
                     });
@@ -4337,18 +4322,6 @@
                         })
                     });
                 } catch (_) {}
-            }
-
-            try {
-                if (tg?.openTelegramLink) {
-                    tg.openTelegramLink(WITHDRAW_GROUP_INVITE_URL);
-                } else if (tg?.openLink) {
-                    tg.openLink(WITHDRAW_GROUP_INVITE_URL);
-                } else {
-                    window.open(WITHDRAW_GROUP_INVITE_URL, '_blank', 'noopener,noreferrer');
-                }
-            } catch (_) {
-                window.open(WITHDRAW_GROUP_INVITE_URL, '_blank', 'noopener,noreferrer');
             }
         }
 
@@ -4874,7 +4847,7 @@
             const existing = loadWithdrawRequests();
             saveWithdrawRequests([reqItem, ...existing]);
 
-            withdrawNoticeText = t.profileWithdrawCreated(amount, WITHDRAW_GROUP_INVITE_URL);
+            withdrawNoticeText = t.profileWithdrawCreated(amount);
             withdrawNoticeIsSuccess = true;
             updateProfileUI();
             dispatchWithdrawRequestToGroup(reqItem);
@@ -6112,80 +6085,86 @@
             snowballGame.botX = 308;
             snowballGame.botY = 136;
             snowballGame.botDir = 1;
-            snowballGame.botThrowCooldown = isPvp ? 0.55 : 1.3;
+            snowballGame.botThrowCooldown = 1.25;
             snowballGame.playerThrowCooldown = 0;
             snowballGame.hitFlashBot = 0;
-            snowballGame.hitFlashYou = 0;
+            snowballGame.hitFlashYou = 0
             snowballGame.snowballs = [];
             snowballGame.particles = [];
             snowballGame.statusKey = isPvp ? 'hintPvp' : 'hintBot';
 
+            document.getElementById('pvp-searching-box').classList.remove('active');
             document.getElementById('game-catalog-view').style.display = 'none';
             document.getElementById('game-coming-soon-box').style.display = 'none';
-            document.getElementById('pvp-searching-box').classList.remove('active');
             document.getElementById('snowball-arena-wrap').classList.add('active');
 
             updateGameUI();
             renderSnowballScene();
-            snowballGame.rafId = requestAnimationFrame(stepSnowballLoop);
+            snowballGame.rafId = requestAnimationFrame(stepSnowballGame);
         }
 
-        function throwPlayerSnowballAt(targetX, targetY) {
-            if (!snowballGame.running || snowballGame.finished || !snowballCanvas) return;
+        function throwPlayerSnowball(targetX, targetY) {
+            if (!snowballGame.running || snowballGame.finished) return;
             if (snowballGame.playerThrowCooldown > 0) return;
 
-            const sx = snowballGame.playerX + 16;
-            const sy = snowballGame.playerY - 12;
-            const tx = Math.max(85, Math.min(snowballCanvas.width - 14, targetX));
-            const ty = Math.max(38, Math.min(snowballCanvas.height - 26, targetY));
+            const startX = snowballGame.playerX + 16;
+            const startY = snowballGame.playerY - 10;
+            const clampedX = Math.max(95, Math.min(snowballCanvas.width - 14, targetX));
+            const clampedY = Math.max(36, Math.min(snowballCanvas.height - 28, targetY));
 
-            const flightTime = 0.52;
-            const gravity = 240;
-            const vx = (tx - sx) / flightTime;
-            const vy = (ty - sy - 0.5 * gravity * flightTime * flightTime) / flightTime;
+            const dx = clampedX - startX;
+            const dy = clampedY - startY;
+            const dist = Math.hypot(dx, dy);
+            const flightTime = Math.max(0.32, Math.min(0.72, dist / 460));
+            const gravity = 210;
+
+            const vx = dx / flightTime;
+            const vy = (dy - 0.5 * gravity * flightTime * flightTime) / flightTime;
 
             snowballGame.snowballs.push({
                 from: 'player',
-                x: sx,
-                y: sy,
+                x: startX,
+                y: startY,
                 vx,
                 vy,
                 gravity,
                 r: 5.5
             });
+            snowballGame.playerThrowCooldown = 0.28;
 
-            if (snowballGame.mode === 'pvp' && pvpChannel) {
+            if (snowballGame.mode === 'pvp' && pvpChannel && snowballGame.oppNick) {
                 try {
                     pvpChannel.postMessage({
                         type: 'throw',
-                        playerKey: userKey,
+                        fromKey: userKey,
+                        fromNick: userNick,
                         matchId: snowballGame.matchId,
-                        aimY: ty
+                        aimY: clampedY
                     });
                 } catch (_) {}
             }
 
-            snowballGame.playerThrowCooldown = 0.28;
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.impactOccurred('light');
             }
         }
 
-        function throwOpponentSnowball() {
-            if (!snowballCanvas) return;
-            const sx = snowballGame.botX - 16;
-            const sy = snowballGame.botY - 10;
-            const spreadY = (Math.random() - 0.5) * 34;
-            const ty = Math.max(45, Math.min(snowballCanvas.height - 35, snowballGame.playerY + spreadY));
+        function throwBotSnowball() {
+            if (snowballGame.mode !== 'bot') return;
+            const startX = snowballGame.botX - 16;
+            const startY = snowballGame.botY - 10;
+            const jitterY = (Math.random() - 0.5) * 34;
+            const aimY = Math.max(52, Math.min(snowballCanvas.height - 32, snowballGame.playerY + jitterY));
             const flightTime = 0.72;
             const gravity = 210;
-            const vx = (snowballGame.playerX - sx) / flightTime;
-            const vy = (ty - sy - 0.5 * gravity * flightTime * flightTime) / flightTime;
+
+            const vx = (snowballGame.playerX - startX) / flightTime;
+            const vy = (aimY - startY - 0.5 * gravity * flightTime * flightTime) / flightTime;
 
             snowballGame.snowballs.push({
                 from: 'bot',
-                x: sx,
-                y: sy,
+                x: startX,
+                y: startY,
                 vx,
                 vy,
                 gravity,
@@ -6193,8 +6172,8 @@
             });
         }
 
-        function stepSnowballLoop(now) {
-            if (!snowballGame.running || !snowballCanvas) return;
+        function stepSnowballGame(now) {
+            if (!snowballGame.running) return;
 
             const dt = Math.min(0.05, Math.max(0.001, (now - snowballGame.lastTickMs) / 1000));
             snowballGame.lastTickMs = now;
@@ -6204,77 +6183,77 @@
             snowballGame.hitFlashBot = Math.max(0, snowballGame.hitFlashBot - dt);
             snowballGame.hitFlashYou = Math.max(0, snowballGame.hitFlashYou - dt);
 
-            const isPvp = snowballGame.mode === 'pvp';
             const minY = 58;
             const maxY = snowballCanvas.height - 34;
-            const botSpeed = isPvp ? 82 : 68;
+            const tSec = now / 1000;
+            snowballGame.playerY = 148 + Math.sin(tSec * 2.2) * 36;
+            snowballGame.playerY = Math.max(minY, Math.min(maxY, snowballGame.playerY));
+
+            const botSpeed = snowballGame.mode === 'pvp' ? 68 : 74;
             snowballGame.botY += snowballGame.botDir * botSpeed * dt;
-            if (snowballGame.botY > maxY) {
+            if (snowballGame.botY >= maxY) {
                 snowballGame.botY = maxY;
                 snowballGame.botDir = -1;
-            } else if (snowballGame.botY < minY) {
+            } else if (snowballGame.botY <= minY) {
                 snowballGame.botY = minY;
                 snowballGame.botDir = 1;
             }
 
-            if (isPvp) {
-                const targetPlayerY = Math.max(minY, Math.min(maxY, Math.sin(now * 0.0028) * 58 + 148));
-                snowballGame.playerY += (targetPlayerY - snowballGame.playerY) * Math.min(1, dt * 7);
-            } else {
-                const targetPlayerY = Math.max(minY, Math.min(maxY, Math.cos(now * 0.0022) * 44 + 148));
-                snowballGame.playerY += (targetPlayerY - snowballGame.playerY) * Math.min(1, dt * 5);
+            if (snowballGame.mode === 'bot') {
                 snowballGame.botThrowCooldown -= dt;
                 if (snowballGame.botThrowCooldown <= 0) {
-                    throwOpponentSnowball();
-                    snowballGame.botThrowCooldown = 1.2 + Math.random() * 0.45;
+                    throwBotSnowball();
+                    snowballGame.botThrowCooldown = 1.15 + Math.random() * 0.45;
                 }
             }
 
             const remaining = [];
             for (const sb of snowballGame.snowballs) {
                 sb.x += sb.vx * dt;
-                sb.y += sb.vy * dt;
                 sb.vy += sb.gravity * dt;
+                sb.y += sb.vy * dt;
 
                 if (sb.from === 'player') {
-                    const dx = sb.x - snowballGame.botX;
-                    const dy = sb.y - (snowballGame.botY - 8);
-                    if (Math.hypot(dx, dy) < 23) {
+                    const hitBot = Math.hypot(sb.x - snowballGame.botX, sb.y - (snowballGame.botY - 8)) < 24;
+                    if (hitBot) {
                         snowballGame.botHp = Math.max(0, snowballGame.botHp - 20);
                         snowballGame.hitFlashBot = 0.22;
-                        spawnSnowBurst(sb.x, sb.y, '#ff8da2');
                         playSnowballHitSound();
+                        spawnSnowBurst(sb.x, sb.y, '#ff7b93');
                         continue;
                     }
                 } else {
-                    const dx = sb.x - snowballGame.playerX;
-                    const dy = sb.y - (snowballGame.playerY - 8);
-                    if (Math.hypot(dx, dy) < 22) {
+                    const hitYou = Math.hypot(sb.x - snowballGame.playerX, sb.y - (snowballGame.playerY - 8)) < 22;
+                    if (hitYou) {
                         snowballGame.youHp = Math.max(0, snowballGame.youHp - 20);
                         snowballGame.hitFlashYou = 0.22;
-                        spawnSnowBurst(sb.x, sb.y, '#7dff9e');
                         playSnowballHitSound();
+                        spawnSnowBurst(sb.x, sb.y, '#7dff9e');
                         continue;
                     }
                 }
 
-                if (sb.x > -20 && sb.x < snowballCanvas.width + 20 && sb.y < snowballCanvas.height + 20) {
+                if (
+                    sb.x > -20 &&
+                    sb.x < snowballCanvas.width + 20 &&
+                    sb.y < snowballCanvas.height + 20
+                ) {
                     remaining.push(sb);
                 }
             }
             snowballGame.snowballs = remaining;
 
-            const nextParticles = [];
-            for (const pt of snowballGame.particles) {
-                pt.x += pt.vx * dt;
-                pt.y += pt.vy * dt;
-                pt.vy += 180 * dt;
-                pt.life -= dt;
-                if (pt.life > 0) nextParticles.push(pt);
+            const aliveParticles = [];
+            for (const p of snowballGame.particles) {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 140 * dt;
+                p.life -= dt;
+                if (p.life > 0) aliveParticles.push(p);
             }
-            snowballGame.particles = nextParticles;
+            snowballGame.particles = aliveParticles;
 
-            updateGameUI();
+            updateSnowballHud();
             renderSnowballScene();
 
             if (snowballGame.botHp <= 0) {
@@ -6286,83 +6265,62 @@
                 return;
             }
             if (snowballGame.timeLeft <= 0) {
-                finishSnowballMatch(snowballGame.youHp >= snowballGame.botHp);
+                if (snowballGame.youHp > snowballGame.botHp) {
+                    finishSnowballMatch(true);
+                } else if (snowballGame.botHp > snowballGame.youHp) {
+                    finishSnowballMatch(false);
+                } else {
+                    finishSnowballMatch(false);
+                }
                 return;
             }
 
-            snowballGame.rafId = requestAnimationFrame(stepSnowballLoop);
+            snowballGame.rafId = requestAnimationFrame(stepSnowballGame);
         }
 
-        function drawAvatarBadgeOnSnowball(ctx, cx, cy, radius, img, fallbackLetter, ringColor) {
-            ctx.save();
-            ctx.beginPath();
-            ctx.arc(cx, cy, radius, 0, Math.PI * 2);
-            ctx.fillStyle = '#14050d';
-            ctx.fill();
-            ctx.lineWidth = 2;
-            ctx.strokeStyle = ringColor;
-            ctx.stroke();
-
-            if (img && img.complete && img.naturalWidth > 0) {
-                ctx.beginPath();
-                ctx.arc(cx, cy, radius - 1.5, 0, Math.PI * 2);
-                ctx.clip();
-                ctx.drawImage(img, cx - radius + 1.5, cy - radius + 1.5, (radius - 1.5) * 2, (radius - 1.5) * 2);
-            } else {
-                ctx.fillStyle = '#ffffff';
-                ctx.font = 'bold 10px sans-serif';
-                ctx.textAlign = 'center';
-                ctx.textBaseline = 'middle';
-                ctx.fillText((fallbackLetter || 'P').toUpperCase(), cx, cy + 0.5);
-            }
-            ctx.restore();
-        }
-
-        function drawSnowmanCharacter(ctx, x, y, options) {
-            const { flash, isBot, avatarUrl, fallbackLetter, badgeLabel } = options;
+        function drawAvatarOrSnowman(ctx, x, y, isOpponent, hitFlash, photoUrl, fallbackLabel) {
             ctx.save();
             ctx.translate(x, y);
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.36)';
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
             ctx.beginPath();
-            ctx.ellipse(0, 14, 18, 5, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, 22, 20, 6, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            ctx.fillStyle = flash > 0 ? '#ffd166' : '#f4f8ff';
+            ctx.fillStyle = hitFlash > 0 ? '#ff476a' : '#f4f8ff';
             ctx.beginPath();
-            ctx.arc(0, 4, 13, 0, Math.PI * 2);
+            ctx.arc(0, 10, 13, 0, Math.PI * 2);
             ctx.fill();
 
+            const headRadius = 12;
+            const headY = -8;
+            const avatarImg = getLoadedAvatarImage(photoUrl);
+
+            ctx.save();
             ctx.beginPath();
-            ctx.arc(0, -10, 9.5, 0, Math.PI * 2);
-            ctx.fill();
+            ctx.arc(0, headY, headRadius, 0, Math.PI * 2);
+            ctx.clip();
 
-            const avatarImg = getLoadedAvatarImage(avatarUrl);
-            drawAvatarBadgeOnSnowball(
-                ctx,
-                0,
-                -10,
-                8.5,
-                avatarImg,
-                fallbackLetter,
-                isBot ? '#ff385c' : '#48f572'
-            );
+            if (avatarImg) {
+                ctx.drawImage(avatarImg, -headRadius, headY - headRadius, headRadius * 2, headRadius * 2);
+            } else {
+                ctx.fillStyle = hitFlash > 0 ? '#ff476a' : (isOpponent ? '#2b0916' : '#0b2b16');
+                ctx.fillRect(-headRadius, headY - headRadius, headRadius * 2, headRadius * 2);
 
-            ctx.strokeStyle = isBot ? '#ff476a' : '#48f572';
-            ctx.lineWidth = 2.5;
-            ctx.beginPath();
-            ctx.moveTo(-12, 2);
-            ctx.lineTo(-20, -4);
-            ctx.moveTo(12, 2);
-            ctx.lineTo(20, -4);
-            ctx.stroke();
-
-            if (badgeLabel) {
-                ctx.font = 'bold 8px sans-serif';
+                ctx.fillStyle = isOpponent ? '#ff9eb0' : '#9effb5';
+                ctx.font = 'bold 9px sans-serif';
                 ctx.textAlign = 'center';
-                ctx.fillStyle = isBot ? '#ff9eb0' : '#9effb5';
-                ctx.fillText(badgeLabel, 0, -24);
+                ctx.textBaseline = 'middle';
+                ctx.fillText(String(fallbackLabel || (isOpponent ? 'P' : 'Y')).slice(0, 2).toUpperCase(), 0, headY + 0.5);
             }
+
+            ctx.restore();
+
+            ctx.strokeStyle = hitFlash > 0 ? '#ff264f' : (isOpponent ? '#ff5c7a' : '#48f572');
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(0, headY, headRadius, 0, Math.PI * 2);
+            ctx.stroke();
 
             ctx.restore();
         }
@@ -6371,112 +6329,110 @@
             if (!snowballCtx || !snowballCanvas) return;
             const w = snowballCanvas.width;
             const h = snowballCanvas.height;
-            const ctx = snowballCtx;
 
-            ctx.clearRect(0, 0, w, h);
+            snowballCtx.clearRect(0, 0, w, h);
 
-            const grad = ctx.createLinearGradient(0, 0, 0, h);
-            grad.addColorStop(0, '#1d0714');
-            grad.addColorStop(0.55, '#0d0309');
-            grad.addColorStop(1, '#291220');
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
+            snowballCtx.fillStyle = 'rgba(255, 240, 246, 0.12)';
+            snowballCtx.fillRect(0, h - 24, w, 24);
 
-            ctx.fillStyle = 'rgba(255, 240, 246, 0.08)';
-            ctx.fillRect(0, h - 46, w, 46);
+            snowballCtx.strokeStyle = 'rgba(255, 255, 255, 0.08)';
+            snowballCtx.setLineDash([5, 5]);
+            snowballCtx.beginPath();
+            snowballCtx.moveTo(w / 2, 16);
+            snowballCtx.lineTo(w / 2, h - 24);
+            snowballCtx.stroke();
+            snowballCtx.setLineDash([]);
 
-            ctx.strokeStyle = 'rgba(255, 72, 108, 0.22)';
-            ctx.setLineDash([4, 4]);
-            ctx.beginPath();
-            ctx.moveTo(w * 0.5, 16);
-            ctx.lineTo(w * 0.5, h - 14);
-            ctx.stroke();
-            ctx.setLineDash([]);
+            const youFallback = (userNick || 'YOU').replace(/^@/, '').slice(0, 2);
+            const oppFallback = snowballGame.mode === 'pvp'
+                ? (snowballGame.oppNick || 'PVP').replace(/^@/, '').slice(0, 2)
+                : 'BOT';
 
-            const isPvp = snowballGame.mode === 'pvp';
-            const myLetter = (userNick || 'Y').replace(/^@/, '')[0] || 'Y';
-            const oppLetter = isPvp
-                ? ((snowballGame.oppNick || 'P').replace(/^@/, '')[0] || 'P')
-                : 'B';
-
-            drawSnowmanCharacter(ctx, snowballGame.playerX, snowballGame.playerY, {
-                flash: snowballGame.hitFlashYou,
-                isBot: false,
-                avatarUrl: userPhotoUrl,
-                fallbackLetter: myLetter,
-                badgeLabel: isPvp ? userNick.slice(0, 10) : 'YOU'
-            });
-
-            drawSnowmanCharacter(ctx, snowballGame.botX, snowballGame.botY, {
-                flash: snowballGame.hitFlashBot,
-                isBot: true,
-                avatarUrl: isPvp ? snowballGame.oppPhotoUrl : '',
-                fallbackLetter: oppLetter,
-                badgeLabel: isPvp ? snowballGame.oppNick.slice(0, 10) : 'BOT'
-            });
+            drawAvatarOrSnowman(
+                snowballCtx,
+                snowballGame.playerX,
+                snowballGame.playerY,
+                false,
+                snowballGame.hitFlashYou,
+                userPhotoUrl,
+                youFallback
+            );
+            drawAvatarOrSnowman(
+                snowballCtx,
+                snowballGame.botX,
+                snowballGame.botY,
+                true,
+                snowballGame.hitFlashBot,
+                snowballGame.mode === 'pvp' ? snowballGame.oppPhotoUrl : '',
+                oppFallback
+            );
 
             for (const sb of snowballGame.snowballs) {
-                ctx.save();
-                ctx.beginPath();
-                ctx.arc(sb.x, sb.y, sb.r, 0, Math.PI * 2);
-                ctx.fillStyle = sb.from === 'player' ? '#ffffff' : '#ffd1d9';
-                ctx.fill();
-                ctx.lineWidth = 1.5;
-                ctx.strokeStyle = sb.from === 'player' ? '#48f572' : '#ff385c';
-                ctx.stroke();
-                ctx.restore();
+                snowballCtx.save();
+                snowballCtx.fillStyle = sb.from === 'player' ? '#ffffff' : '#ffd6de';
+                snowballCtx.shadowColor = sb.from === 'player' ? '#7dff9e' : '#ff264f';
+                snowballCtx.shadowBlur = 8;
+                snowballCtx.beginPath();
+                snowballCtx.arc(sb.x, sb.y, sb.r, 0, Math.PI * 2);
+                snowballCtx.fill();
+                snowballCtx.restore();
             }
 
-            for (const pt of snowballGame.particles) {
-                ctx.save();
-                ctx.globalAlpha = Math.max(0, Math.min(1, pt.life * 2));
-                ctx.fillStyle = pt.color;
-                ctx.beginPath();
-                ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
-                ctx.fill();
-                ctx.restore();
+            for (const p of snowballGame.particles) {
+                snowballCtx.save();
+                snowballCtx.globalAlpha = Math.max(0, Math.min(1, p.life * 2));
+                snowballCtx.fillStyle = p.color;
+                snowballCtx.beginPath();
+                snowballCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                snowballCtx.fill();
+                snowballCtx.restore();
             }
         }
 
         if (snowballCanvas) {
-            snowballCanvas.addEventListener('pointerdown', (ev) => {
+            snowballCanvas.addEventListener('pointerdown', (e) => {
                 const rect = snowballCanvas.getBoundingClientRect();
                 const scaleX = snowballCanvas.width / (rect.width || 1);
                 const scaleY = snowballCanvas.height / (rect.height || 1);
-                const cx = (ev.clientX - rect.left) * scaleX;
-                const cy = (ev.clientY - rect.top) * scaleY;
-                throwPlayerSnowballAt(cx, cy);
+                const x = (e.clientX - rect.left) * scaleX;
+                const y = (e.clientY - rect.top) * scaleY;
+                throwPlayerSnowball(x, y);
             });
         }
 
         function payForVerification() {
-            const tonkeeperUrl = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${userNick}`)}`;
+            const t = texts[currentLang] || texts.en;
             pendingExternalPayment = true;
             updateVerifyUI();
 
-            try {
-                if (tg?.openLink) {
-                    tg.openLink(tonkeeperUrl);
-                } else {
-                    window.open(tonkeeperUrl, '_blank', 'noopener,noreferrer');
+            const tonkeeperDeepLink = `tonkeeper://transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${userNick}`)}`;
+            const tonUniversalLink = `https://app.tonkeeper.com/transfer/${VERIFY_RECIPIENT_ADDRESS}?amount=${VERIFY_AMOUNT_NANO}&text=${encodeURIComponent(`PULS Verify ${userNick}`)}`;
+
+            if (tg?.openLink) {
+                try {
+                    tg.openLink(tonUniversalLink);
+                } catch (_) {
+                    window.location.href = tonkeeperDeepLink;
                 }
-            } catch (_) {
-                window.open(tonkeeperUrl, '_blank', 'noopener,noreferrer');
+            } else {
+                window.location.href = tonkeeperDeepLink;
+                setTimeout(() => {
+                    if (!isVerified && document.hasFocus()) {
+                        window.open(tonUniversalLink, '_blank', 'noopener,noreferrer');
+                    }
+                }, 450);
             }
+
+            document.getElementById('verify-confirm-btn').textContent = t.verifyConfirmBtn;
+            document.getElementById('verify-confirm-btn').style.display = 'block';
         }
 
-        function buildReferralLink() {
+        function getReferralLink() {
             return `${MINI_APP_DIRECT_LINK}?startapp=${encodeURIComponent(refCode)}`;
         }
 
-        function updateReferralBar() {
-            const t = texts[currentLang];
-            document.getElementById('ref-link-text').textContent = buildReferralLink();
-            const btn = document.getElementById('ref-copy-btn');
-            btn.classList.toggle('copied', isRefCopied);
-            btn.textContent = isRefCopied ? t.copied : t.copy;
-            const captionEl = document.getElementById('ref-caption-shimmer');
-            if (captionEl) captionEl.textContent = t.refCaption;
+        function renderReferralLink() {
+            document.getElementById('ref-link-text').textContent = getReferralLink();
         }
 
         async function copyTextToClipboard(text) {
@@ -6489,114 +6445,175 @@
 
             const ta = document.createElement('textarea');
             ta.value = text;
+            ta.setAttribute('readonly', '');
             ta.style.position = 'fixed';
             ta.style.opacity = '0';
             document.body.appendChild(ta);
-            ta.focus();
             ta.select();
-            try { document.execCommand('copy'); } catch (_) {}
+            try {
+                document.execCommand('copy');
+            } catch (_) {}
             document.body.removeChild(ta);
         }
 
         async function copyReferralLink() {
-            const link = buildReferralLink();
+            const link = getReferralLink();
             await copyTextToClipboard(link);
 
             isRefCopied = true;
-            updateReferralBar();
-
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('success');
-            }
+            updateRefCopyButtonUI();
 
             clearTimeout(refCopiedTimer);
             refCopiedTimer = setTimeout(() => {
                 isRefCopied = false;
-                updateReferralBar();
+                updateRefCopyButtonUI();
             }, 2000);
-        }
-
-        const tickerUsers = [
-            '@alex_ton', '@maria_k', '@dmitry_v', '@elena_crypto', '@max_web3',
-            '@sofia_tg', '@artem_99', '@anna_pulse', '@roman_dev', '@olga_star',
-            '@denis_m', '@alina_x', '@kirill_p', '@vika_light', '@timur_ok',
-            '@daria_win', '@nikita_b', '@polina_go', '@egor_top', '@ksenia_n'
-        ];
-
-        function buildNeonTicker() {
-            const track = document.getElementById('neon-ticker-track');
-            const items = [];
-            if (isRealInviter(userNick)) {
-                items.push(`<span class="neon-ticker-user is-self"><span class="neon-pulse-dot"></span>${escapeHtmlText(userNick)}</span>`);
-            }
-            tickerUsers.forEach((u) => {
-                items.push(`<span class="neon-ticker-user"><span class="neon-pulse-dot"></span>${escapeHtmlText(u)}</span>`);
-            });
-            const singleLoop = items.join('');
-            track.innerHTML = singleLoop + singleLoop;
-        }
-
-        const STORAGE_KEY_CLICKS = `puls_join_clicks_${userKey}`;
-        let userClicks = Math.min(MAX_CLICKS_PER_USER, Math.max(0, parseInt(localStorage.getItem(STORAGE_KEY_CLICKS) || '0', 10) || 0));
-        let flashTimeout = null;
-
-        const joinBtn = document.getElementById('join-action');
-        const badgeText = document.getElementById('joined-badge-text');
-        const joinedCountEl = document.getElementById('joined-count-val');
-
-        function renderJoinedCounter() {
-            const total = BASE_JOINED_PLAYERS + userClicks;
-            joinedCountEl.textContent = total.toLocaleString('en-US');
-        }
-
-        function refreshJoinButtonState() {
-            const t = texts[currentLang];
-            if (userClicks >= MAX_CLICKS_PER_USER) {
-                joinBtn.classList.add('flashing', 'maxed');
-                badgeText.textContent = t.maxed;
-            } else if (userClicks > 0) {
-                joinBtn.classList.add('flashing');
-                joinBtn.classList.remove('maxed');
-                badgeText.textContent = t.joined(userClicks);
-            } else {
-                joinBtn.classList.remove('flashing', 'maxed');
-            }
-        }
-
-        function triggerJoinFlash() {
-            refreshJoinButtonState();
-            clearTimeout(flashTimeout);
-            if (userClicks < MAX_CLICKS_PER_USER) {
-                flashTimeout = setTimeout(() => {
-                    joinBtn.classList.remove('flashing');
-                }, 1300);
-            }
-        }
-
-        joinBtn.addEventListener('click', () => {
-            if (userClicks >= MAX_CLICKS_PER_USER) {
-                refreshJoinButtonState();
-                return;
-            }
-
-            userClicks += 1;
-            localStorage.setItem(STORAGE_KEY_CLICKS, String(userClicks));
-            renderJoinedCounter();
-            triggerJoinFlash();
 
             if (tg?.HapticFeedback) {
                 tg.HapticFeedback.notificationOccurred('success');
             }
+        }
+
+        function updateRefCopyButtonUI() {
+            const btn = document.getElementById('ref-copy-btn');
+            const t = texts[currentLang] || texts.en;
+            btn.classList.toggle('copied', isRefCopied);
+            btn.textContent = isRefCopied ? t.copied : t.copy;
+        }
+
+        function getUserClickKey() {
+            return `puls_join_clicks_${userKey}`;
+        }
+
+        function getUserClicks() {
+            const val = parseInt(localStorage.getItem(getUserClickKey()) || '0', 10);
+            return Number.isNaN(val) ? 0 : Math.max(0, Math.min(MAX_CLICKS_PER_USER, val));
+        }
+
+        function setUserClicks(count) {
+            localStorage.setItem(getUserClickKey(), String(Math.max(0, Math.min(MAX_CLICKS_PER_USER, count))));
+        }
+
+        function getTotalExtraClicks() {
+            const val = parseInt(localStorage.getItem('puls_total_extra_clicks') || '0', 10);
+            return Number.isNaN(val) ? 0 : Math.max(0, val);
+        }
+
+        function setTotalExtraClicks(val) {
+            localStorage.setItem('puls_total_extra_clicks', String(Math.max(0, val)));
+        }
+
+        function formatJoinedNumber(num) {
+            return num.toLocaleString('en-US');
+        }
+
+        function updateJoinedDisplay() {
+            const total = BASE_JOINED_PLAYERS + getTotalExtraClicks();
+            document.getElementById('joined-count-val').textContent = formatJoinedNumber(total);
+        }
+
+        function buildTickerUsersList() {
+            const users = [];
+            const seen = new Set();
+            const addUser = (nick, isSelf = false) => {
+                const clean = String(nick || '').trim();
+                if (!clean || !isRealInviter(clean)) return;
+                const key = clean.toLowerCase();
+                if (seen.has(key)) return;
+                seen.add(key);
+                users.push({ nick: clean, isSelf });
+            };
+
+            addUser(userNick, true);
+            const sortedInviters = getSortedRealInviters();
+            for (const entry of sortedInviters) {
+                addUser(entry.nick, entry.nick.toLowerCase() === userNick.toLowerCase());
+            }
+            return users;
+        }
+
+        function renderNeonTicker() {
+            const track = document.getElementById('neon-ticker-track');
+            if (!track) return;
+            const list = buildTickerUsersList();
+            if (!list.length) {
+                track.innerHTML = '';
+                return;
+            }
+            const chunk = list
+                .map((u) => `<span class="neon-ticker-user${u.isSelf ? ' is-self' : ''}"><span class="neon-pulse-dot"></span>${escapeHtmlText(u.nick)}</span>`)
+                .join('');
+            track.innerHTML = chunk + chunk;
+        }
+
+        function updateJoinButtonState() {
+            const clicks = getUserClicks();
+            const btn = document.getElementById('join-action');
+            const badge = document.getElementById('joined-badge-text');
+            const t = texts[currentLang] || texts.en;
+
+            if (clicks > 0) {
+                btn.classList.add('flashing');
+                if (clicks >= MAX_CLICKS_PER_USER) {
+                    btn.classList.add('maxed');
+                    badge.textContent = t.maxed;
+                } else {
+                    btn.classList.remove('maxed');
+                    badge.textContent = t.joined(clicks);
+                }
+            } else {
+                btn.classList.remove('flashing', 'maxed');
+            }
+        }
+
+        document.getElementById('join-action').addEventListener('click', () => {
+            const currentClicks = getUserClicks();
+            if (currentClicks >= MAX_CLICKS_PER_USER) {
+                updateJoinButtonState();
+                return;
+            }
+
+            const nextClicks = currentClicks + 1;
+            setUserClicks(nextClicks);
+            setTotalExtraClicks(getTotalExtraClicks() + 1);
+
+            updateJoinedDisplay();
+            updateJoinButtonState();
+            renderNeonTicker();
+
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred(nextClicks === MAX_CLICKS_PER_USER ? 'heavy' : 'medium');
+            }
         });
+
+        const LAUNCH_TARGET_MS = Date.now() + (14 * 24 * 3600 + 8 * 3600 + 42 * 60) * 1000;
+
+        function pad2(n) {
+            return String(Math.max(0, Math.floor(n))).padStart(2, '0');
+        }
+
+        function updateCountdown() {
+            const diff = Math.max(0, LAUNCH_TARGET_MS - Date.now());
+            const totalMinutes = Math.floor(diff / 60000);
+            const days = Math.floor(totalMinutes / (60 * 24));
+            const hours = Math.floor((totalMinutes % (60 * 24)) / 60);
+            const mins = totalMinutes % 60;
+
+            document.getElementById('val-days').textContent = pad2(days);
+            document.getElementById('val-hours').textContent = pad2(hours);
+            document.getElementById('val-mins').textContent = pad2(mins);
+        }
 
         function switchLang(lang) {
             currentLang = lang;
             localStorage.setItem('puls_lang', lang);
             document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
             document.getElementById('btn-en').classList.toggle('active', lang === 'en');
-            refreshJoinButtonState();
+            document.documentElement.lang = lang;
+            document.getElementById('ref-caption-shimmer').textContent = (texts[lang] || texts.en).refCaption;
+            updateRefCopyButtonUI();
+            updateJoinButtonState();
             updateVerifyUI();
-            updateReferralBar();
             updateHoldUI();
             updateProfileUI();
             updateTasksUI();
@@ -6605,21 +6622,9 @@
             if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
             }
-        }
-
-        const targetDate = new Date('2026-12-25T00:00:00Z').getTime();
-
-        function updateTimer() {
-            const now = Date.now();
-            const diff = Math.max(0, targetDate - now);
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / (1000 * 60)) % 60);
-
-            document.getElementById('val-days').textContent = String(days).padStart(2, '0');
-            document.getElementById('val-hours').textContent = String(hours).padStart(2, '0');
-            document.getElementById('val-mins').textContent = String(mins).padStart(2, '0');
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.selectionChanged();
+            }
         }
 
         const snowCanvas = document.getElementById('snow-canvas');
@@ -6628,75 +6633,79 @@
 
         function resizeSnow() {
             const dpr = Math.min(window.devicePixelRatio || 1, 2);
-            const w = snowCanvas.clientWidth;
-            const h = snowCanvas.clientHeight;
+            const w = snowCanvas.clientWidth || window.innerWidth;
+            const h = snowCanvas.clientHeight || window.innerHeight;
             snowCanvas.width = Math.floor(w * dpr);
             snowCanvas.height = Math.floor(h * dpr);
             snowCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            return { w, h };
         }
 
-        function createFlakes() {
-            const w = snowCanvas.clientWidth;
-            const h = snowCanvas.clientHeight;
-            const count = Math.min(75, Math.max(40, Math.floor((w * h) / 9500)));
+        function initSnow() {
+            const { w, h } = resizeSnow();
+            const count = Math.min(95, Math.max(45, Math.floor((w * h) / 7800)));
             flakes = Array.from({ length: count }, () => ({
                 x: Math.random() * w,
                 y: Math.random() * h,
-                r: 1.1 + Math.random() * 2.3,
-                vy: 16 + Math.random() * 28,
-                vx: -8 + Math.random() * 16,
-                driftPhase: Math.random() * Math.PI * 2,
-                driftSpeed: 0.8 + Math.random() * 1.4,
+                r: 0.9 + Math.random() * 2.2,
+                speedY: 0.45 + Math.random() * 1.15,
+                driftX: -0.25 + Math.random() * 0.5,
+                phase: Math.random() * Math.PI * 2,
                 alpha: 0.35 + Math.random() * 0.55
             }));
         }
 
-        let lastSnowTime = performance.now();
-        function animateSnow(now) {
-            const dt = Math.min(0.05, (now - lastSnowTime) / 1000);
-            lastSnowTime = now;
-
-            const w = snowCanvas.clientWidth;
-            const h = snowCanvas.clientHeight;
+        function tickSnow() {
+            const w = snowCanvas.clientWidth || window.innerWidth;
+            const h = snowCanvas.clientHeight || window.innerHeight;
             snowCtx.clearRect(0, 0, w, h);
 
             for (const f of flakes) {
-                f.driftPhase += f.driftSpeed * dt;
-                f.x += (f.vx + Math.sin(f.driftPhase) * 10) * dt;
-                f.y += f.vy * dt;
+                f.phase += 0.015;
+                f.y += f.speedY;
+                f.x += f.driftX + Math.sin(f.phase) * 0.25;
 
                 if (f.y > h + 6) {
                     f.y = -6;
                     f.x = Math.random() * w;
                 }
-                if (f.x < -10) f.x = w + 10;
-                if (f.x > w + 10) f.x = -10;
+                if (f.x > w + 6) f.x = -6;
+                if (f.x < -6) f.x = w + 6;
 
                 snowCtx.beginPath();
                 snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255, 242, 246, ${f.alpha})`;
+                snowCtx.fillStyle = `rgba(255, 240, 245, ${f.alpha})`;
                 snowCtx.fill();
             }
 
-            requestAnimationFrame(animateSnow);
+            requestAnimationFrame(tickSnow);
         }
 
-        window.addEventListener('resize', () => {
-            resizeSnow();
-            createFlakes();
-        });
+        window.addEventListener('resize', resizeSnow);
 
+        runInitialPreloader();
         ensureLeaderboardInitialized();
         startReferralsRealtimeSync();
-        buildNeonTicker();
-        renderJoinedCounter();
-        switchLang(currentLang);
-        updateTimer();
-        setInterval(updateTimer, 1000);
-        resizeSnow();
-        createFlakes();
-        requestAnimationFrame(animateSnow);
-        runInitialPreloader();
+        startLiveChatRealtimeSync();
+        renderReferralLink();
+        updateJoinedDisplay();
+        updateJoinButtonState();
+        updateVerifyUI();
+        updateHoldUI();
+        updateProfileUI();
+        updateTasksUI();
+        updateChatUI();
+        updateGameUI();
+        renderNeonTicker();
+        updateCountdown();
+        setInterval(updateCountdown, 1000);
+        initSnow();
+        requestAnimationFrame(tickSnow);
+
+        document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
+        document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
+        document.documentElement.lang = currentLang;
+        document.getElementById('ref-caption-shimmer').textContent = (texts[currentLang] || texts.en).refCaption;
     </script>
 </body>
 </html>

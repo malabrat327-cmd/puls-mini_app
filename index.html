@@ -638,6 +638,72 @@
             transform: translateX(-50%) scale(0.93);
         }
 
+        .tasks-hub-btn {
+            position: absolute;
+            top: calc(100% + 123px);
+            left: 50%;
+            transform: translateX(-50%);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 44px;
+            height: 36px;
+            border-radius: 10px;
+            border: 1.5px solid #3df76a;
+            background: linear-gradient(165deg, rgba(16, 74, 32, 0.98), rgba(5, 24, 10, 0.99));
+            color: #9effb5;
+            font-family: 'Russo One', sans-serif;
+            font-size: 7.8px;
+            line-height: 1;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow:
+                0 0 15px rgba(41, 232, 87, 0.78),
+                inset 0 0 8px rgba(72, 245, 114, 0.34);
+            text-shadow: 0 0 6px rgba(72, 245, 114, 0.85);
+            transition: transform 0.14s ease, box-shadow 0.18s ease;
+            flex-shrink: 0;
+        }
+
+        .tasks-hub-btn .border-runner-green {
+            inset: -2px;
+            border-radius: 11px;
+            padding: 2px;
+            filter: drop-shadow(0 0 8px rgba(61, 247, 106, 0.95));
+        }
+
+        .tasks-hub-btn span:not(.border-runner-green) {
+            position: relative;
+            z-index: 1;
+        }
+
+        .tasks-hub-btn:active {
+            transform: translateX(-50%) scale(0.93);
+        }
+
+        .tasks-hub-dot {
+            position: absolute;
+            top: -4px;
+            right: -4px;
+            z-index: 3;
+            min-width: 14px;
+            height: 14px;
+            padding: 0 3px;
+            border-radius: 999px;
+            background: linear-gradient(180deg, #ff264f, #a80020);
+            border: 1px solid #ffd166;
+            color: #ffffff;
+            font-family: 'Russo One', sans-serif;
+            font-size: 7.5px;
+            line-height: 12px;
+            text-align: center;
+            box-shadow: 0 0 8px rgba(255, 38, 79, 0.85);
+        }
+
+        .tasks-hub-dot.hidden {
+            display: none;
+        }
+
         .puls-circle-ecg {
             position: absolute;
             top: 12.6%;
@@ -2176,6 +2242,208 @@
             flex-shrink: 0;
         }
 
+        .tasks-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 57;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+            background: rgba(0, 0, 0, 0.85);
+            backdrop-filter: blur(5px);
+        }
+
+        .tasks-modal.open {
+            display: flex;
+        }
+
+        .tasks-card {
+            position: relative;
+            width: 100%;
+            max-width: 395px;
+            max-height: 85dvh;
+            display: flex;
+            flex-direction: column;
+            border-radius: 18px;
+            background: linear-gradient(180deg, #072411, #031108);
+            border: 1px solid rgba(41, 232, 87, 0.88);
+            box-shadow: 0 0 28px rgba(41, 232, 87, 0.55);
+            overflow: visible;
+        }
+
+        .tasks-inner {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            max-height: 85dvh;
+            border-radius: 18px;
+            overflow: hidden;
+        }
+
+        .tasks-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            padding: 11px 14px;
+            border-bottom: 1px solid rgba(41, 232, 87, 0.35);
+            background: rgba(9, 41, 18, 0.92);
+        }
+
+        .tasks-title {
+            font-family: 'Russo One', sans-serif;
+            font-size: 13.5px;
+            color: #48f572;
+            letter-spacing: 0.5px;
+        }
+
+        .tasks-sub {
+            font-size: 10px;
+            color: #9effb5;
+            font-weight: 700;
+            margin-top: 1px;
+        }
+
+        .tasks-close-btn {
+            width: 26px;
+            height: 26px;
+            border-radius: 999px;
+            border: 1px solid rgba(41, 232, 87, 0.8);
+            background: rgba(5, 22, 10, 0.92);
+            color: #8aff9e;
+            font-size: 12px;
+            font-weight: 800;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+
+        .tasks-body {
+            padding: 12px 14px 14px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .daily-checkin-card {
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+            padding: 12px;
+            border-radius: 14px;
+            background: rgba(9, 36, 16, 0.88);
+            border: 1px solid rgba(61, 247, 106, 0.45);
+        }
+
+        .daily-checkin-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+        }
+
+        .daily-checkin-name {
+            font-family: 'Russo One', sans-serif;
+            font-size: 12.5px;
+            color: #ffffff;
+        }
+
+        .daily-checkin-reward {
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: rgba(20, 74, 34, 0.95);
+            border: 1px solid #3df76a;
+            color: #7dff9e;
+            font-family: 'Russo One', sans-serif;
+            font-size: 10px;
+            white-space: nowrap;
+        }
+
+        .daily-checkin-meta {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 10.5px;
+            font-weight: 700;
+            color: #9effb5;
+        }
+
+        .daily-checkin-timer {
+            color: #ffd166;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .daily-days-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 6px;
+            max-height: 215px;
+            overflow-y: auto;
+            padding-right: 2px;
+        }
+
+        .daily-day-cell {
+            padding: 6px 3px;
+            border-radius: 9px;
+            background: rgba(4, 18, 9, 0.92);
+            border: 1px solid rgba(61, 247, 106, 0.25);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .daily-day-cell.claimed {
+            background: rgba(22, 92, 40, 0.85);
+            border-color: #3df76a;
+        }
+
+        .daily-day-cell.current {
+            background: rgba(58, 22, 28, 0.92);
+            border-color: #ffd166;
+            box-shadow: 0 0 10px rgba(255, 209, 102, 0.35);
+        }
+
+        .daily-day-num {
+            font-size: 8.5px;
+            font-weight: 800;
+            color: #9effb5;
+        }
+
+        .daily-day-cell.current .daily-day-num {
+            color: #ffd166;
+        }
+
+        .daily-day-coins {
+            font-family: 'Russo One', sans-serif;
+            font-size: 9.5px;
+            color: #ffffff;
+        }
+
+        .daily-claim-btn {
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 12px;
+            border: 1px solid #6bff8e;
+            background: linear-gradient(180deg, #29e857, #11822d);
+            color: #031508;
+            font-family: 'Russo One', sans-serif;
+            font-size: 11px;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            box-shadow: 0 0 14px rgba(41, 232, 87, 0.5);
+        }
+
+        .daily-claim-btn:disabled {
+            opacity: 0.48;
+            cursor: not-allowed;
+            box-shadow: none;
+        }
+
         .game-modal {
             position: fixed;
             inset: 0;
@@ -2773,6 +3041,12 @@
                         <span class="border-runner-green" aria-hidden="true"></span>
                         <span>GAME</span>
                     </button>
+
+                    <button type="button" id="tasks-hub-btn" class="tasks-hub-btn" onclick="openTasksModal()" aria-label="Tasks">
+                        <span class="border-runner-green" aria-hidden="true"></span>
+                        <span id="tasks-hub-btn-label">TASKS</span>
+                        <span id="tasks-hub-dot" class="tasks-hub-dot hidden">!</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -2866,6 +3140,39 @@
                 </div>
                 <button type="button" id="profile-withdraw-btn" class="profile-withdraw-btn" onclick="handleProfileWithdrawClick()">WITHDRAW</button>
                 <div id="profile-withdraw-notice" class="profile-withdraw-notice">Withdrawal will be available soon</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="tasks-modal" class="tasks-modal" role="dialog" aria-modal="true" onclick="handleTasksBackdropClick(event)">
+        <div class="tasks-card">
+            <span class="chat-border-runner" aria-hidden="true"></span>
+            <div class="tasks-inner">
+                <div class="tasks-header">
+                    <div>
+                        <div id="tasks-modal-title" class="tasks-title">TASKS</div>
+                        <div id="tasks-modal-sub" class="tasks-sub">Daily check-in &amp; reward collection</div>
+                    </div>
+                    <button type="button" class="tasks-close-btn" onclick="closeTasksModal()" aria-label="Close">✕</button>
+                </div>
+
+                <div class="tasks-body">
+                    <div class="daily-checkin-card">
+                        <div class="daily-checkin-top">
+                            <span id="daily-checkin-title" class="daily-checkin-name">Daily Check-In (30 Days)</span>
+                            <span id="daily-checkin-today-badge" class="daily-checkin-reward">+5 PULS</span>
+                        </div>
+
+                        <div class="daily-checkin-meta">
+                            <span id="daily-streak-label">Streak: 0/30 days</span>
+                            <span id="daily-reset-timer" class="daily-checkin-timer">00:00:00</span>
+                        </div>
+
+                        <div id="daily-days-grid" class="daily-days-grid"></div>
+
+                        <button type="button" id="daily-claim-btn" class="daily-claim-btn" onclick="claimDailyCheckInReward()">CLAIM +5 PULS</button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -3039,6 +3346,7 @@
         const SNOWBALL_WIN_REWARD_PULS = 20;
         const MAX_GAME_ATTEMPTS = 10;
         const ATTEMPT_REGEN_MS = 10 * 60 * 1000;
+        const DAILY_STREAK_DAYS = 30;
         const MINI_APP_DIRECT_LINK = 'https://t.me/PulsNetworkBot/puls_network';
 
         const PULS_CHAT_DB_URL = 'https://puls-43563-default-rtdb.firebaseio.com';
@@ -3080,6 +3388,16 @@
                 profileWithdrawPlaceholder: 'Enter PULS amount',
                 profileWithdrawBtn: 'WITHDRAW',
                 profileWithdrawSoon: 'Withdrawal will be available soon',
+                tasksHubLabel: 'TASKS',
+                tasksTitle: 'TASKS',
+                tasksSub: 'Daily check-in & reward collection',
+                dailyCheckinTitle: 'Daily Login & Claim (30 Days)',
+                dailyStreakLabel: (cur, max) => `Streak: ${cur}/${max} days`,
+                dailyDayPrefix: 'DAY',
+                dailyResetIn: (hms) => `Reset: ${hms}`,
+                dailyClaimBtn: (day, coins) => `CLAIM DAY ${day} (+${coins} PULS)`,
+                dailyClaimedTodayBtn: 'CLAIMED TODAY ✓',
+                dailyCycleDoneBtn: '30-DAY CYCLE COMPLETE',
                 lbTitle: 'TOP 50 INVITED FRIENDS',
                 lbSub: (invites, rankText) => `Your invites: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Rank #${rank}` : 'Outside Top 50',
@@ -3156,6 +3474,16 @@
                 profileWithdrawPlaceholder: 'Введите сумму монет',
                 profileWithdrawBtn: 'ВЫВОД',
                 profileWithdrawSoon: 'Вывод будет доступен скоро',
+                tasksHubLabel: 'TASKS',
+                tasksTitle: 'TASKS',
+                tasksSub: 'Ежедневный заход и сбор монет',
+                dailyCheckinTitle: 'Ежедневный заход и сбор (30 дней)',
+                dailyStreakLabel: (cur, max) => `Серия: ${cur}/${max} дн.`,
+                dailyDayPrefix: 'ДЕНЬ',
+                dailyResetIn: (hms) => `Сброс: ${hms}`,
+                dailyClaimBtn: (day, coins) => `ЗАБРАТЬ ДЕНЬ ${day} (+${coins} PULS)`,
+                dailyClaimedTodayBtn: 'ПОЛУЧЕНО СЕГОДНЯ ✓',
+                dailyCycleDoneBtn: 'ЦИКЛ 30 ДНЕЙ ЗАВЕРШЁН',
                 lbTitle: 'ТОП-50 ПО ПРИГЛАШЁННЫМ ДРУЗЬЯМ',
                 lbSub: (invites, rankText) => `Ваши приглашения: ${invites} • ${rankText}`,
                 lbRank: (rank, total) => total > 0 && rank <= 50 ? `Место #${rank}` : 'Вне Топ-50',
@@ -3631,6 +3959,190 @@
             updateGameUI();
             updateProfileUI();
             return next;
+        }
+
+        // Day 1: 5, Day 2: 10, Day 3: 20, Day 4: 30, Days 5..30: +10 each day up to 290
+        function getDailyRewardAmount(dayNum) {
+            if (dayNum <= 1) return 5;
+            if (dayNum === 2) return 10;
+            if (dayNum === 3) return 20;
+            if (dayNum === 4) return 30;
+            return 30 + (dayNum - 4) * 10;
+        }
+
+        function getCalendarDayStr(dateObj = new Date()) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function getPreviousCalendarDayStr(dateObj = new Date()) {
+            const prev = new Date(dateObj);
+            prev.setDate(prev.getDate() - 1);
+            return getCalendarDayStr(prev);
+        }
+
+        function getMsUntilNextMidnight(dateObj = new Date()) {
+            const midnight = new Date(dateObj);
+            midnight.setHours(24, 0, 0, 0);
+            return Math.max(0, midnight.getTime() - dateObj.getTime());
+        }
+
+        function formatHms(ms) {
+            const totalSec = Math.max(0, Math.floor(ms / 1000));
+            const h = String(Math.floor(totalSec / 3600)).padStart(2, '0');
+            const m = String(Math.floor((totalSec % 3600) / 60)).padStart(2, '0');
+            const s = String(totalSec % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function getDailyCheckInStorageKey() {
+            return `puls_daily_checkin_v1_${userKey}`;
+        }
+
+        function loadDailyCheckInState() {
+            const todayStr = getCalendarDayStr();
+            const yesterdayStr = getPreviousCalendarDayStr();
+            const key = getDailyCheckInStorageKey();
+            try {
+                const raw = localStorage.getItem(key);
+                if (!raw) {
+                    const init = { streak: 0, lastClaimDate: null };
+                    localStorage.setItem(key, JSON.stringify(init));
+                    return init;
+                }
+                const parsed = JSON.parse(raw);
+                let streak = Number(parsed?.streak);
+                if (!Number.isFinite(streak)) streak = 0;
+                streak = Math.max(0, Math.min(DAILY_STREAK_DAYS, Math.floor(streak)));
+                const lastClaimDate = parsed?.lastClaimDate ? String(parsed.lastClaimDate) : null;
+
+                if (lastClaimDate && lastClaimDate !== todayStr && lastClaimDate !== yesterdayStr) {
+                    streak = 0;
+                }
+                if (streak >= DAILY_STREAK_DAYS && lastClaimDate !== todayStr) {
+                    streak = 0;
+                }
+
+                const normalized = { streak, lastClaimDate };
+                localStorage.setItem(key, JSON.stringify(normalized));
+                return normalized;
+            } catch (_) {
+                return { streak: 0, lastClaimDate: null };
+            }
+        }
+
+        function saveDailyCheckInState(nextState) {
+            localStorage.setItem(getDailyCheckInStorageKey(), JSON.stringify(nextState));
+        }
+
+        function canClaimDailyCheckIn(state = loadDailyCheckInState()) {
+            const todayStr = getCalendarDayStr();
+            return state.lastClaimDate !== todayStr && state.streak < DAILY_STREAK_DAYS;
+        }
+
+        function updateTasksUI() {
+            const t = texts[currentLang] || texts.en;
+            const state = loadDailyCheckInState();
+            const canClaim = canClaimDailyCheckIn(state);
+            const todayStr = getCalendarDayStr();
+            const claimedToday = state.lastClaimDate === todayStr;
+            const targetDay = canClaim ? state.streak + 1 : Math.max(1, state.streak);
+            const targetReward = getDailyRewardAmount(targetDay);
+
+            const hubBtnLabel = document.getElementById('tasks-hub-btn-label');
+            const hubDot = document.getElementById('tasks-hub-dot');
+            if (hubBtnLabel) hubBtnLabel.textContent = t.tasksHubLabel;
+            if (hubDot) hubDot.classList.toggle('hidden', !canClaim);
+
+            const titleEl = document.getElementById('tasks-modal-title');
+            const subEl = document.getElementById('tasks-modal-sub');
+            const cardTitleEl = document.getElementById('daily-checkin-title');
+            const badgeEl = document.getElementById('daily-checkin-today-badge');
+            const streakEl = document.getElementById('daily-streak-label');
+            const timerEl = document.getElementById('daily-reset-timer');
+            const gridEl = document.getElementById('daily-days-grid');
+            const claimBtnEl = document.getElementById('daily-claim-btn');
+
+            if (titleEl) titleEl.textContent = t.tasksTitle;
+            if (subEl) subEl.textContent = t.tasksSub;
+            if (cardTitleEl) cardTitleEl.textContent = t.dailyCheckinTitle;
+            if (badgeEl) badgeEl.textContent = `+${targetReward} PULS`;
+            if (streakEl) streakEl.textContent = t.dailyStreakLabel(state.streak, DAILY_STREAK_DAYS);
+            if (timerEl) timerEl.textContent = t.dailyResetIn(formatHms(getMsUntilNextMidnight()));
+
+            if (gridEl) {
+                const activeDay = claimedToday ? state.streak : state.streak + 1;
+                gridEl.innerHTML = Array.from({ length: DAILY_STREAK_DAYS }, (_, idx) => {
+                    const dayNum = idx + 1;
+                    const reward = getDailyRewardAmount(dayNum);
+                    const isClaimed = dayNum <= state.streak;
+                    const isCurrent = !isClaimed && dayNum === activeDay && canClaim;
+                    const cls = [
+                        'daily-day-cell',
+                        isClaimed ? 'claimed' : '',
+                        isCurrent ? 'current' : ''
+                    ].filter(Boolean).join(' ');
+
+                    return `
+                        <div class="${cls}">
+                            <span class="daily-day-num">${t.dailyDayPrefix} ${dayNum}</span>
+                            <span class="daily-day-coins">${isClaimed ? '✓ ' : '+'}${reward}</span>
+                        </div>
+                    `;
+                }).join('');
+            }
+
+            if (claimBtnEl) {
+                if (canClaim) {
+                    claimBtnEl.disabled = false;
+                    claimBtnEl.textContent = t.dailyClaimBtn(targetDay, targetReward);
+                } else if (state.streak >= DAILY_STREAK_DAYS) {
+                    claimBtnEl.disabled = true;
+                    claimBtnEl.textContent = t.dailyCycleDoneBtn;
+                } else {
+                    claimBtnEl.disabled = true;
+                    claimBtnEl.textContent = t.dailyClaimedTodayBtn;
+                }
+            }
+        }
+
+        function claimDailyCheckInReward() {
+            const state = loadDailyCheckInState();
+            if (!canClaimDailyCheckIn(state)) return;
+
+            const dayToClaim = state.streak + 1;
+            const reward = getDailyRewardAmount(dayToClaim);
+            saveDailyCheckInState({
+                streak: dayToClaim,
+                lastClaimDate: getCalendarDayStr()
+            });
+            addPulsCoinsBalance(reward);
+            playSnowballWinSound();
+            updateTasksUI();
+
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.notificationOccurred('success'); } catch (_) {}
+            }
+        }
+
+        function openTasksModal() {
+            updateTasksUI();
+            document.getElementById('tasks-modal').classList.add('open');
+            if (tg?.HapticFeedback) {
+                try { tg.HapticFeedback.selectionChanged(); } catch (_) {}
+            }
+        }
+
+        function closeTasksModal() {
+            document.getElementById('tasks-modal').classList.remove('open');
+        }
+
+        function handleTasksBackdropClick(event) {
+            if (event.target.id === 'tasks-modal') {
+                closeTasksModal();
+            }
         }
 
         function updateProfileUI() {
@@ -4895,6 +5407,7 @@
 
         setInterval(() => {
             updateGameUI();
+            updateTasksUI();
         }, 1000);
 
         function openGameModal() {
@@ -5507,410 +6020,250 @@
                     joinedTickerChannel.postMessage({ type: 'joined_users_sync', users: limited });
                 } catch (_) {}
             }
-            return limited;
         }
 
-        function recordJoinedRealUser(nick, broadcast = true) {
-            if (!isRealInviter(nick)) return loadJoinedRealUsers();
+        async function pushJoinedUserToCloud(nick) {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl || !isRealInviter(nick)) return;
+            const nodeKey = sanitizeFirebaseNodeKey(nick);
+            if (!nodeKey) return;
+            try {
+                await fetch(`${baseUrl}/puls_joined_users/${encodeURIComponent(nodeKey)}.json`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        nick,
+                        ts: Date.now()
+                    })
+                });
+            } catch (_) {}
+        }
+
+        async function fetchCloudJoinedUsers() {
+            const baseUrl = getNormalizedChatDbBaseUrl();
+            if (!baseUrl) return;
+            try {
+                const res = await fetch(`${baseUrl}/puls_joined_users.json`, { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                if (!data || typeof data !== 'object') return;
+                const entries = Object.values(data)
+                    .filter((item) => item && typeof item === 'object' && isRealInviter(item.nick))
+                    .sort((a, b) => (Number(a.ts) || 0) - (Number(b.ts) || 0))
+                    .map((item) => String(item.nick).trim());
+                if (entries.length === 0) return;
+
+                const current = loadJoinedRealUsers();
+                const merged = Array.from(new Set([...current, ...entries]));
+                if (merged.length !== current.length) {
+                    saveJoinedRealUsers(merged, false);
+                    renderNeonTicker();
+                }
+            } catch (_) {}
+        }
+
+        function recordUserJoinedTicker(nick) {
+            if (!isRealInviter(nick)) return;
             const current = loadJoinedRealUsers();
-            if (!current.some((u) => u.toLowerCase() === String(nick).trim().toLowerCase())) {
-                current.push(String(nick).trim());
-                return saveJoinedRealUsers(current, broadcast);
-            }
-            return current;
+            const exists = current.some((u) => u.toLowerCase() === nick.toLowerCase());
+            const next = exists ? current : [...current, nick];
+            saveJoinedRealUsers(next, true);
+            renderNeonTicker();
+            pushJoinedUserToCloud(nick);
         }
 
         if (joinedTickerChannel) {
             joinedTickerChannel.onmessage = (ev) => {
-                if (ev.data?.type === 'joined_users_sync' && Array.isArray(ev.data?.users)) {
-                    const merged = loadJoinedRealUsers();
-                    for (const u of ev.data.users) {
-                        if (isRealInviter(u) && !merged.some((x) => x.toLowerCase() === String(u).trim().toLowerCase())) {
-                            merged.push(String(u).trim());
-                        }
+                if (ev.data?.type === 'joined_users_sync' && Array.isArray(ev.data.users)) {
+                    const current = loadJoinedRealUsers();
+                    const merged = Array.from(new Set([...current, ...ev.data.users]));
+                    if (merged.length !== current.length) {
+                        saveJoinedRealUsers(merged, false);
+                        renderNeonTicker();
                     }
-                    saveJoinedRealUsers(merged, false);
-                    refreshUI(userClicks > 0);
                 }
             };
         }
 
-        const storedPlayersCount = Number(localStorage.getItem('puls_players_count') || '0');
-        let playersCount = Number.isFinite(storedPlayersCount) && storedPlayersCount >= BASE_JOINED_PLAYERS
-            ? Math.floor(storedPlayersCount)
-            : BASE_JOINED_PLAYERS;
-        let joinedCounterSyncTimerId = null;
-        let joinedCounterEventSource = null;
-        let pendingJoinIncrement = false;
+        setInterval(() => {
+            fetchCloudJoinedUsers();
+        }, 3000);
 
-        function getVisitorDeviceId() {
-            const key = 'puls_visitor_uid_v1';
-            let id = localStorage.getItem(key);
-            if (!id) {
-                id = `v_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
-                localStorage.setItem(key, id);
-            }
-            return id;
-        }
+        function renderNeonTicker() {
+            const trackEl = document.getElementById('neon-ticker-track');
+            if (!trackEl) return;
 
-        async function fetchCloudJoinedPlayers() {
-            const baseUrl = getNormalizedChatDbBaseUrl();
-            if (!baseUrl) return;
-            try {
-                const [totalRes, usersRes, clicksRes] = await Promise.all([
-                    fetch(`${baseUrl}/puls_joined_counter/total.json`, { cache: 'no-store' }),
-                    fetch(`${baseUrl}/puls_joined_counter/joined_users.json`, { cache: 'no-store' }),
-                    fetch(`${baseUrl}/puls_joined_counter/join_clicks.json`, { cache: 'no-store' })
-                ]);
+            const realJoinedUsers = loadJoinedRealUsers();
+            const entries = [];
 
-                let cloudTotal = BASE_JOINED_PLAYERS;
-                if (totalRes.ok) {
-                    const tVal = Number(await totalRes.json());
-                    if (Number.isFinite(tVal) && tVal > cloudTotal) {
-                        cloudTotal = Math.floor(tVal);
-                    }
-                }
-
-                let usersCount = 0;
-                if (usersRes.ok) {
-                    const uData = await usersRes.json();
-                    if (uData && typeof uData === 'object') {
-                        usersCount = Object.keys(uData).length;
-                    }
-                }
-
-                let clicksCount = 0;
-                if (clicksRes.ok) {
-                    const cData = await clicksRes.json();
-                    if (cData && typeof cData === 'object') {
-                        clicksCount = Object.keys(cData).length;
-                    }
-                }
-
-                const computedTotal = Math.max(
-                    cloudTotal,
-                    BASE_JOINED_PLAYERS + usersCount + clicksCount
-                );
-
-                if (!pendingJoinIncrement && computedTotal !== playersCount) {
-                    playersCount = computedTotal;
-                    localStorage.setItem('puls_players_count', String(playersCount));
-                    refreshUI(userClicks > 0);
-                }
-            } catch (_) {}
-        }
-
-        async function registerJoinedVisitorInCloud() {
-            const baseUrl = getNormalizedChatDbBaseUrl();
-            if (!baseUrl) return;
-            const visitorKey = sanitizeFirebaseNodeKey(userKey !== 'guest' ? userKey : getVisitorDeviceId());
-            const sessionFlagKey = `puls_cloud_joined_session_${visitorKey}`;
-            if (!visitorKey || sessionStorage.getItem(sessionFlagKey)) {
-                await fetchCloudJoinedPlayers();
-                return;
-            }
-            sessionStorage.setItem(sessionFlagKey, '1');
-
-            try {
-                await fetch(`${baseUrl}/puls_joined_counter/joined_users/${encodeURIComponent(visitorKey)}.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nick: userNick,
-                        joinedAt: Date.now()
-                    })
-                });
-                await fetchCloudJoinedPlayers();
-            } catch (_) {}
-        }
-
-        async function recordJoinPulsClickInCloud(clickIndex) {
-            const baseUrl = getNormalizedChatDbBaseUrl();
-            if (!baseUrl) return;
-            const actorKey = sanitizeFirebaseNodeKey(userKey !== 'guest' ? userKey : getVisitorDeviceId());
-            const clickKey = sanitizeFirebaseNodeKey(`${actorKey}__click_${clickIndex}`);
-            pendingJoinIncrement = true;
-            try {
-                await fetch(`${baseUrl}/puls_joined_counter/join_clicks/${encodeURIComponent(clickKey)}.json`, {
-                    method: 'PUT',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({
-                        nick: userNick,
-                        clickIndex,
-                        ts: Date.now()
-                    })
-                });
-                pendingJoinIncrement = false;
-                await fetchCloudJoinedPlayers();
-            } catch (_) {
-                pendingJoinIncrement = false;
-            }
-        }
-
-        function startJoinedPlayersRealtimeSync() {
-            const baseUrl = getNormalizedChatDbBaseUrl();
-            registerJoinedVisitorInCloud();
-
-            if (!joinedCounterSyncTimerId) {
-                joinedCounterSyncTimerId = setInterval(() => {
-                    fetchCloudJoinedPlayers();
-                }, 2000);
+            for (const nick of realJoinedUsers) {
+                const isSelf = isRealInviter(userNick) && nick.toLowerCase() === userNick.toLowerCase();
+                entries.push({ nick, isSelf });
             }
 
-            if (baseUrl && typeof EventSource !== 'undefined' && !joinedCounterEventSource) {
-                try {
-                    joinedCounterEventSource = new EventSource(`${baseUrl}/puls_joined_counter.json`);
-                    joinedCounterEventSource.addEventListener('put', () => fetchCloudJoinedPlayers());
-                    joinedCounterEventSource.addEventListener('patch', () => fetchCloudJoinedPlayers());
-                } catch (_) {
-                    joinedCounterEventSource = null;
-                }
+            for (const botNick of TICKER_BOT_NICKS) {
+                entries.push({ nick: botNick, isSelf: false });
             }
+
+            const loopItems = [...entries, ...entries];
+            trackEl.innerHTML = loopItems.map((item) => `
+                <span class="neon-ticker-user ${item.isSelf ? 'is-self' : ''}">
+                    <span class="neon-pulse-dot"></span>
+                    <span>${escapeHtmlText(item.nick)}</span>
+                </span>
+            `).join('');
         }
 
-        window.addEventListener('storage', (ev) => {
-            if (ev.key === CHAT_STORAGE_KEY) {
-                renderChatMessages();
-            } else if (ev.key === INVITES_STORAGE_KEY) {
-                if (document.getElementById('leaderboard-modal').classList.contains('open')) {
-                    renderLeaderboard();
+        function updateJoinedDisplay() {
+            const clicks = getUserClicks();
+            const total = BASE_JOINED_PLAYERS + clicks;
+            document.getElementById('joined-count-val').textContent = total.toLocaleString('en-US');
+
+            const btn = document.getElementById('join-action');
+            const badge = document.getElementById('joined-badge-text');
+            const t = texts[currentLang];
+
+            if (clicks > 0) {
+                btn.classList.add('flashing');
+                if (clicks >= MAX_CLICKS_PER_USER) {
+                    btn.classList.add('maxed');
+                    badge.textContent = t.maxed;
+                } else {
+                    btn.classList.remove('maxed');
+                    badge.textContent = t.joined(clicks);
                 }
-            } else if (ev.key === JOINED_USERS_STORAGE_KEY) {
-                refreshUI(userClicks > 0);
-            } else if (ev.key === 'puls_players_count') {
-                const latest = Number(localStorage.getItem('puls_players_count') || '0');
-                playersCount = Number.isFinite(latest) ? Math.max(BASE_JOINED_PLAYERS, Math.floor(latest)) : BASE_JOINED_PLAYERS;
-                refreshUI(userClicks > 0);
-            } else if (ev.key === 'puls_tonkeeper_addr' || ev.key === 'puls_wallet_connected') {
-                connectedTonkeeperAddress = (localStorage.getItem('puls_tonkeeper_addr') || '').trim();
-                manualWalletConnected = Boolean(connectedTonkeeperAddress && localStorage.getItem('puls_wallet_connected') === '1');
-                updateProfileUI();
-            } else if (ev.key === PVP_PRESENCE_KEY && pvpSearchState.searching) {
-                checkPvpMatchFound();
-            }
-        });
-
-        let userClicks = getUserClicks();
-        if (userClicks > 0 && isRealInviter(userNick)) {
-            recordJoinedRealUser(userNick, false);
-        }
-
-        let flashTimeout = null;
-
-        const joinBtn = document.getElementById('join-action');
-        const badgeTextEl = document.getElementById('joined-badge-text');
-        const countEl = document.getElementById('joined-count-val');
-        const tickerTrack = document.getElementById('neon-ticker-track');
-
-        function updateBadgeLabel() {
-            if (userClicks >= MAX_CLICKS_PER_USER) {
-                badgeTextEl.textContent = texts[currentLang].maxed;
             } else {
-                badgeTextEl.textContent = texts[currentLang].joined(userClicks);
+                btn.classList.remove('flashing', 'maxed');
+                badge.textContent = '';
             }
-        }
-
-        function showJoinBadgeTemporarily(durationMs = 2000) {
-            joinBtn.classList.add('flashing');
-            clearTimeout(flashTimeout);
-            flashTimeout = setTimeout(() => {
-                joinBtn.classList.remove('flashing');
-            }, durationMs);
         }
 
         function switchLang(lang) {
-            currentLang = texts[lang] ? lang : 'en';
-            localStorage.setItem('puls_lang', currentLang);
-            document.documentElement.lang = currentLang;
-
-            document.getElementById('btn-ru').classList.toggle('active', currentLang === 'ru');
-            document.getElementById('btn-en').classList.toggle('active', currentLang === 'en');
-            updateBadgeLabel();
+            currentLang = lang;
+            localStorage.setItem('puls_lang', lang);
+            document.getElementById('btn-ru').classList.toggle('active', lang === 'ru');
+            document.getElementById('btn-en').classList.toggle('active', lang === 'en');
+            updateJoinedDisplay();
             updateVerifyUI();
             updateReferralUI();
             updateHoldUI();
             updateProfileUI();
+            updateTasksUI();
             updateChatUI();
             updateGameUI();
-            if (!appFullyLoaded) {
-                setPreloaderProgress(
-                    Number((document.getElementById('preloader-percent')?.textContent || '20').replace('%', '')) || 20,
-                    texts[currentLang].loadingAssets
-                );
-            }
             if (document.getElementById('leaderboard-modal').classList.contains('open')) {
                 renderLeaderboard();
             }
         }
 
-        const targetTime = new Date('2026-12-10T00:00:00').getTime();
+        document.getElementById('join-action').addEventListener('click', () => {
+            const currentClicks = getUserClicks();
+            if (currentClicks >= MAX_CLICKS_PER_USER) return;
+
+            const nextClicks = currentClicks + 1;
+            setUserClicks(nextClicks);
+            if (isRealInviter(userNick)) {
+                recordUserJoinedTicker(userNick);
+            }
+            updateJoinedDisplay();
+
+            if (tg?.HapticFeedback) {
+                tg.HapticFeedback.impactOccurred(nextClicks >= MAX_CLICKS_PER_USER ? 'heavy' : 'medium');
+            }
+        });
+
+        const LAUNCH_TIMESTAMP_KEY = 'puls_launch_target_ts_v1';
+        const COUNTDOWN_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
+
+        function getOrCreateTargetTimestamp() {
+            const saved = Number(localStorage.getItem(LAUNCH_TIMESTAMP_KEY));
+            if (Number.isFinite(saved) && saved > 0) {
+                return saved;
+            }
+            const targetTs = Date.now() + COUNTDOWN_DURATION_MS;
+            localStorage.setItem(LAUNCH_TIMESTAMP_KEY, String(targetTs));
+            return targetTs;
+        }
+
+        const targetLaunchTimestamp = getOrCreateTargetTimestamp();
 
         function updateTimer() {
-            const diff = targetTime - Date.now();
-
-            if (diff <= 0) {
-                document.getElementById('val-days').textContent = '00';
-                document.getElementById('val-hours').textContent = '00';
-                document.getElementById('val-mins').textContent = '00';
-                return;
-            }
-
-            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-            const mins = Math.floor((diff / (1000 * 60)) % 60);
+            const now = Date.now();
+            const diff = Math.max(0, targetLaunchTimestamp - now);
+            const totalSeconds = Math.floor(diff / 1000);
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const mins = Math.floor((totalSeconds % 3600) / 60);
 
             document.getElementById('val-days').textContent = String(days).padStart(2, '0');
             document.getElementById('val-hours').textContent = String(hours).padStart(2, '0');
             document.getElementById('val-mins').textContent = String(mins).padStart(2, '0');
         }
 
-        updateTimer();
-        setInterval(updateTimer, 1000);
-
-        function buildMarqueeEntries(highlightSelf = false) {
-            const realJoined = loadJoinedRealUsers();
-            if ((highlightSelf || userClicks > 0) && isRealInviter(userNick)) {
-                if (!realJoined.some((u) => u.toLowerCase() === userNick.toLowerCase())) {
-                    realJoined.push(userNick);
-                }
-            }
-
-            const entries = [];
-            let realIdx = 0;
-
-            for (let i = 0; i < TICKER_BOT_NICKS.length; i++) {
-                entries.push({
-                    nick: TICKER_BOT_NICKS[i],
-                    isSelf: false
-                });
-
-                if (realIdx < realJoined.length) {
-                    const rNick = realJoined[realIdx++];
-                    entries.push({
-                        nick: rNick,
-                        isSelf: rNick.toLowerCase() === userNick.toLowerCase() && (highlightSelf || userClicks > 0)
-                    });
-                }
-            }
-
-            while (realIdx < realJoined.length) {
-                const rNick = realJoined[realIdx++];
-                entries.push({
-                    nick: rNick,
-                    isSelf: rNick.toLowerCase() === userNick.toLowerCase() && (highlightSelf || userClicks > 0)
-                });
-            }
-
-            return entries;
-        }
-
-        function refreshUI(highlightSelf = false) {
-            countEl.textContent = playersCount.toLocaleString('en-US');
-            joinBtn.classList.toggle('maxed', userClicks >= MAX_CLICKS_PER_USER);
-            updateBadgeLabel();
-
-            const baseEntries = buildMarqueeEntries(highlightSelf);
-            const doubled = [...baseEntries, ...baseEntries];
-            tickerTrack.innerHTML = doubled.map(entry => {
-                return `<div class="neon-ticker-user ${entry.isSelf ? 'is-self' : ''}"><span class="neon-pulse-dot"></span><span>${escapeHtmlText(entry.nick)}</span></div>`;
-            }).join('');
-        }
-
-        joinBtn.addEventListener('click', () => {
-            if (userClicks >= MAX_CLICKS_PER_USER) {
-                joinBtn.classList.add('maxed');
-                updateBadgeLabel();
-                showJoinBadgeTemporarily(2000);
-                return;
-            }
-
-            userClicks += 1;
-            setUserClicks(userClicks);
-
-            playersCount += 1;
-            localStorage.setItem('puls_players_count', String(playersCount));
-            recordJoinPulsClickInCloud(userClicks);
-
-            if (isRealInviter(userNick)) {
-                recordJoinedRealUser(userNick, true);
-            }
-
-            const inviteMap = ensureLeaderboardInitialized();
-            if (isRealInviter(userNick) && typeof inviteMap[userNick] === 'number' && inviteMap[userNick] > 0) {
-                saveInviteCountsMap(inviteMap, true);
-                pushReferralCountToCloud(userNick, inviteMap[userNick]);
-            }
-
-            refreshUI(true);
-            showJoinBadgeTemporarily(2000);
-
-            if (tg?.HapticFeedback) {
-                tg.HapticFeedback.notificationOccurred('success');
-            }
-        });
-
-        ensureLeaderboardInitialized();
-        startReferralsRealtimeSync();
-        startJoinedPlayersRealtimeSync();
-        loadAttemptsState();
-        switchLang(currentLang);
-        refreshUI(userClicks > 0);
-        updateVerifyUI();
-        updateReferralUI();
-        updateHoldUI();
-        updateProfileUI();
-        updateChatUI();
-        updateGameUI();
-        renderChatMessages();
-        startLiveChatRealtimeSync();
-        runInitialPreloader();
-
         const snowCanvas = document.getElementById('snow-canvas');
         const snowCtx = snowCanvas.getContext('2d');
-        const stage = document.getElementById('stage');
+        const flakes = [];
 
         function resizeSnowCanvas() {
-            snowCanvas.width = stage.clientWidth;
-            snowCanvas.height = stage.clientHeight;
+            snowCanvas.width = window.innerWidth;
+            snowCanvas.height = window.innerHeight;
         }
-        resizeSnowCanvas();
-        window.addEventListener('resize', resizeSnowCanvas);
 
-        const flakes = Array.from({ length: 52 }, () => ({
-            x: Math.random() * 480,
-            y: Math.random() * 960,
-            r: Math.random() * 2.8 + 1.8,
-            vy: Math.random() * 0.75 + 0.35,
-            vx: (Math.random() - 0.5) * 0.45,
-            a: Math.random() * 0.45 + 0.45
-        }));
+        function initFlakes() {
+            flakes.length = 0;
+            const count = Math.min(85, Math.floor(window.innerWidth / 5));
+            for (let i = 0; i < count; i++) {
+                flakes.push({
+                    x: Math.random() * snowCanvas.width,
+                    y: Math.random() * snowCanvas.height,
+                    r: 1.2 + Math.random() * 2.6,
+                    vy: 0.55 + Math.random() * 1.25,
+                    vx: -0.35 + Math.random() * 0.7,
+                    phase: Math.random() * Math.PI * 2,
+                    alpha: 0.45 + Math.random() * 0.5
+                });
+            }
+        }
 
         function renderSnow() {
             snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
-            snowCtx.save();
-            snowCtx.shadowColor = 'rgba(255, 20, 56, 0.9)';
-            snowCtx.shadowBlur = 8;
-
             for (const f of flakes) {
-                snowCtx.beginPath();
-                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-                snowCtx.fillStyle = `rgba(255, 36, 72, ${f.a})`;
-                snowCtx.fill();
-
                 f.y += f.vy;
-                f.x += f.vx;
+                f.x += f.vx + Math.sin(f.phase) * 0.25;
+                f.phase += 0.02;
+
                 if (f.y > snowCanvas.height + 6) {
                     f.y = -6;
                     f.x = Math.random() * snowCanvas.width;
                 }
                 if (f.x > snowCanvas.width + 6) f.x = -6;
                 if (f.x < -6) f.x = snowCanvas.width + 6;
-            }
 
-            snowCtx.restore();
+                snowCtx.beginPath();
+                snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                snowCtx.fillStyle = `rgba(255, 255, 255, ${f.alpha})`;
+                snowCtx.fill();
+            }
             requestAnimationFrame(renderSnow);
         }
+
+        window.addEventListener('resize', () => {
+            resizeSnowCanvas();
+            initFlakes();
+        });
+
+        resizeSnowCanvas();
+        initFlakes();
         renderSnow();
+
+        ensureLeaderboardInitialized();
+        renderNeonTicker();
+        fetchCloudJoinedUsers();
+        startReferralsRealtimeSync();
+        updateTimer();
+        switchLang(currentLang);
+        setInterval(updateTimer, 1000);
+        runInitialPreloader();
     </script>
 </body>
 </html>
